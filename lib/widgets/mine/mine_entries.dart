@@ -20,24 +20,24 @@ class MineEntries extends StatelessWidget {
       children: [
         FeatureEntry(
           key: const ValueKey('mine-settings'),
-          title: '设置',
-          subtitle: '阅读、外观、播放与本地数据',
+          title: '설정',
+          subtitle: '읽기, 외관, 재생 및 로컬 데이터',
           icon: CupertinoIcons.settings,
           onTap: () => _push(context, const SettingsPage()),
         ),
         const SizedBox(height: 14),
         FeatureEntry(
           key: const ValueKey('mine-cache'),
-          title: '离线缓存',
-          subtitle: '管理小说与短剧的离线内容',
+          title: '오프라인 캐시',
+          subtitle: '소설과 숏드라마의 오프라인 콘텐츠 관리',
           icon: CupertinoIcons.tray_arrow_down,
           onTap: () => _showCacheChoices(context),
         ),
         const SizedBox(height: 14),
         FeatureEntry(
           key: const ValueKey('mine-backup'),
-          title: '备份与导入',
-          subtitle: '本机备份、恢复与外部书架导入',
+          title: '백업 및 가져오기',
+          subtitle: '이 기기 백업, 복원 및 외부 책장 가져오기',
           icon: CupertinoIcons.archivebox,
           onTap: () => _push(context, const LibraryBackupPage()),
         ),
@@ -47,7 +47,7 @@ class MineEntries extends StatelessWidget {
         FeatureEntry(
           key: const ValueKey('mine-about'),
           title: '关于',
-          subtitle: '版本与应用信息',
+          subtitle: '버전과 앱 정보',
           icon: CupertinoIcons.info_circle,
           onTap: () => _push(context, const AboutPage()),
         ),
@@ -63,12 +63,12 @@ void _push(BuildContext context, Widget page) =>
 Future<void> _showCacheChoices(BuildContext context) async {
   await showHomeSheet<void>(
     context: context,
-    title: '离线缓存',
+    title: '오프라인 캐시',
     contentPadding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
     children: [
       FeatureEntry(
-        title: '小说离线缓存',
-        subtitle: '离线续读、查看占用和清理缓存',
+        title: '소설 오프라인 캐시',
+        subtitle: '오프라인 이어 읽기, 사용량 확인, 캐시 정리',
         icon: CupertinoIcons.book,
         onTap: () {
           Navigator.pop(context);
@@ -77,8 +77,8 @@ Future<void> _showCacheChoices(BuildContext context) async {
       ),
       const SizedBox(height: 14),
       FeatureEntry(
-        title: '短剧离线缓存',
-        subtitle: '短剧下载、离线播放和清理缓存',
+        title: '숏드라마 오프라인 캐시',
+        subtitle: '숏드라마 다운로드, 오프라인 재생, 캐시 정리',
         icon: CupertinoIcons.play_rectangle,
         onTap: () {
           Navigator.pop(context);

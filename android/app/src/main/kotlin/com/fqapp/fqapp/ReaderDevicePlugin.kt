@@ -175,7 +175,7 @@ class ReaderDevicePlugin : FlutterPlugin, ActivityAware,
         if (call.method == "keepScreenOn") {
             val window = binding?.activity?.window
             if (window == null) {
-                result.error("NO_ACTIVITY", "阅读界面尚未就绪", null)
+                result.error("NO_ACTIVITY", "읽기 화면이 아직 준비되지 않았습니다", null)
                 return
             }
             if (call.argument<Boolean>("on") == true) {
@@ -188,14 +188,14 @@ class ReaderDevicePlugin : FlutterPlugin, ActivityAware,
         }
         val id = call.argument<String>("session")
         if (id.isNullOrEmpty()) {
-            result.error("BAD_SESSION", "阅读会话已结束", null)
+            result.error("BAD_SESSION", "읽기 세션이 종료되었습니다", null)
             return
         }
         when (call.method) {
             "setImmersive" -> {
                 if (call.argument<Boolean>("enabled") == true) {
                     if (binding == null) {
-                        result.error("NO_ACTIVITY", "阅读界面尚未就绪", null)
+                        result.error("NO_ACTIVITY", "읽기 화면이 아직 준비되지 않았습니다", null)
                         return
                     }
                     systemBars.open(
@@ -210,12 +210,12 @@ class ReaderDevicePlugin : FlutterPlugin, ActivityAware,
             }
             "start", "setBrightness" -> {
                 if (binding == null) {
-                    result.error("NO_ACTIVITY", "阅读界面尚未就绪", null)
+                    result.error("NO_ACTIVITY", "읽기 화면이 아직 준비되지 않았습니다", null)
                     return
                 }
                 val raw = call.argument<Number>("brightness")?.toFloat()
                 if (raw == null || !raw.isFinite() || (raw != -1f && raw !in 0.02f..1f)) {
-                    result.error("BAD_BRIGHTNESS", "亮度值无效", null)
+                    result.error("BAD_BRIGHTNESS", "밝기 값이 유효하지 않습니다", null)
                     return
                 }
                 if (call.method == "start") {
@@ -294,7 +294,7 @@ class ReaderDevicePlugin : FlutterPlugin, ActivityAware,
     private fun pickFont(result: MethodChannel.Result) {
         val activity = binding?.activity
         if (activity == null || pendingFont != null) {
-            result.error("FONT_PICKER_BUSY", "请先关闭已打开的字体选择器", null)
+            result.error("FONT_PICKER_BUSY", "먼저 열려 있는 글꼴 선택기를 닫으세요", null)
             return
         }
         pendingFont = result
@@ -311,7 +311,7 @@ class ReaderDevicePlugin : FlutterPlugin, ActivityAware,
             activity.startActivityForResult(intent, FONT_REQUEST)
         } catch (_: Exception) {
             pendingFont = null
-            result.error("FONT_PICKER_UNAVAILABLE", "无法打开文件选择器", null)
+            result.error("FONT_PICKER_UNAVAILABLE", "파일 선택기를 열 수 없습니다", null)
         }
     }
 
@@ -331,7 +331,7 @@ class ReaderDevicePlugin : FlutterPlugin, ActivityAware,
                     pendingFont = null
                     imported.fold(
                         onSuccess = { result.success(it) },
-                        onFailure = { result.error("FONT_IMPORT_FAILED", it.message ?: "字体导入失败", null) }
+                        onFailure = { result.error("FONT_IMPORT_FAILED", it.message ?: "글꼴 가져오기 실패", null) }
                     )
                 }
             }
@@ -343,7 +343,7 @@ class ReaderDevicePlugin : FlutterPlugin, ActivityAware,
         val resolver = context.contentResolver
         val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
             if (it.moveToFirst()) it.getString(0)?.take(120) else null
-        } ?: "自定义字体"
+        } ?: "사용자 글꼴"
         val directory = File(context.filesDir, "reader-fonts").apply { mkdirs() }
         val temporary = File.createTempFile("import-", ".tmp", directory)
         try {
@@ -353,25 +353,25 @@ class ReaderDevicePlugin : FlutterPlugin, ActivityAware,
                     val buffer = ByteArray(16 * 1024)
                     var total = 0L
                     while (true) {
-                        if (Thread.currentThread().isInterrupted) error("字体导入已取消")
+                        if (Thread.currentThread().isInterrupted) error("글꼴 가져오기가 취소되었습니다")
                         val count = input.read(buffer)
                         if (count < 0) break
                         total += count
-                        require(total <= 32 * 1024 * 1024) { "请选择小于 32 MB 的字体文件" }
+                        require(total <= 32 * 1024 * 1024) { "32 MB 미만의 글꼴 파일을 선택하세요" }
                         digest.update(buffer, 0, count)
                         output.write(buffer, 0, count)
                     }
                 }
-            } ?: error("无法读取这个字体文件")
-            require(temporary.length() >= 12) { "字体文件不完整" }
+            } ?: error("이 글꼴 파일을 읽을 수 없습니다")
+            require(temporary.length() >= 12) { "글꼴 파일이 불완전합니다" }
             val header = temporary.inputStream().use { input -> ByteArray(4).also { input.read(it) } }
             val signature = header.joinToString("") { "%02x".format(it.toInt() and 0xff) }
             require(signature in setOf("00010000", "4f54544f", "74746366", "74727565")) {
-                "请选择 TTF、OTF 或 TTC 字体文件"
+                "TTF, OTF 또는 TTC 글꼴 파일을 선택하세요"
             }
             val hash = digest.digest().joinToString("") { "%02x".format(it.toInt() and 0xff) }
             val target = File(directory, "$hash.font")
-            if (!target.exists()) check(temporary.renameTo(target)) { "无法保存字体文件" }
+            if (!target.exists()) check(temporary.renameTo(target)) { "글꼴 파일을 저장할 수 없습니다" }
             pruneImportedFonts(directory, target)
             return mapOf("path" to target.absolutePath, "name" to name)
         } finally {
@@ -380,7 +380,7 @@ class ReaderDevicePlugin : FlutterPlugin, ActivityAware,
     }
 
     private fun cancelFontPicker() {
-        pendingFont?.error("READER_CLOSED", "阅读界面已关闭", null)
+        pendingFont?.error("READER_CLOSED", "읽기 화면이 닫혔습니다", null)
         pendingFont = null
     }
 

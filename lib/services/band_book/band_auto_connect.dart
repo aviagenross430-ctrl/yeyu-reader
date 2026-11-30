@@ -108,7 +108,7 @@ class BandAutoConnect {
     final failed = results.where((r) => !r.ok).length;
     debugPrint(
       '[BandAutoConnect] 静默同步完成 ${results.length} 本'
-      '${failed > 0 ? '（$failed 本失败）' : ''}',
+      '${failed > 0 ? '(실패 $failed권)' : ''}',
     );
   }
 }

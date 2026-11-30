@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 听书与听视频（listen mode）前台服务的通知文案。 -->
-    <string name="listen_channel_name">音频后台播放</string>
-    <string name="listen_notification_title">正在听书</string>
-    <string name="listen_notification_text">音频播放中，锁屏或退出应用仍会继续</string>
-    <string name="listen_prev">上一章</string>
-    <string name="listen_play">播放</string>
-    <string name="listen_pause">暂停</string>
-    <string name="listen_next">下一章</string>
-    <string name="listen_stop">关闭</string>
+    <string name="listen_channel_name">오디오 백그라운드 재생</string>
+    <string name="listen_notification_title">오디오북 재생 중</string>
+    <string name="listen_notification_text">오디오 재생 중이며 잠금 화면이나 앱 종료 후에도 계속됩니다</string>
+    <string name="listen_prev">이전 챕터</string>
+    <string name="listen_play">재생</string>
+    <string name="listen_pause">일시정지</string>
+    <string name="listen_next">다음 챕터</string>
+    <string name="listen_stop">닫기</string>
     <!-- 短剧 / 漫剧悬浮窗播放（#24）前台服务的通知文案。 -->
-    <string name="floating_channel_name">视频悬浮窗播放</string>
-    <string name="floating_notification_title">悬浮窗播放中</string>
-    <string name="floating_notification_text">视频已搬进悬浮小窗，回到应用恢复全屏</string>
+    <string name="floating_channel_name">영상 플로팅 창 재생</string>
+    <string name="floating_notification_title">플로팅 창 재생 중</string>
+    <string name="floating_notification_text">영상이 플로팅 창으로 이동했습니다. 앱으로 돌아가면 전체 화면이 복원됩니다</string>
 </resources>

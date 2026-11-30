@@ -41,7 +41,7 @@ class DetailCoverTile extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: HomePressable(
           key: const Key('detail_cover_button'),
-          semanticLabel: '查看《${item.title}》封面',
+          semanticLabel: '《${item.title}》 표지 보기',
           onTap: () => showDetailCover(context, item),
           borderRadius: Md3Shape.mediumRadius,
           child: ExcludeSemantics(
@@ -68,7 +68,7 @@ Future<void> showDetailCover(BuildContext context, MediaItem item) =>
     showGeneralDialog<void>(
       context: context,
       barrierDismissible: true,
-      barrierLabel: '关闭封面',
+      barrierLabel: '표지 닫기',
       barrierColor: Colors.black.withValues(alpha: 0.92),
       transitionDuration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
@@ -83,7 +83,7 @@ Future<void> showDetailCover(BuildContext context, MediaItem item) =>
                 child: Padding(
                   padding: const EdgeInsets.all(12),
                   child: IconButton(
-                    tooltip: '关闭封面',
+                    tooltip: '표지 닫기',
                     onPressed: () => Navigator.pop(context),
                     icon: const Icon(LucideIcons.x, color: Colors.white),
                   ),

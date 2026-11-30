@@ -35,30 +35,30 @@ class ReaderTurnSettings extends StatelessWidget {
     bool style(ReaderPageTurnStyle style) =>
         paged && value.pageTurnStyle == style;
     return ReaderSettingsRow(
-      label: '翻页',
+      label: '페이지 넘김',
       child: ReaderSettingsChipRow(
         children: [
           ReaderSettingsChip(
             key: const ValueKey('reader-turn-curl'),
-            label: '仿真',
+            label: '실감',
             selected: style(ReaderPageTurnStyle.curl),
             onTap: () => _selectPagedStyle(ReaderPageTurnStyle.curl),
           ),
           ReaderSettingsChip(
             key: const ValueKey('reader-mode-paged'),
-            label: '覆盖',
+            label: '덮기',
             selected: style(ReaderPageTurnStyle.cover),
             onTap: () => _selectPagedStyle(ReaderPageTurnStyle.cover),
           ),
           ReaderSettingsChip(
             key: const ValueKey('reader-turn-slide'),
-            label: '平移',
+            label: '밀기',
             selected: style(ReaderPageTurnStyle.slide),
             onTap: () => _selectPagedStyle(ReaderPageTurnStyle.slide),
           ),
           ReaderSettingsChip(
             key: const ValueKey('reader-mode-scroll'),
-            label: '滚动',
+            label: '스크롤',
             selected: value.pageMode == ReaderPageMode.scroll,
             onTap: () =>
                 onChanged(value.copyWith(pageMode: ReaderPageMode.scroll)),

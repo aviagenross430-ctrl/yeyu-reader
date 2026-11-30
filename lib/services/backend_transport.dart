@@ -220,7 +220,7 @@ class RustBackendTransport implements BackendTransport {
           // make that actionable instead of looping on the same StateError.
           AppLog.e(
             'backend',
-            'Flutter Rust Bridge 运行时复位失败，需要重启应用',
+            'Flutter Rust Bridge 런타임 재설정에 실패했습니다. 앱을 다시 시작해야 합니다',
             error: resetError,
             stack: resetStack,
           );
@@ -228,7 +228,7 @@ class RustBackendTransport implements BackendTransport {
       }
       AppLog.e(
         'backend',
-        'Flutter Rust Bridge 运行时初始化失败，下次启动重试',
+        'Flutter Rust Bridge 런타임 초기화에 실패했습니다. 다음 시작 때 다시 시도합니다',
         error: error,
         stack: stack,
       );
@@ -436,7 +436,7 @@ class RustBackendTransport implements BackendTransport {
     BackendRequest? request,
   }) async {
     if (request != null && request.isCancelled) {
-      throw BackendRequestAborted('请求已取消');
+      throw BackendRequestAborted('요청이 취소되었습니다');
     }
     if (!_coreRunning) {
       return _httpFallback.send(
@@ -455,7 +455,7 @@ class RustBackendTransport implements BackendTransport {
     }
 
     if (request != null && !request.register(cancelInRust)) {
-      throw BackendRequestAborted('请求已取消');
+      throw BackendRequestAborted('요청이 취소되었습니다');
     }
 
     final pending = rust.request(
@@ -476,13 +476,13 @@ class RustBackendTransport implements BackendTransport {
             ]);
       if (response == null || !identical(attempt, _attempt) || !_coreRunning) {
         cancelInRust();
-        throw BackendRequestAborted('请求已取消');
+        throw BackendRequestAborted('요청이 취소되었습니다');
       }
       if (response.status == 499) {
-        throw BackendRequestAborted('请求已取消');
+        throw BackendRequestAborted('요청이 취소되었습니다');
       }
       if (response.status == 504) {
-        throw BackendRequestAborted('请求超时', timedOut: true);
+        throw BackendRequestAborted('요청 시간이 초과되었습니다', timedOut: true);
       }
       return BackendResponse(
         response.status,
@@ -538,7 +538,7 @@ class HttpBackendTransport implements BackendTransport {
     BackendRequest? request,
   }) async {
     if (request != null && request.isCancelled) {
-      throw BackendRequestAborted('请求已取消');
+      throw BackendRequestAborted('요청이 취소되었습니다');
     }
     final abort = Completer<void>();
     void abortNow() {
@@ -546,7 +546,7 @@ class HttpBackendTransport implements BackendTransport {
     }
 
     if (request != null && !request.register(abortNow)) {
-      throw BackendRequestAborted('请求已取消');
+      throw BackendRequestAborted('요청이 취소되었습니다');
     }
 
     final httpRequest = http.AbortableRequest(
@@ -578,7 +578,7 @@ class HttpBackendTransport implements BackendTransport {
       if (request != null &&
           request.isCancelled &&
           error is! BackendRequestAborted) {
-        throw BackendRequestAborted('请求已取消');
+        throw BackendRequestAborted('요청이 취소되었습니다');
       }
       rethrow;
     } finally {

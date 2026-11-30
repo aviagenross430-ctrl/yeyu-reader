@@ -345,7 +345,7 @@ class LibraryStore implements ReaderStore {
   }) {
     final guard = ReadingDataWriteGuard(this);
     return _serializeResult(() async {
-      if (!guard.canWriteHistory) throw StateError('历史已清理，请重新导入');
+      if (!guard.canWriteHistory) throw StateError('기록이 정리되었습니다. 다시 가져오세요');
       final identities = historySnapshot().map(_historyIdentity).toSet();
       var addedHistory = 0;
       for (final entry in history) {
@@ -404,7 +404,7 @@ class LibraryStore implements ReaderStore {
   Future<int> mergeFanqie(List<Map<String, dynamic>> records) {
     final guard = ReadingDataWriteGuard(this);
     return _serializeResult(() async {
-      if (!guard.canWriteHistory) throw StateError('历史已清理，请重新导入');
+      if (!guard.canWriteHistory) throw StateError('기록이 정리되었습니다. 다시 가져오세요');
       var changed = 0;
       for (final incoming in records) {
         final id = incoming['id'] as String;
@@ -647,7 +647,7 @@ class LibraryStore implements ReaderStore {
     // remove() updates the preferences cache even if its platform write fails.
     // Always retry the disk deletion; containsKey() is not proof it succeeded.
     if (!await preferences.remove(key)) {
-      throw StateError('无法清除旧阅读数据，请重试');
+      throw StateError('이전 읽기 데이터를 지울 수 없습니다. 다시 시도하세요');
     }
   }
 

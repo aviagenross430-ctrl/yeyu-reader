@@ -191,7 +191,7 @@ class SeriesDetailHero extends StatelessWidget {
             // 版式稿的收藏是描边星形（收藏态由文字「已收藏」表达）。
             const Icon(LucideIcons.star, size: 16),
             const SizedBox(width: 4),
-            Text(saved ? '已收藏' : '收藏'),
+            Text(saved ? '즐겨찾기됨' : '收藏'),
           ],
         ),
       ),

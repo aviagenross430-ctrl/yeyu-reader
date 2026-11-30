@@ -105,7 +105,7 @@ class _BandBookPageState extends State<BandBookPage> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _loading = false);
-      md3ShowSnackBar(context, '读取书目失败：$error');
+      md3ShowSnackBar(context, '도서 목록 읽기 실패: $error');
     }
   }
 
@@ -193,14 +193,14 @@ class _BandBookPageState extends State<BandBookPage> {
       if (mounted) setState(() => _probing = null);
     }
     if (!silent && mounted) {
-      md3ShowSnackBar(context, '${entry.title}：手环状态已刷新');
+      md3ShowSnackBar(context, '${entry.title}: 밴드 상태를 새로고침했습니다');
     }
   }
 
   /// 传书入口：先看手环上已有多少章，再决定增量还是整本。
   Future<void> _push(BandBookEntry entry) async {
     if (!_connected) {
-      md3ShowSnackBar(context, '请先连接手环');
+      md3ShowSnackBar(context, '먼저 밴드를 연결하세요');
       return;
     }
     if (_pushing != null || _transfer.state.busy) return;
@@ -244,7 +244,7 @@ class _BandBookPageState extends State<BandBookPage> {
 
     if (status.syncedChapters.isNotEmpty) {
       if (missing.isEmpty) {
-        md3ShowSnackBar(context, '手环上已是最新，无需重传');
+        md3ShowSnackBar(context, '밴드에 이미 최신 상태라 다시 전송할 필요가 없습니다');
         return;
       }
       final choice = await _askIncrement(
@@ -271,9 +271,9 @@ class _BandBookPageState extends State<BandBookPage> {
       if (ok) {
         await _probe(entry, silent: true);
         if (!mounted) return;
-        md3ShowSnackBar(context, '${entry.title}：${chapters == null ? '整本' : '缺失章节'}已送达');
+        md3ShowSnackBar(context, '${entry.title}: ${chapters == null ? '전체' : '누락 챕터'} 전송 완료');
       } else {
-        md3ShowSnackBar(context, _transfer.state.error ?? '传输失败');
+        md3ShowSnackBar(context, _transfer.state.error ?? '전송 실패');
       }
     } finally {
       if (mounted) setState(() => _pushing = null);
@@ -302,16 +302,16 @@ class _BandBookPageState extends State<BandBookPage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         shape: const RoundedRectangleBorder(borderRadius: Md3Shape.extraLargeRadius),
-        title: const Text('删除手环副本'),
-        content: Text('将从手环删除《${entry.title}》的全部章节、封面和阅读进度，手机端不受影响。'),
+        title: const Text('밴드 사본 삭제'),
+        content: Text('밴드에서 《${entry.title}》의 모든 챕터, 표지, 읽기 진행 기록을 삭제합니다. 휴대폰에는 영향이 없습니다.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('取消'),
+            child: const Text('취소'),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('删除'),
+            child: const Text('삭제'),
           ),
         ],
       ),
@@ -325,9 +325,9 @@ class _BandBookPageState extends State<BandBookPage> {
         _bandStatus[entry.id] = BandBookStatus.empty;
         _bandReading.remove(entry.id);
       });
-      md3ShowSnackBar(context, '已从手环删除《${entry.title}》');
+      md3ShowSnackBar(context, '밴드에서 《${entry.title}》을(를) 삭제했습니다');
     } else {
-      md3ShowSnackBar(context, '删除失败，请重试');
+      md3ShowSnackBar(context, '삭제에 실패했습니다. 다시 시도하세요');
     }
   }
 
@@ -335,7 +335,7 @@ class _BandBookPageState extends State<BandBookPage> {
     if (!_connected || _syncing) return;
     setState(() {
       _syncing = true;
-      _syncHint = '同步《${entry.title}》…';
+      _syncHint = '《${entry.title}》 동기화 중…';
     });
     final outcome = await _sync.syncBook(
       title: entry.title,
@@ -368,14 +368,14 @@ class _BandBookPageState extends State<BandBookPage> {
 
     setState(() {
       _syncing = true;
-      _syncHint = '同步阅读数据 0/${targets.length}';
+      _syncHint = '읽기 데이터 동기화 0/${targets.length}';
     });
 
     final results = await _sync.syncAll(
       targets,
       onProgress: (done, total, outcome) {
         if (!mounted) return;
-        setState(() => _syncHint = '同步阅读数据 $done/$total · ${outcome.title}');
+        setState(() => _syncHint = '읽기 데이터 동기화 $done/$total · ${outcome.title}');
       },
     );
 
@@ -392,7 +392,7 @@ class _BandBookPageState extends State<BandBookPage> {
     final minutes = (seconds / 60).round();
     md3ShowSnackBar(
       context,
-      minutes > 0 ? '已同步 $touched 本书，补入 $minutes 分钟' : '已同步 $touched 本书',
+      minutes > 0 ? '$touched권 동기화, $minutes분 반영' : '$touched권 동기화됨',
     );
   }
 
@@ -403,10 +403,10 @@ class _BandBookPageState extends State<BandBookPage> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('手环传书'),
+        title: const Text('밴드 책 전송'),
         actions: [
           IconButton(
-            tooltip: '安装包工具',
+            tooltip: '설치 패키지 도구',
             icon: const Icon(Icons.inventory_2_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const BandRpkToolPage()),
@@ -454,8 +454,8 @@ class _BandBookPageState extends State<BandBookPage> {
                     margin: EdgeInsets.zero,
                     child: ListTile(
                       leading: const Icon(Icons.swap_vert_circle_outlined),
-                      title: const Text('传书传输页'),
-                      subtitle: const Text('多选书目、传书设置与实时进度'),
+                      title: const Text('책 전송 화면'),
+                      subtitle: const Text('도서 다중 선택, 전송 설정, 실시간 진행 상황'),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: _openTransferPage,
                     ),
@@ -471,9 +471,9 @@ class _BandBookPageState extends State<BandBookPage> {
                   const SizedBox(height: Md3Dimens.gutter * 2),
                   md3SectionHeader(
                     context,
-                    '可传书目',
+                    '전송 가능한 도서',
                     trailing: Text(
-                      '${_books.length} 本',
+                      '${_books.length}권',
                       style: theme.textTheme.labelMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -482,7 +482,7 @@ class _BandBookPageState extends State<BandBookPage> {
                   const SizedBox(height: Md3Dimens.gutter),
                   if (_books.isEmpty)
                     _EmptyHint(
-                      text: '还没有可传的书。\n先在小说的详情页下载章节，或导入本地 TXT / EPUB。',
+                      text: '전송할 수 있는 책이 아직 없습니다.\n먼저 소설 상세 화면에서 챕터를 다운로드하거나 로컬 TXT / EPUB을 가져오세요.',
                     )
                   else
                     for (final entry in _books)
@@ -531,14 +531,14 @@ class _BandBookPageState extends State<BandBookPage> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
-                  '《${info.title}》有 ${info.pending.length} 章还没到手机'
-                  '${info.fresh.isNotEmpty ? '（${info.fresh.length} 章是新更新）' : ''}',
+                  '《${info.title}》은(는) ${info.pending.length}개 챕터가 아직 휴대폰에 없습니다'
+                  '${info.fresh.isNotEmpty ? '(새 업데이트 ${info.fresh.length} 챕터)' : ''}',
                   style: theme.textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '先下载到手机再传，手环才能拿到这些章节；'
-                  '跳过则只把手环缺的已有章节传过去。',
+                  '먼저 휴대폰에 다운로드한 뒤 전송해야 밴드가 이 챕터들을 받을 수 있습니다. '
+                  '건너뛰면 밴드에 없는 기존 챕터만 전송합니다.',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -548,14 +548,14 @@ class _BandBookPageState extends State<BandBookPage> {
                   onPressed: () =>
                       Navigator.pop(sheetContext, _UpdateFirstChoice.download),
                   icon: const Icon(Icons.download_for_offline_outlined),
-                  label: Text('下载 ${info.pending.length} 章并传到手环'),
+                  label: Text('${info.pending.length}개 챕터를 다운로드하고 밴드로 전송'),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: () =>
                       Navigator.pop(sheetContext, _UpdateFirstChoice.skip),
                   icon: const Icon(Icons.skip_next),
-                  label: const Text('跳过更新，只传已有章节'),
+                  label: const Text('업데이트 건너뛰고 기존 챕터만 전송'),
                 ),
               ],
             ),
@@ -590,7 +590,7 @@ class _BandBookPageState extends State<BandBookPage> {
                 Text('《$title》', style: theme.textTheme.titleLarge),
                 const SizedBox(height: Md3Dimens.gutter),
                 Text(
-                  '手环上已有 $synced/$total 章，缺 $missing 章。',
+                  '밴드에 $synced/$total 챕터가 있고 $missing 챕터가 없습니다.',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -600,19 +600,19 @@ class _BandBookPageState extends State<BandBookPage> {
                   onPressed: () =>
                       Navigator.pop(sheetContext, _PushChoice.increment),
                   icon: const Icon(Icons.playlist_add_check),
-                  label: Text('仅补缺失的 $missing 章'),
+                  label: Text('없는 $missing 챕터만 보충'),
                 ),
                 const SizedBox(height: Md3Dimens.gutter),
                 OutlinedButton.icon(
                   onPressed: () =>
                       Navigator.pop(sheetContext, _PushChoice.full),
                   icon: const Icon(Icons.refresh),
-                  label: const Text('整本重传'),
+                  label: const Text('전체 다시 전송'),
                 ),
                 const SizedBox(height: Md3Dimens.gutter),
                 TextButton(
                   onPressed: () => Navigator.pop(sheetContext),
-                  child: const Text('取消'),
+                  child: const Text('취소'),
                 ),
               ],
             ),
@@ -683,7 +683,7 @@ class _DeviceCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        device?.name ?? '小米手环',
+                        device?.name ?? '샤오미 스마트밴드',
                         style: theme.textTheme.titleMedium,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -691,12 +691,12 @@ class _DeviceCard extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         connected
-                            ? '已连接${state.bandVersion != null ? ' · 固件 ${state.bandVersion}' : ''}'
+                            ? '연결됨${state.bandVersion != null ? ' · 펌웨어 ${state.bandVersion}' : ''}'
                             : (connecting
                                   ? (state.label.isNotEmpty
                                         ? state.label
-                                        : '正在连接…')
-                                  : (state.error ?? '未连接')),
+                                        : '연결하는 중…')
+                                  : (state.error ?? '연결 안 됨')),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: connected
                               ? scheme.primary
@@ -711,7 +711,7 @@ class _DeviceCard extends StatelessWidget {
                 if (connected)
                   IconButton(
                     onPressed: onRefresh,
-                    tooltip: '刷新设备状态',
+                    tooltip: '기기 상태 새로고침',
                     icon: const Icon(Icons.refresh),
                   ),
               ],
@@ -727,7 +727,7 @@ class _DeviceCard extends StatelessWidget {
                   ? OutlinedButton.icon(
                       onPressed: onDisconnect,
                       icon: const Icon(Icons.link_off),
-                      label: const Text('断开连接'),
+                      label: const Text('연결 해제'),
                     )
                   : FilledButton.icon(
                       onPressed: connecting ? null : onConnect,
@@ -738,7 +738,7 @@ class _DeviceCard extends StatelessWidget {
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
                           : const Icon(Icons.bluetooth_searching),
-                      label: Text(connecting ? '连接中…' : '连接手环'),
+                      label: Text(connecting ? '연결 중…' : '밴드 연결'),
                     ),
             ),
           ],
@@ -764,11 +764,11 @@ class _StorageBar extends StatelessWidget {
     final String statusText;
     if (hasData) {
       statusText =
-          '${BandStorageInfo.formatBytes(storage.availableStorage)} 可用 / ${BandStorageInfo.formatBytes(storage.totalStorage)}';
+          '${BandStorageInfo.formatBytes(storage.availableStorage)} 사용 가능 / ${BandStorageInfo.formatBytes(storage.totalStorage)}';
     } else if (loading) {
-      statusText = '读取中…';
+      statusText = '읽는 중…';
     } else {
-      statusText = '读取失败';
+      statusText = '읽기 실패';
     }
 
     return Column(
@@ -778,7 +778,7 @@ class _StorageBar extends StatelessWidget {
           children: [
             Icon(Icons.sd_storage_outlined, size: 18, color: scheme.onSurfaceVariant),
             const SizedBox(width: 6),
-            Text('手环存储', style: theme.textTheme.labelLarge),
+            Text('밴드 저장공간', style: theme.textTheme.labelLarge),
             const Spacer(),
             Text(
               statusText,
@@ -804,7 +804,7 @@ class _StorageBar extends StatelessWidget {
         if (hasData) ...[
           const SizedBox(height: 6),
           Text(
-            '已用 ${BandStorageInfo.formatBytes(storage.usedStorage)}'
+            '사용 중 ${BandStorageInfo.formatBytes(storage.usedStorage)}'
             '${storage.product != null ? ' · ${storage.product}' : ''}',
             style: theme.textTheme.bodySmall?.copyWith(
               color: scheme.onSurfaceVariant,
@@ -850,16 +850,16 @@ class _SyncCard extends StatelessWidget {
               value: autoConnect,
               onChanged: onAutoConnectChanged,
               secondary: const Icon(Icons.watch_outlined),
-              title: const Text('启动时自动连接手环'),
-              subtitle: const Text('打开 App 后悄悄尝试连接，失败不打扰'),
+              title: const Text('시작 시 밴드 자동 연결'),
+              subtitle: const Text('앱을 열면 조용히 연결을 시도하며, 실패해도 알리지 않습니다'),
             ),
             const Divider(height: 1),
             SwitchListTile(
               value: autoSync,
               onChanged: onAutoSyncChanged,
               secondary: const Icon(Icons.sync),
-              title: const Text('连接后自动同步阅读数据'),
-              subtitle: const Text('全部书目：进度取较新一端，时长按天合并'),
+              title: const Text('연결 후 읽기 데이터 자동 동기화'),
+              subtitle: const Text('전체 도서: 진행률은 더 최신 쪽을 따르고, 시간은 일 단위로 합칩니다'),
             ),
           const Divider(height: 1),
           ListTile(
@@ -871,9 +871,9 @@ class _SyncCard extends StatelessWidget {
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
                 : const Icon(Icons.sync_alt),
-            title: Text(syncing ? (hint ?? '同步中…') : '立即同步全部'),
+            title: Text(syncing ? (hint ?? '동기화 중…') : '지금 전체 동기화'),
             subtitle: Text(
-              connected ? '进度取较新一端，时长按天合并' : '连接手环后可用',
+              connected ? '진행률은 더 최신 쪽을 따르고, 시간은 일 단위로 합칩니다' : '밴드를 연결하면 사용할 수 있습니다',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -920,7 +920,7 @@ class _TransferCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    state.label.isEmpty ? '传输中' : state.label,
+                    state.label.isEmpty ? '전송 중' : state.label,
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: scheme.onSecondaryContainer,
                     ),
@@ -928,8 +928,8 @@ class _TransferCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                TextButton(onPressed: onView, child: const Text('查看')),
-                TextButton(onPressed: onCancel, child: const Text('取消')),
+                TextButton(onPressed: onView, child: const Text('보기')),
+                TextButton(onPressed: onCancel, child: const Text('취소')),
               ],
             ),
             const SizedBox(height: 8),
@@ -945,7 +945,7 @@ class _TransferCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  '第 ${state.sentChapters}/${state.totalChapters} 章',
+                  '제 ${state.sentChapters}/${state.totalChapters} 장',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: scheme.onSecondaryContainer,
                   ),
@@ -961,7 +961,7 @@ class _TransferCard extends StatelessWidget {
                 if (state.retries > 0) ...[
                   const SizedBox(width: 8),
                   Text(
-                    '重试 ${state.retries}',
+                    '재시도 ${state.retries}',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.error,
                     ),
@@ -1042,7 +1042,7 @@ class _BookCard extends StatelessWidget {
                         [
                           if (entry.author.isNotEmpty) entry.author,
                           entry.sourceLabel,
-                          '$total 章',
+                          '$total 챕터',
                         ].join(' · '),
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
@@ -1053,7 +1053,7 @@ class _BookCard extends StatelessWidget {
                 ),
                 IconButton(
                   onPressed: connected && !probing ? onRefresh : null,
-                  tooltip: '刷新手环进度',
+                  tooltip: '밴드 진행률 새로고침',
                   icon: probing
                       ? const SizedBox(
                           width: 18,
@@ -1073,10 +1073,10 @@ class _BookCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       synced == null
-                          ? '正在读取手环状态…'
+                          ? '밴드 상태를 읽는 중…'
                           : synced == 0
-                          ? '手环上还没有这本书'
-                          : '手环已有 $synced/$total 章',
+                          ? '밴드에 아직 이 책이 없습니다'
+                          : '밴드에 $synced/$total 챕터 있음',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: synced == null ? scheme.onSurfaceVariant : scheme.onSurface,
                       ),
@@ -1084,7 +1084,7 @@ class _BookCard extends StatelessWidget {
                   ),
                   if (reading?.chapterIndex != null)
                     Text(
-                      '读至第 ${reading!.chapterIndex! + 1} 章',
+                      '제 ${reading!.chapterIndex! + 1} 장까지 읽음',
                       style: theme.textTheme.labelSmall?.copyWith(
                         color: scheme.primary,
                       ),
@@ -1107,7 +1107,7 @@ class _BookCard extends StatelessWidget {
                     Icon(Icons.schedule, size: 16, color: scheme.onSurfaceVariant),
                     const SizedBox(width: 6),
                     Text(
-                      '手环累计阅读 ${minutes >= 60 ? '${minutes ~/ 60} 小时 ${minutes % 60} 分' : '$minutes 分钟'}',
+                      '밴드 누적 읽기 ${minutes >= 60 ? '${minutes ~/ 60}시간 ${minutes % 60}분' : '$minutes분'}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -1128,17 +1128,17 @@ class _BookCard extends StatelessWidget {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.send),
-                  label: Text(pushing ? '传输中' : '传书'),
+                  label: Text(pushing ? '전송 중' : '책 전송'),
                 ),
                 const SizedBox(width: Md3Dimens.gutter),
                 IconButton(
                   onPressed: connected && !busy ? onSync : null,
-                  tooltip: '同步阅读数据',
+                  tooltip: '읽기 데이터 동기화',
                   icon: const Icon(Icons.sync_alt),
                 ),
                 IconButton(
                   onPressed: connected && !busy ? onDelete : null,
-                  tooltip: '删除手环副本',
+                  tooltip: '밴드 사본 삭제',
                   icon: const Icon(Icons.delete_outline),
                 ),
               ],
@@ -1193,13 +1193,13 @@ class _Footnote extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        md3SectionHeader(context, '说明'),
+        md3SectionHeader(context, '설명'),
         const SizedBox(height: Md3Dimens.gutter),
         Text(
-          '· 传书时手机若还在下载，会一边下一边传，不必等整本下完。\n'
-          '· 增量同步只补手环缺的章节，已存在的不会重传。\n'
-          '· 进度以读得更远的一端为准；时长按天取较大值合并，不会重复累加。\n'
-          '· 手环端需装配套的「弦电子书」rpk（同包名 + 同签名）。',
+          '· 전송 중 휴대폰이 아직 다운로드 중이면 받으면서 전송하므로 책 전체가 끝날 때까지 기다릴 필요가 없습니다.\n'
+          '· 증분 동기화는 밴드에 없는 챕터만 보충하며, 이미 있는 챕터는 다시 전송하지 않습니다.\n'
+          '· 진행률은 더 많이 읽은 쪽을 기준으로 하고, 시간은 일 단위로 큰 값을 합치므로 중복 누적되지 않습니다.\n'
+          '· 밴드에는 짝이 맞는 "弦电子书" rpk(같은 패키지명 + 같은 서명)가 설치되어 있어야 합니다.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
             height: 1.6,
@@ -1208,7 +1208,7 @@ class _Footnote extends StatelessWidget {
         if (!connected) ...[
           const SizedBox(height: Md3Dimens.gutter),
           Text(
-            '当前未连接：先打开手环上的「电子书」，再点上方「连接手环」。',
+            '현재 연결되지 않았습니다. 먼저 밴드에서 "전자책" 앱을 열고 위의 "밴드 연결"을 누르세요.',
             style: theme.textTheme.bodySmall?.copyWith(color: scheme.error),
           ),
         ],

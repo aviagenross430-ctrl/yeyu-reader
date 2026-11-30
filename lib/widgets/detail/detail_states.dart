@@ -81,7 +81,7 @@ class DetailShelfPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: inShelf ? '已在书架' : '加入书架',
+      label: inShelf ? '책장에 있음' : '책장에 추가',
       child: FilledButton.tonal(
         key: Key(keyName),
         onPressed: enabled ? onTap : null,
@@ -91,7 +91,7 @@ class DetailShelfPill extends StatelessWidget {
           shape: const StadiumBorder(),
         ),
         child: Text(
-          inShelf ? '✓ 书架' : '＋ 书架',
+          inShelf ? '✓ 책장' : '＋ 책장',
           style: Theme.of(context).textTheme.labelMedium,
         ),
       ),
@@ -134,7 +134,7 @@ class DetailInlineError extends StatelessWidget {
               minimumSize: const Size(88, 40),
             ),
             icon: const Icon(LucideIcons.refresh_cw, size: 16),
-            label: const Text('重试'),
+            label: const Text('재시도'),
           ),
         ],
       ),

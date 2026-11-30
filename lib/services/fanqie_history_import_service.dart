@@ -12,7 +12,7 @@ class FanqieHistoryImportService {
 
   Future<FanqieHistoryPreview?> loginAndFetch(BackendRequest request) async {
     final cookie = await _account.invokeMethod<String>('login');
-    if (request.isCancelled) throw BackendRequestAborted('请求已取消');
+    if (request.isCancelled) throw BackendRequestAborted('요청이 취소되었습니다');
     if (cookie == null || cookie.isEmpty) return null;
     return ApiClient.instance.withCancellation(request, () async {
       var offset = 0;
@@ -20,7 +20,7 @@ class FanqieHistoryImportService {
       String? deviceId;
       final records = <Map<String, dynamic>>[];
       for (var index = 0; index < 200; index++) {
-        if (request.isCancelled) throw BackendRequestAborted('请求已取消');
+        if (request.isCancelled) throw BackendRequestAborted('요청이 취소되었습니다');
         Map<String, dynamic> envelope;
         try {
           envelope = await ApiClient.instance.fanqieHistoryPage(
@@ -34,17 +34,17 @@ class FanqieHistoryImportService {
         } on ApiException catch (error) {
           // Only fixed messages authored by this local adapter may reach UI.
           const safeMessages = {
-            '历史读取参数无效或过长',
-            '历史读取参数无效',
-            '未取得有效登录态，请重新在官方页面登录',
-            '读取历史所需设备不可用，请重新开始导入',
-            '无法初始化历史读取连接',
-            '无法连接番茄历史接口，请稍后重试',
-            '番茄未接受历史读取请求，网页登录态可能不兼容 App 接口',
-            '番茄历史响应过大，已停止读取',
-            '番茄历史响应格式不受支持',
-            '读取历史未获授权，请重新登录；网页账号可能无法读取 App 历史',
-            '响应未包含历史列表，未将其当作空历史导入',
+            '기록 읽기 매개변수가 유효하지 않거나 너무 깁니다',
+            '기록 읽기 매개변수가 유효하지 않습니다',
+            '유효한 로그인 상태를 얻지 못했습니다. 공식 페이지에서 다시 로그인하세요',
+            '기록 읽기에 필요한 기기를 사용할 수 없습니다. 가져오기를 처음부터 다시 시작하세요',
+            '기록 읽기 연결을 초기화할 수 없습니다',
+            'Fanqie 기록 인터페이스에 연결할 수 없습니다. 잠시 후 다시 시도하세요',
+            'Fanqie가 기록 읽기 요청을 받아들이지 않았습니다. 웹 로그인 상태가 앱 인터페이스와 호환되지 않을 수 있습니다',
+            'Fanqie 기록 응답이 너무 커서 읽기를 중단했습니다',
+            'Fanqie 기록 응답 형식이 지원되지 않습니다',
+            '기록 읽기 권한이 없습니다. 다시 로그인하세요. 웹 계정으로는 앱 기록을 읽지 못할 수 있습니다',
+            '응답에 기록 목록이 없어 빈 기록으로 가져오지 않았습니다',
           };
           if (safeMessages.contains(error.message)) {
             throw FormatException(error.message);
@@ -55,26 +55,26 @@ class FanqieHistoryImportService {
         if (selectedDevice is! String ||
             selectedDevice.isEmpty ||
             (deviceId != null && selectedDevice != deviceId)) {
-          throw const FormatException('历史读取设备发生变化，请重新开始导入');
+          throw const FormatException('기록 읽기 기기가 변경되었습니다. 가져오기를 처음부터 다시 시작하세요');
         }
         deviceId ??= selectedDevice;
         final page = FanqieHistoryPage.parse(envelope);
-        if (request.isCancelled) throw BackendRequestAborted('请求已取消');
+        if (request.isCancelled) throw BackendRequestAborted('요청이 취소되었습니다');
         count += page.sourceCount;
-        if (count > 10000) throw const FormatException('历史超过 10000 条，未导入');
+        if (count > 10000) throw const FormatException('기록이 10000건을 초과하여 가져오지 않았습니다');
         records.addAll(page.records);
         if (!page.hasMore) {
           if (count == 0) {
-            throw const FormatException('接口返回空历史，暂不能区分账号没有记录或网页登录态不兼容；未写入本机');
+            throw const FormatException('인터페이스가 빈 기록을 반환했습니다. 계정에 기록이 없는 것인지 웹 로그인 상태가 호환되지 않는 것인지 구분할 수 없어 이 기기에는 쓰지 않았습니다');
           }
           return FanqieHistoryPreview.fromRecords(records, count);
         }
         if (page.sourceCount == 0 || page.nextOffset <= offset) {
-          throw const FormatException('历史分页未前进，已停止；尚未写入本机');
+          throw const FormatException('기록 페이지가 앞으로 넘어가지 않아 중지했으며 이 기기에는 아직 쓰지 않았습니다');
         }
         offset = page.nextOffset;
       }
-      throw const FormatException('历史分页超过 200 页，未导入');
+      throw const FormatException('기록 페이지가 200페이지를 초과하여 가져오지 않았습니다');
     });
   }
 

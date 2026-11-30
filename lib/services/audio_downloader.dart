@@ -107,7 +107,7 @@ class AudioDownloader extends ValueNotifier<List<AudioDownloadTask>> {
 
   void updateConnectivity({required bool online, bool metered = false}) {
     if (online && !metered) return;
-    pauseAll(reason: online ? null : '网络已断开，下载已暂停');
+    pauseAll(reason: online ? null : '네트워크 연결이 끊겨 다운로드가 일시정지되었습니다');
   }
 
   Future<void> enqueue({
@@ -400,7 +400,7 @@ class AudioDownloader extends ValueNotifier<List<AudioDownloadTask>> {
       status: task.snapshot.status == AudioDownloadStatus.paused
           ? AudioDownloadStatus.paused
           : AudioDownloadStatus.failed,
-      error: '清理失败：$error',
+      error: '정리 실패: $error',
     );
   }
 
@@ -679,7 +679,7 @@ class AudioDownloader extends ValueNotifier<List<AudioDownloadTask>> {
             finalLength != cached.bytes ||
             cached.bytes <= 0 ||
             partLength != null) {
-          throw const DownloadTransferFailure('已下载记录与文件冲突');
+          throw const DownloadTransferFailure('다운로드 기록과 파일이 충돌합니다');
         }
         run.completedBytes = cached.bytes;
         run.stage = DownloadRunStage.committing;
@@ -687,25 +687,25 @@ class AudioDownloader extends ValueNotifier<List<AudioDownloadTask>> {
         return true;
       }
       if (finalLength != null) {
-        throw const DownloadTransferFailure('未登记的终稿文件冲突');
+        throw const DownloadTransferFailure('등록되지 않은 최종본 파일이 충돌합니다');
       }
       return false;
     }
     final identity = entry.identity!;
     if (identity.containerId != run.task!.snapshot.bookId) {
-      throw const DownloadTransferFailure('断点记录与目录不匹配');
+      throw const DownloadTransferFailure('이어받기 기록과 폴더가 일치하지 않습니다');
     }
     final full = entry.stage != DownloadResumeStage.receiving;
     if (!full) {
       if (cached != null || finalLength != null) {
-        throw const DownloadTransferFailure('断点记录与已下载文件冲突');
+        throw const DownloadTransferFailure('이어받기 기록과 다운로드된 파일이 충돌합니다');
       }
       return false;
     }
     if ((partLength == null) == (finalLength == null) ||
         (partLength ?? finalLength) != identity.total ||
         (cached != null && !entry.matchesAudio(cached, files.finalFile.path))) {
-      throw const DownloadTransferFailure('断点恢复文件或记录冲突');
+      throw const DownloadTransferFailure('이어받기 복원 파일 또는 기록이 충돌합니다');
     }
     run.ownsFinal = finalLength != null;
     if (cached != null && finalLength != null) {
@@ -736,10 +736,10 @@ class AudioDownloader extends ValueNotifier<List<AudioDownloadTask>> {
     if (!run.ownsFinal) {
       final total = ready.identity!.total;
       if (await files.length(files.finalFile) != null) {
-        throw const DownloadTransferFailure('提交终稿文件冲突');
+        throw const DownloadTransferFailure('최종본 파일 커밋이 충돌합니다');
       }
       if (await files.length(files.part) != total) {
-        throw const DownloadTransferFailure('提交半成品文件长度冲突');
+        throw const DownloadTransferFailure('임시 파일 길이 커밋이 충돌합니다');
       }
       await commitAudioDownload(
         partFile: files.part,
@@ -751,7 +751,7 @@ class AudioDownloader extends ValueNotifier<List<AudioDownloadTask>> {
       run.ownsFinal = true;
     }
     if (await files.length(files.finalFile) != ready.identity!.total) {
-      throw const DownloadTransferFailure('提交终稿文件长度冲突');
+      throw const DownloadTransferFailure('최종본 파일 길이 커밋이 충돌합니다');
     }
     final promoted = ready.at(DownloadResumeStage.promoted);
     await _journal.write(promoted);
@@ -762,7 +762,7 @@ class AudioDownloader extends ValueNotifier<List<AudioDownloadTask>> {
     );
     if (existing != null &&
         !promoted.matchesAudio(existing, files.finalFile.path)) {
-      throw const DownloadTransferFailure('提交遇到其他下载记录，已保留');
+      throw const DownloadTransferFailure('커밋 중 다른 다운로드 기록을 발견하여 유지했습니다');
     }
     await _store.saveChapter(promoted.audioChapter(files.finalFile.path));
 
@@ -799,7 +799,7 @@ class AudioDownloader extends ValueNotifier<List<AudioDownloadTask>> {
     if (marker.record != null &&
         cached != null &&
         !marker.matchesAudio(cached, files.finalFile.path)) {
-      throw const DownloadTransferFailure('放弃清理遇到其他下载记录，已保留');
+      throw const DownloadTransferFailure('정리 포기 중 다른 다운로드 기록을 발견하여 유지했습니다');
     }
     if ((finalOwned &&
             finalLength != null &&
@@ -807,10 +807,10 @@ class AudioDownloader extends ValueNotifier<List<AudioDownloadTask>> {
         (partLength != null &&
             finalLength != null &&
             marker.identity != null)) {
-      throw const DownloadTransferFailure('放弃清理遇到冲突文件，已保留');
+      throw const DownloadTransferFailure('정리 포기 중 충돌 파일을 발견하여 유지했습니다');
     }
     if (!finalOwned && finalLength != null && marker.identity != null) {
-      throw const DownloadTransferFailure('放弃清理遇到不属于本轮的终稿，已保留');
+      throw const DownloadTransferFailure('정리 포기 중 이번 작업에 속하지 않은 최종본을 발견하여 유지했습니다');
     }
     if (marker.record != null || cached == null) {
       await _store.removeChapter(run.key.itemId, toneId: run.key.toneId);

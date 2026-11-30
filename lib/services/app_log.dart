@@ -14,10 +14,10 @@ enum LogLevel {
   error;
 
   String get label => switch (this) {
-    LogLevel.debug => '调试',
-    LogLevel.info => '资讯',
-    LogLevel.warn => '警告',
-    LogLevel.error => '错误',
+    LogLevel.debug => '디버그',
+    LogLevel.info => '정보',
+    LogLevel.warn => '경고',
+    LogLevel.error => '오류',
   };
 
   String get token => switch (this) {

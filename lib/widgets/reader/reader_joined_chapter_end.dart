@@ -35,7 +35,7 @@ class ReaderJoinedChapterEnd extends StatelessWidget {
           onPressed: onComments,
           icon: const Icon(LucideIcons.message_square, size: 18),
           label: Text(
-            '本章评论 ${ideas.total}',
+            '챕터 댓글 ${ideas.total}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(fontSize: 14, height: 1.4),
@@ -46,7 +46,7 @@ class ReaderJoinedChapterEnd extends StatelessWidget {
           const Expanded(child: Divider()),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Text('本章完', style: TextStyle(fontSize: 12, height: 1.4)),
+            child: Text('이번 챕터 끝', style: TextStyle(fontSize: 12, height: 1.4)),
           ),
           const Expanded(child: Divider()),
         ],

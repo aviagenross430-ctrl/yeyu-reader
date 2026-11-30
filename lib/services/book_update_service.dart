@@ -57,8 +57,8 @@ class BookUpdateInfo {
   String? get badge {
     if (fresh.isEmpty && gaps.isEmpty) return null;
     final parts = <String>[
-      if (fresh.isNotEmpty) '${fresh.length} 章更新',
-      if (gaps.isNotEmpty) '${gaps.length} 章缺缓存',
+      if (fresh.isNotEmpty) '업데이트 ${fresh.length} 챕터',
+      if (gaps.isNotEmpty) '캐시 누락 ${gaps.length} 챕터',
     ];
     return parts.join(' · ');
   }

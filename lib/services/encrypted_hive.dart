@@ -112,7 +112,7 @@ class EncryptedHive {
     final key = await (keys ?? SecureKeyProvider.instance).getOrCreateKey();
     if (key == null) {
       if (requireEncryption) {
-        throw StateError('加密密钥不可用，拒绝以明文打开 $name');
+        throw StateError('암호화 키를 사용할 수 없어 $name을(를) 평문으로 여는 것을 거부했습니다');
       }
       // An encrypted box already on disk means an earlier session did have a
       // key and the data is still there. Degrading to the legacy plaintext box
@@ -121,7 +121,7 @@ class EncryptedHive {
       // under a retryable bootstrap, so the user can retry once the key is
       // available and nothing is lost.
       if (_encryptedBoxOnDisk(encName)) {
-        throw StateError('加密密钥不可用，而 $encName 已存在，拒绝以明文回落');
+        throw StateError('암호화 키를 사용할 수 없고 $encName이(가) 이미 있어 평문으로의 대체를 거부했습니다');
       }
       // Degraded path (tests, a first run before any key existed, a broken
       // Keystore with no encrypted data yet): plaintext legacy box, so the app
@@ -148,12 +148,12 @@ class EncryptedHive {
         // them for recovery, then continue with a fresh empty box.
         final preserved = _quarantineUnreadableBox(encName);
         if (preserved.isEmpty) {
-          AppLog.w('hive', '加密箱 $encName 无法解密，且未找到可保留的箱文件');
+          AppLog.w('hive', '암호화 상자 $encName을(를) 복호화할 수 없고 보존할 상자 파일도 찾지 못했습니다');
         } else {
           final names = preserved
               .map((file) => file.uri.pathSegments.last)
               .join('、');
-          AppLog.w('hive', '加密箱 $encName 无法解密，原文件已保留：$names');
+          AppLog.w('hive', '암호화 상자 $encName을(를) 복호화할 수 없어 원본 파일을 보존했습니다: $names');
         }
       }
     }
@@ -204,10 +204,10 @@ class EncryptedHive {
     final key = await (keys ?? SecureKeyProvider.instance).getOrCreateKey();
     if (key == null) {
       if (requireEncryption) {
-        throw StateError('加密密钥不可用，拒绝以明文打开 $name');
+        throw StateError('암호화 키를 사용할 수 없어 $name을(를) 평문으로 여는 것을 거부했습니다');
       }
       if (_encryptedBoxOnDisk(encName)) {
-        throw StateError('加密密钥不可用，而 $encName 已存在，拒绝以明文回落');
+        throw StateError('암호화 키를 사용할 수 없고 $encName이(가) 이미 있어 평문으로의 대체를 거부했습니다');
       }
       return hive.openLazyBox<E>(name, compactionStrategy: strategy);
     }
@@ -225,12 +225,12 @@ class EncryptedHive {
         if (!_looksLikeDecryptionFailure(e)) rethrow;
         final preserved = _quarantineUnreadableBox(encName);
         if (preserved.isEmpty) {
-          AppLog.w('hive', '加密箱 $encName 无法解密，且未找到可保留的箱文件');
+          AppLog.w('hive', '암호화 상자 $encName을(를) 복호화할 수 없고 보존할 상자 파일도 찾지 못했습니다');
         } else {
           final names = preserved
               .map((file) => file.uri.pathSegments.last)
               .join('、');
-          AppLog.w('hive', '加密箱 $encName 无法解密，原文件已保留：$names');
+          AppLog.w('hive', '암호화 상자 $encName을(를) 복호화할 수 없어 원본 파일을 보존했습니다: $names');
         }
       }
     }

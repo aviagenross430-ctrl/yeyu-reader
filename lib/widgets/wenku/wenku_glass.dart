@@ -1008,11 +1008,11 @@ Widget sectionHeader(BuildContext context, String title, String subtitle) =>
       subtitle: subtitle,
       code: switch (title) {
         '更多书籍' => '02 / ARCHIVE INDEX',
-        '简介' => '01 / SYNOPSIS',
-        '目录' => '02 / CONTENTS',
+        '소개' => '01 / SYNOPSIS',
+        '목차' => '02 / CONTENTS',
         '使用方式' => '00 / READING MODE',
         '阅读偏好' => '01 / READING PROFILE',
-        '阅读记录' || '最近阅读' => '02 / READING LOG',
+        '읽기 기록' || '最近阅读' => '02 / READING LOG',
         '离线阅读' => '03 / LOCAL ARCHIVE',
         '玻璃外观' => '04 / OPTICAL SURFACE',
         '本地数据' => '05 / DATA MANAGEMENT',
@@ -1171,7 +1171,7 @@ class ContentNotice extends StatelessWidget {
     required this.title,
     this.message,
     this.onRetry,
-    this.actionLabel = '重试',
+    this.actionLabel = '재시도',
     this.secondaryAction,
   });
 

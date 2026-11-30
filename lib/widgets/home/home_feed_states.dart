@@ -240,7 +240,7 @@ class HomeFeedError extends StatelessWidget {
           FilledButton.icon(
             onPressed: onRetry,
             icon: const Icon(Icons.refresh, size: 16),
-            label: const Text('重试'),
+            label: const Text('재시도'),
           ),
         ],
       ),
@@ -255,7 +255,7 @@ class HomeFeedError extends StatelessWidget {
 /// 索行和分类条也会跟着回来。这里对齐短剧页切频道的观感：一段安静的提示，
 /// 顶栏、分类条、滚动位置都留在原地。
 class HomeFeedLoading extends StatelessWidget {
-  const HomeFeedLoading({super.key, this.message = '正在刷新内容'});
+  const HomeFeedLoading({super.key, this.message = '콘텐츠 새로고침 중'});
 
   final String message;
 

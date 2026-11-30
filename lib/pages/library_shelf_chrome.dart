@@ -8,24 +8,24 @@ mixin _LibraryShelfChrome on _LibraryPageActions {
   Widget _header(BuildContext context) => Row(
     children: [
       const Expanded(
-        child: ArchiveMasthead(title: '书架', code: '01 / LIBRARY ARCHIVE'),
+        child: ArchiveMasthead(title: '책장', code: '01 / LIBRARY ARCHIVE'),
       ),
       IconButton(
         key: const Key('library-search-button'),
         icon: const Icon(Icons.search),
-        tooltip: '搜索',
+        tooltip: '검색',
         onPressed: _openSearch,
       ),
       IconButton(
         key: const Key('library-import-button'),
         icon: const Icon(Icons.file_download),
-        tooltip: '导入图书',
+        tooltip: '도서 가져오기',
         onPressed: _importLocalBook,
       ),
       IconButton(
         key: const Key('library-band-button'),
         icon: const Icon(Icons.watch_outlined),
-        tooltip: '手环传书',
+        tooltip: '밴드 책 전송',
         onPressed: () => Navigator.push(
           context,
           Md3SharedAxisPageRoute<void>(
@@ -38,7 +38,7 @@ mixin _LibraryShelfChrome on _LibraryPageActions {
           builder: (anchor) => IconButton(
             key: const Key('library-more-button'),
             icon: const Icon(Icons.more_horiz),
-            tooltip: '更多',
+            tooltip: '더보기',
             onPressed: () => _openMoreMenu(anchor),
           ),
         ),
@@ -50,8 +50,8 @@ mixin _LibraryShelfChrome on _LibraryPageActions {
   Widget _tabSegments(BuildContext context) => SegmentedButton<int>(
     key: const Key('library-tabs'),
     segments: const <ButtonSegment<int>>[
-      ButtonSegment<int>(value: 0, label: Text('书架')),
-      ButtonSegment<int>(value: 1, label: Text('浏览历史')),
+      ButtonSegment<int>(value: 0, label: Text('책장')),
+      ButtonSegment<int>(value: 1, label: Text('시청 기록')),
       ButtonSegment<int>(value: 2, label: Text('收藏')),
     ],
     selected: <int>{_tab},
@@ -140,7 +140,7 @@ mixin _LibraryShelfChrome on _LibraryPageActions {
       child: Align(
         alignment: Alignment.centerLeft,
         child: AppText(
-          _cacheScanFailed ? '离线缓存暂不可用' : '正在检查离线缓存…',
+          _cacheScanFailed ? '오프라인 캐시를 지금은 사용할 수 없습니다' : '오프라인 캐시 확인 중…',
           style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -157,12 +157,12 @@ mixin _LibraryShelfChrome on _LibraryPageActions {
         TextButton(
           key: const Key('shelf-select-all'),
           onPressed: _toggleSelectAll,
-          child: const AppText('全选'),
+          child: const AppText('전체 선택'),
         ),
         Expanded(
           child: Center(
             child: AppText(
-              '已选择 ${_selected.length} ${_tab == 2 ? '部' : '本'}',
+              '${_selected.length}${_tab == 2 ? '편' : '권'} 선택됨',
               style: Theme.of(context).textTheme.titleMedium,
             ),
           ),
@@ -170,7 +170,7 @@ mixin _LibraryShelfChrome on _LibraryPageActions {
         TextButton(
           key: const Key('shelf-edit-done'),
           onPressed: _exitEdit,
-          child: const AppText('完成'),
+          child: const AppText('완료'),
         ),
       ],
     ),
@@ -202,7 +202,7 @@ mixin _LibraryShelfChrome on _LibraryPageActions {
               children: [
                 Icon(Icons.folder, size: 20),
                 SizedBox(width: 8),
-                AppText('移至分类'),
+                AppText('분류로 이동'),
               ],
             ),
           ),
@@ -222,7 +222,7 @@ mixin _LibraryShelfChrome on _LibraryPageActions {
               children: [
                 Icon(removing ? Icons.bookmark : Icons.delete, size: 20),
                 const SizedBox(width: 8),
-                AppText(removing ? '移出书架' : '删除'),
+                AppText(removing ? '책장에서 제거' : '삭제'),
               ],
             ),
           ),

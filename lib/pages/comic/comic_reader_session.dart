@@ -62,7 +62,7 @@ extension _ComicReaderSession on _ComicReaderPageState {
                 )),
       );
       if (!mounted || generation != _loadGeneration) return;
-      if (images.isEmpty) throw const ApiException('本章暂无可阅读图片');
+      if (images.isEmpty) throw const ApiException('이 챕터에는 읽을 수 있는 이미지가 없습니다');
       final saved = await history;
       if (!mounted || generation != _loadGeneration) return;
       var position = 0.0;

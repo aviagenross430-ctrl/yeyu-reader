@@ -61,7 +61,7 @@ class PlayletDiscussionTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  userName.isEmpty ? '匿名用户' : userName,
+                  userName.isEmpty ? '익명 사용자' : userName,
                   style: Theme.of(context)
                       .textTheme
                       .bodySmall
@@ -94,7 +94,7 @@ class PlayletDiscussionTile extends StatelessWidget {
                             ?.copyWith(color: palette.muted),
                       ),
                     Semantics(
-                      label: '$diggCount 个赞',
+                      label: '좋아요 $diggCount개',
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
@@ -123,7 +123,7 @@ class PlayletDiscussionTile extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 4),
                         ),
                         child: Text(
-                          '$replyCount 条回复',
+                          '답글 $replyCount개',
                           style: Theme.of(context).textTheme.labelSmall,
                         ),
                       ),

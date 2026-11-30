@@ -587,7 +587,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
   }
 
   String get _episodeTitle => widget.episodes.isEmpty
-      ? '暂无剧集'
+      ? '회차가 없습니다'
       : widget.episodes[widget.currentIndex].title;
   String get _seriesTitle =>
       widget.title.isEmpty ? _episodeTitle : widget.title;
@@ -1425,7 +1425,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
       ]);
     } catch (_) {
       if (mounted && generation == _rateGeneration) {
-        PlayerToast.show(context, '倍速已生效，但未能保存设置');
+        PlayerToast.show(context, '배속이 적용되었지만 설정을 저장하지 못했습니다');
       }
     }
   }
@@ -1456,7 +1456,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
             widget.onDanmakuSettingsChanged!.call(settings);
             unawaited(DanmakuSettings.save(settings));
           },
-          onDanmakuReset: () => PlayerToast.show(context, '设置成功'),
+          onDanmakuReset: () => PlayerToast.show(context, '설정 완료'),
           fontScaleLabel: ShortSeriesFontScale.label,
           fontScale: widget.shortSeries,
           onFontScaleSelected: () {
@@ -1494,7 +1494,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
         background: const Color(0xFF141414),
         builder: (panelContext) => PlayerSidePanelOptionList<double>(
           key: const ValueKey('player-side-rates'),
-          title: '倍速',
+          title: '배속',
           panelKey: 'player-side-rates',
           isSelected: (rate) => rate == _rate,
           onBack: () => Navigator.pop(panelContext),
@@ -1527,7 +1527,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
         background: const Color(0xFF141414),
         builder: (panelContext) => PlayerSidePanelOptionList<EpisodeVariant>(
           key: const ValueKey('player-side-quality'),
-          title: '清晰度',
+          title: '화질',
           panelKey: 'player-side-quality',
           isSelected: (variant) => variant.url == widget.currentQualityUrl,
           onBack: () => Navigator.pop(panelContext),
@@ -1630,7 +1630,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
         onSettings(settings);
         unawaited(DanmakuSettings.save(settings));
       },
-      onReset: () => PlayerToast.show(context, '设置成功'),
+      onReset: () => PlayerToast.show(context, '설정 완료'),
     );
     try {
       if (landscape) {
@@ -1798,7 +1798,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                           child: Row(
                             children: [
                               const Text(
-                                '倍速',
+                                '배속',
                                 style: TextStyle(
                                   fontSize: 14,
                                   color: Color(0xFF1B1B1B),
@@ -1838,7 +1838,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                           key: const ValueKey('player-more-danmaku-row'),
                           children: [
                             const Text(
-                              '弹幕',
+                              '탄막',
                               style: TextStyle(
                                 fontSize: 14,
                                 color: Color(0xFF1B1B1B),
@@ -1864,7 +1864,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                         _sheetSwitch(
                           'player-more-mute-row',
                           'player-more-mute-switch',
-                          '默认静音',
+                          '기본 음소거',
                           sheetMute,
                           onChanged: (value) {
                             widget.onDefaultMuteChanged!.call(value);
@@ -1878,7 +1878,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                         _sheetSwitch(
                           'player-more-fill-row',
                           'player-more-fill-switch',
-                          '画面撑满',
+                          '화면 가득 채우기',
                           sheetFill,
                           onChanged: (value) {
                             widget.onFillScreenChanged!.call(value);
@@ -2760,7 +2760,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                         Icon(Icons.swap_horiz, size: 16, color: Colors.white),
                         SizedBox(width: 4),
                         Text(
-                          '左右滑动可调整进度',
+                          '좌우로 밀어 진행 위치를 조정하세요',
                           style: TextStyle(fontSize: 14, color: Colors.white),
                         ),
                       ],
@@ -2930,7 +2930,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
             left: 0,
             right: 0,
             child: const Center(
-              child: IgnorePointer(child: Chip(label: Text('2× 加速中'))),
+              child: IgnorePointer(child: Chip(label: Text('2배속 재생 중'))),
             ),
           ),
         // 分屏盒没有面板语义（见 `_buildStage` 开头）：不拦会随 stage 换父级重建、双 attach。
@@ -3117,15 +3117,15 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                 children: [
                   const _SplitHintLine(
                     icon: Icons.swap_vert_rounded,
-                    text: '左半屏上下滑调亮度 · 右半屏上下滑调音量',
+                    text: '왼쪽 화면을 위아래로 밀어 밝기, 오른쪽 화면을 위아래로 밀어 볼륨 조정',
                   ),
                   const SizedBox(height: 4),
                   // 面板 Tab 叫「简介 / 评论」，提示沿用同一套称呼。
                   _SplitHintLine(
                     icon: Icons.swipe_rounded,
                     text: sideBySide
-                        ? '右侧栏左右滑切换简介 / 评论 · 点分隔条收起'
-                        : '下方左右滑切换简介 / 评论 · 拖分隔条调比例',
+                        ? '오른쪽 바를 좌우로 밀어 소개 / 댓글 전환 · 구분선을 눌러 접기'
+                        : '아래쪽을 좌우로 밀어 소개 / 댓글 전환 · 구분선을 끌어 비율 조정',
                   ),
                 ],
               ),
@@ -3501,7 +3501,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
               sideBySide: !vertical,
             ),
       child: Semantics(
-        label: vertical ? '上下拖动调整分屏比例，点击收起' : '左右拖动调整分屏比例，点击收起',
+        label: vertical ? '위아래로 끌어 분할 비율을 조정하고 눌러서 접기' : '좌우로 끌어 분할 비율을 조정하고 눌러서 접기',
         child: MouseRegion(
           cursor: vertical
               ? SystemMouseCursors.resizeRow
@@ -3576,8 +3576,8 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                   const SizedBox(width: 8),
                   Text(
                     unavailable
-                        ? (brightness ? '亮度不可用' : '音量不可用')
-                        : (brightness ? '亮度' : '音量'),
+                        ? (brightness ? '밝기를 사용할 수 없습니다' : '볼륨을 사용할 수 없습니다')
+                        : (brightness ? '밝기' : '볼륨'),
                     key: ValueKey(
                       unavailable
                           ? 'player-gesture-unavailable'
@@ -3703,14 +3703,14 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                     _playbackRequested
                         ? Icons.pause_rounded
                         : Icons.play_arrow_rounded,
-                    _playbackRequested ? '暂停' : '播放',
+                    _playbackRequested ? '일시정지' : '재생',
                     _togglePlayback,
                   ),
                   if (widget.episodes.length > 1)
                     _landIconButton(
                       'compact-next',
                       Icons.skip_next_rounded,
-                      '下一集',
+                      '다음 회차',
                       _nextEpisodeOrToast,
                     ),
                   const Spacer(),
@@ -3724,7 +3724,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                   _landIconButton(
                     'compact-fullscreen',
                     Icons.fullscreen_rounded,
-                    '全屏',
+                    '전체 화면',
                     _toggleFullScreen,
                   ),
                 ],
@@ -3818,7 +3818,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
         child: Row(
           children: [
             IconButton(
-              tooltip: '返回',
+              tooltip: '뒤로',
               onPressed: _back,
               icon: const Icon(
                 Icons.arrow_back_ios_new,
@@ -3832,7 +3832,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                   : Text(
                       // 官方播放页顶栏标题就是「第1集」这样的集数（截图），
                       // 剧名在底部信息层。
-                      '第${widget.currentIndex + 1}集',
+                      '제 ${widget.currentIndex + 1} 회',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -3843,7 +3843,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                     ),
             ),
             IconButton(
-              tooltip: '更多',
+              tooltip: '더보기',
               onPressed: _showSettingsPanel,
               icon: const Icon(Icons.more_vert, color: Colors.white),
             ),
@@ -3859,7 +3859,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
     final total = widget.episodes.length;
     final status = widget.seriesStatus;
     final meta = [
-      if (total > 1) '全$total集',
+      if (total > 1) '전 $total회',
       if (status != null && status.isNotEmpty) status,
     ].join(' · ');
     return Column(
@@ -3867,7 +3867,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          '$_seriesTitle｜第${widget.currentIndex + 1}集',
+          '$_seriesTitle | 제 ${widget.currentIndex + 1} 회',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: const TextStyle(
@@ -3906,7 +3906,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
 
   Widget _commentButton() => Semantics(
     button: true,
-    label: '评论',
+    label: '댓글',
     child: GestureDetector(
       key: const ValueKey('player-comment-button'),
       onTap: widget.onComments,
@@ -4002,7 +4002,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
             if (_clearScreenAvailable)
               _screenTextButton(
                 'player-clear-screen',
-                _clearScreen ? '恢复' : '清屏',
+                _clearScreen ? '복원' : '화면 정리',
                 () => _setClearScreen(!_clearScreen),
               ),
             // 清屏态压掉了顶栏 ⋮，「倍速」文字又只管换档：底栏补一个
@@ -4010,7 +4010,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
             if (_clearScreen)
               _screenTextButton(
                 'player-settings-text',
-                '设置',
+                '설정',
                 _showSettingsPanel,
               ),
           ],
@@ -4052,7 +4052,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
         if (_clearScreenAvailable)
           _legacyAction(
             'player-clear-screen',
-            _clearScreen ? '还原' : '清屏',
+            _clearScreen ? '원래대로' : '화면 정리',
             _clearScreen
                 ? Image.asset(
                     'assets/images/drama/legacy_restore.webp',
@@ -4066,7 +4066,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
         if (_clearScreen)
           _legacyAction(
             'player-settings-text',
-            '设置',
+            '설정',
             const Icon(Icons.more_vert, size: 20, color: Colors.white),
             _showSettingsPanel,
           ),
@@ -4200,7 +4200,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                 SizedBox(width: 4),
                 Flexible(
                   child: Text(
-                    '作者声明：内容由AI生成',
+                    '작가 안내: AI가 생성한 콘텐츠입니다',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 12, color: Color(0x99FFFFFF)),
@@ -4255,7 +4255,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '原著《${book.title}》',
+                    '원작 《${book.title}》',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -4313,8 +4313,8 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                 Expanded(
                   child: Text(
                     widget.seriesStatus == null
-                        ? ' · 全${widget.episodes.length}集'
-                        : ' · ${widget.seriesStatus} · 全${widget.episodes.length}集',
+                        ? ' · 전 ${widget.episodes.length}회'
+                        : ' · ${widget.seriesStatus} · 전 ${widget.episodes.length}회',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -4367,29 +4367,29 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           _transportButton(
-            '上一集',
+            '이전 회차',
             Icons.skip_previous_rounded,
             widget.currentIndex > 0
                 ? () => _selectEpisode(widget.currentIndex - 1)
                 : null,
           ),
           _transportButton(
-            '快退10秒',
+            '10초 뒤로',
             Icons.replay_10,
             widget.duration > Duration.zero ? () => _seekBy(-10) : null,
           ),
           _transportButton(
-            _playbackRequested ? '暂停' : '播放',
+            _playbackRequested ? '일시정지' : '재생',
             _playbackRequested ? Icons.pause_rounded : Icons.play_arrow_rounded,
             _togglePlayback,
           ),
           _transportButton(
-            '快进10秒',
+            '10초 앞으로',
             Icons.forward_10,
             widget.duration > Duration.zero ? () => _seekBy(10) : null,
           ),
           _transportButton(
-            '下一集',
+            '다음 회차',
             Icons.skip_next_rounded,
             widget.currentIndex < widget.episodes.length - 1
                 ? () => _selectEpisode(widget.currentIndex + 1)
@@ -4409,7 +4409,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
             ),
           ],
           _transportButton(
-            _fullScreen ? '退出全屏' : '全屏',
+            _fullScreen ? '전체 화면 종료' : '전체 화면',
             _fullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
             _toggleFullScreen,
           ),
@@ -4441,7 +4441,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
     for (final variant in widget.qualityVariants) {
       if (variant.url == widget.currentQualityUrl) return variant.name;
     }
-    return '清晰度';
+    return '화질';
   }
 
   /// 横屏底条（按 B站横屏播放器重排，落位取真机实测 dp）：
@@ -4543,7 +4543,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                   _playbackRequested
                       ? Icons.pause_rounded
                       : Icons.play_arrow_rounded,
-                  _playbackRequested ? '暂停' : '播放',
+                  _playbackRequested ? '일시정지' : '재생',
                   _togglePlayback,
                   minSize: 40,
                 ),
@@ -4552,7 +4552,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                   _landIconButton(
                     'landscape-next',
                     Icons.skip_next_rounded,
-                    '下一集',
+                    '다음 회차',
                     _nextEpisodeOrToast,
                     minSize: 40,
                   ),
@@ -4667,7 +4667,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
       child: Semantics(
         button: true,
         // 读屏要把「第N集」念出来：卡片上真正的信息是集数，不是「下一集」。
-        label: '下一集，第${next + 1}集',
+        label: '다음 회차, 제 ${next + 1} 회',
         // `excludeSemantics` 会丢掉子树的全部语义（含 GestureDetector 的
         // tap action），所以激活动作必须挂在 Semantics 自己身上，否则读屏
         // 能聚焦却点不动。
@@ -4714,7 +4714,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Text(
-                        '下一集',
+                        '다음 회차',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -4730,7 +4730,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
                         fit: BoxFit.scaleDown,
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          '第${next + 1}集',
+                          '제 ${next + 1} 회',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -4775,7 +4775,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
         ignoring: !_lockVisible,
         child: Semantics(
           button: true,
-          label: _locked ? '解锁屏幕' : '锁定屏幕',
+          label: _locked ? '화면 잠금 해제' : '화면 잠금',
           child: GestureDetector(
             key: const ValueKey('landscape-lock'),
             behavior: HitTestBehavior.opaque,
@@ -4882,7 +4882,7 @@ class _VideoPlayerChromeState extends State<VideoPlayerChrome>
       _selectEpisode(widget.currentIndex + 1);
       return;
     }
-    PlayerToast.show(context, '当前已在最后一集');
+    PlayerToast.show(context, '현재 마지막 회차입니다');
   }
 }
 
@@ -4992,7 +4992,7 @@ class _PortraitControlsLayout extends MultiChildLayoutDelegate {
 
 /// 官方倍速文案（`SingleVideoHolder.java:1155-1171`）：1.0 显示「倍速」，
 /// 其余 `数值x`（如 `1.5x`）。
-String _rateText(double rate) => rate == 1 ? '倍速' : '${_rateLabel(rate)}x';
+String _rateText(double rate) => rate == 1 ? '배속' : '${_rateLabel(rate)}x';
 
 /// 官方档位 chip 文案（`ShortSeriesMorePanelDialogV2.java:873-892`）：
 /// `0.75x / 1x / 1.25x / 1.5x / 1.75x / 2x`。

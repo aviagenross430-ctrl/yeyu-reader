@@ -36,7 +36,7 @@ class AudioToneChip extends StatelessWidget {
     final theme = AudioPageThemeScope.of(context);
     return HomePressable(
       key: ValueKey('audio_tone_${tone.id}'),
-      semanticLabel: '选择音色 ${tone.title}',
+      semanticLabel: '음색 선택 ${tone.title}',
       onTap: onTap,
       borderRadius: Md3Shape.mediumRadius,
       child: SizedBox(
@@ -131,7 +131,7 @@ class AudioMultiRoleRibbon extends StatelessWidget {
         ),
       ),
       child: Text(
-        '多角色',
+        '다중 역할',
         key: ValueKey('audio_tone_multi_$toneId'),
         style: TextStyle(
           color: theme.ink,

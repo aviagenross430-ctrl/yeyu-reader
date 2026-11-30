@@ -24,7 +24,7 @@ class PlayerSidePanel {
     required BuildContext context,
     required Color background,
     required WidgetBuilder builder,
-    String barrierLabel = '关闭',
+    String barrierLabel = '끄기',
   }) => showGeneralDialog<T>(
     context: context,
     barrierDismissible: true,
@@ -94,7 +94,7 @@ class PlayerSidePanelHeader extends StatelessWidget {
             alignment: Alignment.centerLeft,
             child: IconButton(
               key: const ValueKey('player-side-panel-close'),
-              tooltip: '关闭',
+              tooltip: '끄기',
               onPressed: onClose,
               icon: Icon(Icons.close, color: color),
             ),

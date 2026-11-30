@@ -50,7 +50,7 @@ class ComicImage {
   final Map<String, String> headers;
 }
 
-const defaultAudioVoices = [AudioVoice(id: '0', label: '默认音色')];
+const defaultAudioVoices = [AudioVoice(id: '0', label: '기본 음색')];
 
 /// Parses the official playinfo response (GET /reading/reader/audio/playinfo):
 /// a flat array of streams with top-level `main_url` plus a nested
@@ -78,7 +78,7 @@ AudioSource parsePlayinfoSource(
         stream['success'] == false) {
       final message = stream['message'];
       throw FormatException(
-        message is String && message.isNotEmpty ? message : '音频资源暂不可用',
+        message is String && message.isNotEmpty ? message : '오디오 자료를 사용할 수 없습니다',
       );
     }
     final rawModel = stream['video_model'];
@@ -103,7 +103,7 @@ AudioSource parsePlayinfoSource(
     if (model['status'] != null && model['status'] != 10) {
       final message = model['message'];
       throw FormatException(
-        message is String && message.isNotEmpty ? message : '音频资源暂不可用',
+        message is String && message.isNotEmpty ? message : '오디오 자료를 사용할 수 없습니다',
       );
     }
     final selected = _playinfoStream(stream, model, baseUrl);
@@ -210,7 +210,7 @@ AudioSource _parseAudioPlayback(
       if (row is! Map || row['item_id']?.toString() != itemId) continue;
       final itemStatus = row['item_status'];
       if (itemStatus != null && itemStatus != 0) {
-        throw const FormatException('该章节暂时无法播放');
+        throw const FormatException('이 챕터는 지금 재생할 수 없습니다');
       }
       final rawModel = row['video_model'];
       if (rawModel is! String || rawModel.trim().isEmpty) continue;
@@ -219,7 +219,7 @@ AudioSource _parseAudioPlayback(
       if (model['status'] != null && model['status'] != 10) {
         final message = model['message'];
         throw FormatException(
-          message is String && message.isNotEmpty ? message : '音频资源暂不可用',
+          message is String && message.isNotEmpty ? message : '오디오 자료를 사용할 수 없습니다',
         );
       }
       final streams = model['video_list'];
@@ -270,7 +270,7 @@ List<AudioVoice> parseAudioVoices(Map<String, dynamic> payload) {
   }
   return List.unmodifiable([
     for (final id in ids)
-      AudioVoice(id: id, label: id == '0' ? '默认音色' : '音色 $id'),
+      AudioVoice(id: id, label: id == '0' ? '기본 음색' : '음색 $id'),
   ]);
 }
 
@@ -304,7 +304,7 @@ List<ComicImage> parseComicImages(
       if (pages.isNotEmpty) return List.unmodifiable(pages);
     }
   }
-  throw const FormatException('未获取到漫画图片');
+  throw const FormatException('만화 이미지를 가져오지 못했습니다');
 }
 
 /// A web `code=200` envelope can contain an upstream business error. Check
@@ -318,7 +318,7 @@ List<Map<dynamic, dynamic>> _checkedMediaObjects(Map<String, dynamic> payload) {
         current['success'] == false) {
       final message = current['message'] ?? current['error'];
       throw FormatException(
-        message is String && message.trim().isNotEmpty ? message : '媒体请求失败',
+        message is String && message.trim().isNotEmpty ? message : '미디어 요청에 실패했습니다',
       );
     }
     objects.add(current);
@@ -326,7 +326,7 @@ List<Map<dynamic, dynamic>> _checkedMediaObjects(Map<String, dynamic> payload) {
     if (next is! Map) return objects;
     current = next;
   }
-  throw const FormatException('媒体响应嵌套过深');
+  throw const FormatException('미디어 응답의 중첩이 너무 깊습니다');
 }
 
 final _contentKeyPattern = RegExp(r'^[0-9a-f]{32}$');

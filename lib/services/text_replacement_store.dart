@@ -35,7 +35,7 @@ class TextReplacementStore extends ChangeNotifier {
           raw['schemaVersion'] != 1 ||
           raw['enabled'] is! bool ||
           raw['rules'] is! List) {
-        throw const FormatException('替换规则存储格式无效');
+        throw const FormatException('치환 규칙 저장 형식이 유효하지 않습니다');
       }
       final rules = <TextReplacementRule>[];
       final ids = <String>{};
@@ -47,7 +47,7 @@ class TextReplacementStore extends ChangeNotifier {
           }
           rules.add(rule);
         } catch (_) {
-          warning = '部分替换规则损坏，已跳过';
+          warning = '일부 치환 규칙이 손상되어 건너뛰었습니다';
         }
       }
       _snapshot = TextReplacementSnapshot(
@@ -55,7 +55,7 @@ class TextReplacementStore extends ChangeNotifier {
         rules: rules,
       );
     } catch (_) {
-      warning = '无法读取替换规则，已使用默认设置';
+      warning = '치환 규칙을 읽을 수 없어 기본 설정을 사용했습니다';
     }
   }
 
@@ -76,7 +76,7 @@ class TextReplacementStore extends ChangeNotifier {
           'rules': immutable.map((r) => r.toJson()).toList(),
         }),
       );
-      if (!saved) throw StateError('替换规则保存失败');
+      if (!saved) throw StateError('치환 규칙 저장에 실패했습니다');
       _snapshot = TextReplacementSnapshot(
         enabled: enabled,
         rules: immutable,

@@ -157,7 +157,7 @@ class CachedDrama {
     if (episodes.isEmpty) return null;
     return CachedDrama(
       id: raw['id'] as String,
-      title: raw['title']?.toString() ?? '未知剧集',
+      title: raw['title']?.toString() ?? '알 수 없는 회차',
       cover: raw['cover']?.toString() ?? '',
       episodes: episodes,
     );

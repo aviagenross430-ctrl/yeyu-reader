@@ -31,7 +31,7 @@ class TextReplacementRule {
         value['replacement'] is! String ||
         value['isRegex'] is! bool ||
         value['enabled'] is! bool) {
-      throw const FormatException('替换规则格式无效');
+      throw const FormatException('치환 규칙 형식이 유효하지 않습니다');
     }
     final rule = TextReplacementRule(
       id: value['id'] as String,
@@ -46,13 +46,13 @@ class TextReplacementRule {
 
   void validateStructure() {
     if (id.isEmpty || pattern.isEmpty) {
-      throw const FormatException('匹配内容不能为空');
+      throw const FormatException('일치 내용은 비워 둘 수 없습니다');
     }
     if (pattern.length > 2048 || replacement.length > 2048) {
-      throw const FormatException('匹配内容和替换内容各不能超过 2048 个字符');
+      throw const FormatException('일치 내용과 치환 내용은 각각 2048자를 넘을 수 없습니다');
     }
     if (RegExp(r'[\r\n\u0085\u2028\u2029]').hasMatch(replacement)) {
-      throw const FormatException('替换内容不能包含换行');
+      throw const FormatException('치환 내용에는 줄바꿈을 넣을 수 없습니다');
     }
   }
 }

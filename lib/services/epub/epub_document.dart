@@ -264,7 +264,7 @@ String buildTitlePage({
             ? '${meta.score} / 10'
             : '${meta.score} / 10（${formatCount(meta.scoreCount)} 人评分）',
       ),
-    if (meta.wordNumber.isNotEmpty) ('字数', formatWords(meta.wordNumber)),
+    if (meta.wordNumber.isNotEmpty) ('글자 수', formatWords(meta.wordNumber)),
     if (meta.chapterCount > 0)
       (
         '章节',
@@ -278,7 +278,7 @@ String buildTitlePage({
       ('收藏', '${formatCount(meta.shelfCount)} 人'),
     if (meta.publisher.isNotEmpty) ('出版', meta.publisher),
     if (meta.published.isNotEmpty) ('首发', meta.published),
-    if (meta.updated.isNotEmpty) ('更新', meta.updated),
+    if (meta.updated.isNotEmpty) ('업데이트', meta.updated),
     if (meta.originalName.isNotEmpty && meta.originalName != meta.title)
       ('原名', meta.originalName),
     if (meta.roles.isNotEmpty)
@@ -343,7 +343,7 @@ String buildTocPage(List<EpubChapter> chapters) {
     );
   }
   return _xhtml(
-    '目录',
+    '목차',
     '<div class="toc"><h2>目录</h2><ol>${items.join()}</ol></div>',
     className: 'toc-page',
   );
@@ -551,8 +551,8 @@ String xmlEscape(String value) {
 String formatCount(String raw) {
   final value = double.tryParse(raw);
   if (value == null) return raw;
-  if (value >= 100000000) return '${_trim(value / 100000000)}亿';
-  if (value >= 10000) return '${_trim(value / 10000)}万';
+  if (value >= 100000000) return '${_trim(value / 100000000)}억';
+  if (value >= 10000) return '${_trim(value / 10000)}만';
   return value.toStringAsFixed(0);
 }
 

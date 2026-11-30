@@ -105,7 +105,7 @@ class _ChapterCacheSheetState extends State<ChapterCacheSheet> {
       final cached = await widget.cache.cachedChapterIds(widget.book.id);
       if (mounted) setState(() => _cached = cached);
     } catch (_) {
-      if (mounted) setState(() => _cacheError = '无法读取缓存，请重试');
+      if (mounted) setState(() => _cacheError = '캐시를 읽을 수 없습니다. 다시 시도하세요');
     }
   }
 
@@ -130,12 +130,12 @@ class _ChapterCacheSheetState extends State<ChapterCacheSheet> {
     );
     switch (widget.shell) {
       case ChapterCacheShell.home:
-        return HomeSheetFrame(title: '章节缓存', children: children);
+        return HomeSheetFrame(title: '챕터 캐시', children: children);
       case ChapterCacheShell.reader:
         return ReaderSettingsSheetFrame(
           preset: widget.readerPreset,
-          title: '章节缓存',
-          closeTooltip: '关闭',
+          title: '챕터 캐시',
+          closeTooltip: '끄기',
           scrollKey: const ValueKey('chapter-cache-scroll'),
           children: children,
         );
@@ -162,16 +162,16 @@ class _ChapterCacheSheetState extends State<ChapterCacheSheet> {
     return [
       Text(widget.book.title),
       const SizedBox(height: 6),
-      Text('已缓存 $cachedCount / ${widget.book.chapters.length} 章'),
+      Text('$cachedCount / ${widget.book.chapters.length} 챕터 캐시됨'),
       const SizedBox(height: 16),
       Text(
         widget.includeCurrentChapter
-            ? '从当前章节开始缓存，已有缓存会自动复用。插图首次查看需要联网，显示后会自动缓存。'
-            : '阅读过的章节会自动保存，也可提前缓存后续章节。插图首次查看需要联网，显示后会自动缓存。',
+            ? '현재 챕터부터 캐시하며 이미 있는 캐시는 자동으로 재사용합니다. 삽화는 처음 볼 때 인터넷이 필요하며 표시된 후 자동으로 캐시됩니다.'
+            : '읽은 챕터는 자동으로 저장되며 이후 챕터를 미리 캐시할 수도 있습니다. 삽화는 처음 볼 때 인터넷이 필요하며 표시된 후 자동으로 캐시됩니다.',
       ),
       const SizedBox(height: 16),
       if (remaining == 0)
-        const Text('当前已是最后一章')
+        const Text('현재 마지막 챕터입니다')
       else ...[
         Wrap(
           spacing: 8,
@@ -185,7 +185,7 @@ class _ChapterCacheSheetState extends State<ChapterCacheSheet> {
                         _batch.start(startIndex: _startIndex, count: count),
                       ),
                 child: Text(
-                  widget.includeCurrentChapter ? '缓存 $count 章' : '缓存后 $count 章',
+                  widget.includeCurrentChapter ? '$count 챕터 캐시' : '이후 $count 챕터 캐시',
                 ),
               ),
             // The presets already cover a short remainder, so the whole-book
@@ -202,7 +202,7 @@ class _ChapterCacheSheetState extends State<ChapterCacheSheet> {
                           pin: true,
                         ),
                       ),
-                child: Text('全部下载 $remaining 章'),
+                child: Text('남은 $remaining 챕터 모두 다운로드'),
               ),
           ],
         ),
@@ -211,18 +211,18 @@ class _ChapterCacheSheetState extends State<ChapterCacheSheet> {
         const SizedBox(height: 16),
         LinearProgressIndicator(value: state.fraction),
         const SizedBox(height: 8),
-        Text('正在缓存 ${state.completed} / ${state.total} 章'),
+        Text('캐시 중 ${state.completed} / ${state.total} 챕터'),
         TextButton.icon(
           onPressed: _cancel,
           icon: const Icon(LucideIcons.circle_stop),
-          label: const Text('停止缓存'),
+          label: const Text('캐시 중지'),
         ),
       ],
       if (message != null) ...[const SizedBox(height: 12), Text(message)],
       const SizedBox(height: 12),
       Text(
-        '关闭此面板会停止下载。「全部下载」的章节会一直保留；自动缓存的章节最多保留 '
-        '$capacity 章或 80 MB，超出后清理较久未读的。',
+        '이 패널을 닫으면 다운로드가 중지됩니다. "전체 다운로드"한 챕터는 계속 유지되며, 자동 캐시된 챕터는 최대 '
+        '$capacity 챕터 또는 80 MB까지 유지되고 초과하면 오래 읽지 않은 것부터 정리됩니다.',
         style: Theme.of(context).textTheme.bodySmall,
       ),
       if (widget.extraSection != null) widget.extraSection!,

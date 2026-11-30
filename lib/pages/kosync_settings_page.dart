@@ -99,7 +99,7 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
     } catch (error) {
       if (!mounted) return;
       setState(() {
-        _status = '操作失败：$error';
+        _status = '작업 실패: $error';
         _statusOk = false;
       });
     } finally {
@@ -113,7 +113,7 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
       final ok = await KosyncSyncService.instance.verifyCredentials();
       if (!mounted) return;
       setState(() {
-        _status = ok ? '连接成功，账号可用' : '连接成功，但服务器没有认可这个账号';
+        _status = ok ? '연결되었으며 계정을 사용할 수 있습니다' : '연결되었지만 서버가 이 계정을 인정하지 않았습니다';
         _statusOk = ok;
       });
     });
@@ -125,7 +125,7 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
       await KosyncSyncService.instance.registerAccount();
       if (!mounted) return;
       setState(() {
-        _status = '注册成功，现在可以在手机上用这个账号同步进度';
+        _status = '등록되었습니다. 이제 휴대폰에서 이 계정으로 진행 기록을 동기화할 수 있습니다';
         _statusOk = true;
       });
     });
@@ -135,9 +135,9 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
   Future<void> _clearAccount() async {
     final confirmed = await showSettingsConfirmDialog(
       context: context,
-      title: '清除账号信息',
-      message: '本地保存的账号与口令会被删除，需要时重新填写。服务器上的记录不受影响。',
-      confirmLabel: '清除',
+      title: '계정 정보 지우기',
+      message: '로컬에 저장된 계정과 암호가 삭제되며, 필요하면 다시 입력해야 합니다. 서버의 기록에는 영향이 없습니다.',
+      confirmLabel: '지우기',
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -149,7 +149,7 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
       _userController.clear();
       setState(() {
         _enabled = false;
-        _status = '已清除本地账号信息';
+        _status = '로컬 계정 정보를 지웠습니다';
         _statusOk = true;
       });
     });
@@ -159,7 +159,7 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return SettingsScaffold(
-      title: '阅读进度同步',
+      title: '읽기 진행 동기화',
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: [
@@ -167,8 +167,8 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
             children: [
               SettingsRow(
                 icon: Icons.cloud_sync_outlined,
-                title: '启用进度同步',
-                subtitle: '把读到哪一章同步到服务器',
+                title: '진행 동기화 사용',
+                subtitle: '어느 챕터까지 읽었는지 서버에 동기화합니다',
                 trailing: SettingsSwitch(
                   value: _enabled,
                   onChanged: _busy
@@ -187,19 +187,19 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
             children: [
               _field(
                 controller: _serverController,
-                label: '同步服务器地址',
+                label: '동기화 서버 주소',
                 hint: KosyncPreferences.defaultServerUrl,
                 keyboardType: TextInputType.url,
               ),
               _field(
                 controller: _userController,
-                label: '账号',
-                hint: '在服务器上注册的账号名',
+                label: '계정',
+                hint: '서버에 등록한 계정 이름',
               ),
               _field(
                 controller: _passwordController,
-                label: '口令',
-                hint: '只保存 MD5，明文不会留在设备上',
+                label: '암호',
+                hint: 'MD5만 저장되며 평문은 기기에 남지 않습니다',
                 obscure: _obscurePassword,
                 suffix: IconButton(
                   icon: Icon(
@@ -213,8 +213,8 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
               ),
               _field(
                 controller: _deviceController,
-                label: '设备名称',
-                hint: '同步记录里显示的设备名',
+                label: '기기 이름',
+                hint: '동기화 기록에 표시되는 기기 이름',
               ),
             ],
           ),
@@ -223,8 +223,8 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
             children: [
               SettingsRow(
                 icon: Icons.wifi_tethering,
-                title: '测试连接',
-                subtitle: '用当前账号向服务器验一次身份',
+                title: '연결 테스트',
+                subtitle: '현재 계정으로 서버에 한 번 인증해 봅니다',
                 enabled: !_busy,
                 trailing: _busy
                     ? const SizedBox(
@@ -237,16 +237,16 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
               ),
               SettingsRow(
                 icon: Icons.person_add_alt,
-                title: '注册账号',
-                subtitle: '在服务器上创建这个账号',
+                title: '계정 등록',
+                subtitle: '서버에 이 계정을 만듭니다',
                 enabled: !_busy,
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _busy ? null : _register,
               ),
               SettingsRow(
                 icon: Icons.delete_outline,
-                title: '清除账号信息',
-                subtitle: '删掉本地保存的账号与口令，不影响服务器上的数据',
+                title: '계정 정보 지우기',
+                subtitle: '로컬에 저장된 계정과 암호를 삭제하며 서버의 데이터에는 영향이 없습니다',
                 enabled: !_busy,
                 trailing: const Icon(Icons.chevron_right),
                 onTap: _busy ? null : _clearAccount,
@@ -277,9 +277,9 @@ class _KosyncSettingsPageState extends State<KosyncSettingsPage> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Text(
-              '同步服务器可以填官方公共服务，也可以填自己部署的服务地址。'
-              '局域网里的服务请填 http:// 开头的地址，例如 '
-              'http://192.168.1.10:7200。',
+              '동기화 서버는 공식 공용 서비스를 입력하거나 직접 구축한 서비스 주소를 입력할 수 있습니다.'
+              '로컬 네트워크의 서비스는 http://로 시작하는 주소를 입력하세요. 예: '
+              'http://192.168.1.10:7200.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),

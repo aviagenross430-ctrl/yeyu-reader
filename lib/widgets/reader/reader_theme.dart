@@ -24,11 +24,11 @@ extension ReaderThemeColors on ReaderThemePreset {
   bool get isOled => isDark && oledActive();
 
   String get label => switch (this) {
-    ReaderThemePreset.light => '米白',
-    ReaderThemePreset.eyeCare => '青绿',
-    ReaderThemePreset.parchment => '纸张',
-    ReaderThemePreset.dark => '夜间',
-    ReaderThemePreset.eink => '墨水屏',
+    ReaderThemePreset.light => '아이보리',
+    ReaderThemePreset.eyeCare => '청록',
+    ReaderThemePreset.parchment => '종이',
+    ReaderThemePreset.dark => '밤',
+    ReaderThemePreset.eink => 'E-ink',
   };
 
   Color get backgroundColor => switch (this) {

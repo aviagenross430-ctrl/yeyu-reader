@@ -139,7 +139,7 @@ class _ReadingStatisticsPageState extends State<ReadingStatisticsPage> {
   Widget build(BuildContext context) {
     final today = DateUtils.dateOnly(DateTime.now());
     return ArchiveFeaturePage(
-      title: '统计',
+      title: '통계',
       code: 'PERSONAL / READING RECORDS',
       child: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -190,7 +190,7 @@ class _ReadingStatisticsPageState extends State<ReadingStatisticsPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const ArchiveSection(title: '阅读节律', code: 'READING / RHYTHM'),
+        const ArchiveSection(title: '읽기 리듬', code: 'READING / RHYTHM'),
         const SizedBox(height: 22),
         ReadingRhythmChart(
           dates: dates,
@@ -204,8 +204,8 @@ class _ReadingStatisticsPageState extends State<ReadingStatisticsPage> {
           children: [
             Expanded(
               child: AppText(
-                '${dates[selected].year}年${dates[selected].month}月'
-                '${dates[selected].day}日',
+                '${dates[selected].year}년 ${dates[selected].month}월'
+                '${dates[selected].day}일',
                 style: muted,
               ),
             ),

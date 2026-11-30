@@ -28,7 +28,7 @@ Future<void> showUpdateFlow(
   if (!result.ok) {
     if (!autoPrompt) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('更新检查失败：${result.error ?? '未知错误'}')),
+        SnackBar(content: Text('업데이트 확인 실패: ${result.error ?? '알 수 없는 오류'}')),
       );
     }
     return;
@@ -51,7 +51,7 @@ Future<void> showUpdateFlow(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            '已是最新版本（${manifest.latest.versionName}，经 ${result.mirror}）',
+            '최신 버전입니다 (${manifest.latest.versionName}, ${result.mirror} 경유)',
           ),
         ),
       );
@@ -79,7 +79,7 @@ Future<void> _showUpdateDialog(BuildContext context, UpdateCheckResult result) a
     context: context,
     barrierDismissible: !mustUpdate,
     builder: (context) => AlertDialog(
-      title: Text('发现新版本 ${info.versionName}'),
+      title: Text('새 버전 ${info.versionName}을(를) 찾았습니다'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,7 +87,7 @@ Future<void> _showUpdateDialog(BuildContext context, UpdateCheckResult result) a
           if (info.notes.isNotEmpty) Text(info.notes),
           const SizedBox(height: 12),
           Text(
-            '点击「前往下载」前往更新页面。',
+            '"다운로드로 이동"을 눌러 업데이트 페이지로 이동하세요.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],
@@ -96,14 +96,14 @@ Future<void> _showUpdateDialog(BuildContext context, UpdateCheckResult result) a
         if (!mustUpdate)
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('稍后'),
+            child: const Text('나중에'),
           ),
         FilledButton(
           onPressed: () {
             Navigator.of(context).pop();
             launchUrl(Uri.parse(info.url), mode: LaunchMode.externalApplication);
           },
-          child: const Text('前往下载'),
+          child: const Text('다운로드로 이동'),
         ),
       ],
     ),
@@ -117,7 +117,7 @@ Future<void> _showAnnouncement(BuildContext context, Announcement ann) async {
     context: context,
     builder: (context) => AlertDialog(
       icon: const Icon(Icons.campaign_outlined),
-      title: const Text('公告'),
+      title: const Text('공지'),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -136,11 +136,11 @@ Future<void> _showAnnouncement(BuildContext context, Announcement ann) async {
               Navigator.of(context).pop();
               launchUrl(Uri.parse(ann.url!), mode: LaunchMode.externalApplication);
             },
-            child: const Text('查看详情'),
+            child: const Text('자세히 보기'),
           ),
         FilledButton.tonal(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('知道了'),
+          child: const Text('확인'),
         ),
       ],
     ),
@@ -171,8 +171,8 @@ class _AutoUpdateCheckRowState extends State<AutoUpdateCheckRow> {
     final value = _value ?? true;
     return SettingsToggleRow(
       icon: CupertinoIcons.arrow_down_circle,
-      title: '启动时检查更新',
-      description: '启动时从公开仓拉取 update.json 检查新版与公告，可关闭',
+      title: '시작 시 업데이트 확인',
+      description: '시작 시 공개 저장소에서 update.json을 받아 새 버전과 공지를 확인하며, 끌 수 있습니다',
       value: value,
       onChanged: (v) async {
         setState(() => _value = v);
@@ -204,7 +204,7 @@ class _UpdateMirrorRowState extends State<UpdateMirrorRow> {
   @override
   Widget build(BuildContext context) {
     final label = _mode == 'auto'
-        ? '自动（测速优选）'
+        ? '자동 (속도 측정 후 최적 선택)'
         : AppUpdateService.mirrors
               .where((m) => m.id == _mode)
               .map((m) => m.label)
@@ -212,8 +212,8 @@ class _UpdateMirrorRowState extends State<UpdateMirrorRow> {
           _mode;
     return SettingsToggleRow(
       icon: CupertinoIcons.globe,
-      title: '更新镜像',
-      description: '当前：$label。点按切换自动优选或手动指定',
+      title: '업데이트 미러',
+      description: '현재: $label. 눌러서 자동 선택과 직접 지정을 전환합니다',
       // 这是选择器不是开关，复用行壳但点击开选择弹层。
       value: _mode == 'auto',
       onChanged: (_) => _pick(context),
@@ -229,7 +229,7 @@ class _UpdateMirrorRowState extends State<UpdateMirrorRow> {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final entry in {
-              'auto': '自动（并发测速，先回先赢）',
+              'auto': '자동 (동시 속도 측정, 먼저 응답한 쪽 선택)',
               for (final m in AppUpdateService.mirrors) m.id: m.label,
             }.entries)
               ListTile(

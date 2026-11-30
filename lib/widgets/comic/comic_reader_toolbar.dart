@@ -33,20 +33,20 @@ class ComicReaderToolbar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         ComicChromeButton(
-          tooltip: pagedMode ? '切换为条漫模式' : '切换为翻页模式',
+          tooltip: pagedMode ? '웹툰 모드로 전환' : '페이지 넘김 모드로 전환',
           icon: pagedMode
               ? LucideIcons.gallery_vertical
               : LucideIcons.book_open,
           onPressed: enabled ? onTogglePagedMode : null,
         ),
         ComicChromeButton(
-          tooltip: '刷新章节',
+          tooltip: '챕터 새로고침',
           icon: LucideIcons.refresh_cw,
           onPressed: enabled ? onReload : null,
         ),
         shelfAction,
         ComicChromeButton(
-          tooltip: '目录',
+          tooltip: '목차',
           icon: LucideIcons.list,
           onPressed: onDirectory,
         ),

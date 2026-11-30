@@ -22,7 +22,7 @@ class PlayletClearScreenButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     key: const ValueKey('player-clear-screen'),
-    tooltip: '清屏',
+    tooltip: '화면 정리',
     onPressed: onTap,
     style: IconButton.styleFrom(foregroundColor: color),
     icon: PlayletClearScreenIcon(

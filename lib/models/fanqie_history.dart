@@ -27,19 +27,19 @@ class FanqieHistoryPage {
 
   factory FanqieHistoryPage.parse(Map<String, dynamic> envelope) {
     if (envelope['code'] != 0 && envelope['code'] != '0') {
-      throw const FormatException('番茄未返回成功结果，请重新登录后重试');
+      throw const FormatException('Fanqie에서 성공 결과를 받지 못했습니다. 다시 로그인한 후 시도하세요');
     }
     final data = envelope['data'];
     if (data is! Map ||
         data['data_list'] is! List ||
         data['has_more'] is! bool) {
-      throw const FormatException('番茄历史响应格式不兼容');
+      throw const FormatException('Fanqie 기록 응답 형식이 호환되지 않습니다');
     }
     final items = data['data_list'] as List;
-    if (items.length > 10000) throw const FormatException('历史记录超过上限');
+    if (items.length > 10000) throw const FormatException('기록이 한도를 초과했습니다');
     final offset = _integer(data['next_offset']);
     if (offset == null || offset < 0) {
-      throw const FormatException('历史分页游标无效');
+      throw const FormatException('기록 페이지 커서가 올바르지 않습니다');
     }
     final records = <Map<String, dynamic>>[];
     var oldest = 0;
@@ -147,20 +147,20 @@ class FanqieHistoryPreview {
 
   factory FanqieHistoryPreview.fromBytes(Uint8List bytes) {
     if (bytes.length > LibraryBackup.maxBytes) {
-      throw const FormatException('历史文件超过 16 MB');
+      throw const FormatException('기록 파일이 16 MB를 초과했습니다');
     }
     dynamic raw;
     try {
       raw = jsonDecode(utf8.decode(bytes).replaceFirst(RegExp(r'^\uFEFF'), ''));
     } on FormatException {
-      throw const FormatException('文件不是有效的 UTF-8 JSON');
+      throw const FormatException('유효한 UTF-8 JSON 파일이 아닙니다');
     }
     if (raw is! Map<String, dynamic>) {
-      throw const FormatException('请选择官方 read_history 接口 JSON 响应');
+      throw const FormatException('공식 read_history 인터페이스의 JSON 응답을 선택하세요');
     }
     final page = FanqieHistoryPage.parse(raw);
     if (page.hasMore) {
-      throw const FormatException('该响应还有下一页，请先获取完整历史，避免误以为已导入全部');
+      throw const FormatException('이 응답에는 다음 페이지가 있습니다. 전체 기록을 먼저 가져와 일부만 가져오는 실수를 피하세요');
     }
     return FanqieHistoryPreview.fromRecords(
       page.records,

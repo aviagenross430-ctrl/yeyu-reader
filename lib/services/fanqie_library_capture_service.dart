@@ -123,11 +123,11 @@ class _Collection {
         await _metadata(id);
       }
     } on BackendRequestAborted {
-      stopReason = '用户取消；已收到的数据保留，尚未请求的部分没有采集';
+      stopReason = '사용자가 취소했습니다. 이미 받은 데이터는 유지되며 요청하지 않은 부분은 수집되지 않았습니다';
     } on _CaptureLimit catch (error) {
       stopReason = error.message;
     } on _CaptureStorage {
-      stopReason = '本机分卷保存失败；保留已保存的分卷，部分响应未落盘';
+      stopReason = '이 기기의 분할 파일 저장에 실패했습니다. 저장된 분할 파일은 유지하며 일부 응답은 디스크에 기록되지 않았습니다';
     } on _IdentityChanged {
       stopReason = '采集设备不一致，已停止；此文件是部分采集';
     }
@@ -169,7 +169,7 @@ class _Collection {
     } on _CaptureLimit catch (error) {
       stopReason = error.message;
     } on _CaptureStorage {
-      stopReason = '本机分卷保存失败；保留已保存的分卷，部分响应未落盘';
+      stopReason = '이 기기의 분할 파일 저장에 실패했습니다. 저장된 분할 파일은 유지하며 일부 응답은 디스크에 기록되지 않았습니다';
     }
     return _finish(resumedFrom: seed.document['createdAt']);
   }
@@ -178,7 +178,7 @@ class _Collection {
     try {
       await _flush();
     } on _CaptureStorage {
-      stopReason = '本机分卷保存失败；保留已保存的分卷，部分响应未落盘';
+      stopReason = '이 기기의 분할 파일 저장에 실패했습니다. 저장된 분할 파일은 유지하며 일부 응답은 디스크에 기록되지 않았습니다';
       for (final summary in pendingSummaries) {
         summary['status'] = 'failed';
         summary['note'] = '已收到但未能保存原始响应，请重新采集该来源';
@@ -212,7 +212,7 @@ class _Collection {
   }
 
   void _check() {
-    if (request.isCancelled) throw BackendRequestAborted('已取消');
+    if (request.isCancelled) throw BackendRequestAborted('취소됨');
     if (sources.length >= 2000) {
       throw _CaptureLimit('达到 2000 个响应上限；已保存分卷，可保留部分数据');
     }

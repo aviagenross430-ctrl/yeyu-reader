@@ -465,7 +465,7 @@ class _AudioPageState extends State<AudioPage> {
 
     await showHomeSheet<void>(
       context: context,
-      title: '播放速度',
+      title: '재생 속도',
       children: [
         StatefulBuilder(
           builder: (context, setSheetState) {
@@ -478,7 +478,7 @@ class _AudioPageState extends State<AudioPage> {
               children: [
                 Row(
                   children: [
-                    Text('当前倍速', style: muted),
+                    Text('현재 배속', style: muted),
                     const Spacer(),
                     Text(
                       '${_rateLabel(draft)}×',
@@ -521,7 +521,7 @@ class _AudioPageState extends State<AudioPage> {
                             setSheetState(() => draft = 1);
                             unawaited(c._setRate(1));
                           },
-                    child: const Text('恢复 1.0×'),
+                    child: const Text('1.0× 복원'),
                   ),
                 ),
               ],
@@ -624,10 +624,10 @@ class _AudioPageState extends State<AudioPage> {
   }
 
   Future<void> _showCatalog() async {
-    final unit = c._mode == 'narrator' ? '集' : '章';
+    final unit = c._mode == 'narrator' ? '회' : '장';
     final selected = await showHomeSheet<int>(
       context: context,
-      title: '目录 · ${c._chapters.length} $unit',
+      title: '목록 · ${c._chapters.length} $unit',
       // 整宽列表：左右留白由列表项自己给，弹层只留上下。
       contentPadding: const EdgeInsets.fromLTRB(0, 4, 0, 16),
       children: [
@@ -656,16 +656,16 @@ class _AudioPageState extends State<AudioPage> {
                     setState(() => _attachFailed = false);
                     unawaited(_attach());
                   },
-                  child: const Text('打开失败，点击重试'),
+                  child: const Text('열기에 실패했습니다. 눌러서 다시 시도하세요'),
                 )
-              : const Text('正在打开听书…'),
+              : const Text('오디오북을 여는 중…'),
         ),
       );
     }
     if (c._closed) {
       return Scaffold(
         appBar: AppBar(title: const Text('听书')),
-        body: const Center(child: Text('本次播放已关闭')),
+        body: const Center(child: Text('이번 재생이 종료되었습니다')),
       );
     }
     final palette = HomePalette.of(context);
@@ -679,7 +679,7 @@ class _AudioPageState extends State<AudioPage> {
           title: const Text('听书'),
         ),
         body: Center(
-          child: Text('暂无可播放章节', style: TextStyle(color: palette.muted)),
+          child: Text('재생할 수 있는 챕터가 없습니다', style: TextStyle(color: palette.muted)),
         ),
       );
     }
@@ -761,7 +761,7 @@ class _AudioPageState extends State<AudioPage> {
                           AudioIconRow(actions: _iconActions()),
                           const SizedBox(height: 24),
                           AudioToneSection(
-                            title: c._mode == 'narrator' ? '真人讲书' : '智能朗读',
+                            title: c._mode == 'narrator' ? '실제 사람 낭독' : '스마트 낭독',
                             tones: tones,
                             selectedId: c._hasFixedTone ? c._bookId : c._toneId,
                             currentChapterTitle: chapter.title,
@@ -790,8 +790,8 @@ class _AudioPageState extends State<AudioPage> {
                     children: [
                       const TabBar(
                         tabs: [
-                          Tab(text: '章节目录'),
-                          Tab(text: '同步字幕'),
+                          Tab(text: '챕터 목록'),
+                          Tab(text: '자막 동기화'),
                         ],
                       ),
                       Expanded(
@@ -811,7 +811,7 @@ class _AudioPageState extends State<AudioPage> {
                                   // 官方两种空态都走 `setStatusText`，文案统一。
                                   return const Center(
                                     child: Text(
-                                      '本章暂无同步字幕',
+                                      '이 챕터에는 동기화된 자막이 없습니다',
                                       key: Key('audio-subtitle-page-empty'),
                                     ),
                                   );
@@ -943,7 +943,7 @@ class _AudioPageState extends State<AudioPage> {
                   if (c.subtitlesEstimated) ...[
                     const SizedBox(height: 4),
                     Text(
-                      '字幕为本地估算，可能与声音有偏差',
+                      '자막은 로컬에서 추정한 것이라 소리와 차이가 있을 수 있습니다',
                       key: const ValueKey('audio-subtitle-estimated'),
                       style: text.bodySmall?.copyWith(color: palette.muted),
                     ),
@@ -953,7 +953,7 @@ class _AudioPageState extends State<AudioPage> {
                     child: snapshot.track.isEmpty
                         ? Center(
                             child: Text(
-                              '本章暂无同步字幕',
+                              '이 챕터에는 동기화된 자막이 없습니다',
                               key: const ValueKey('audio-read-along-empty'),
                               style: text.bodyMedium?.copyWith(
                                 color: palette.muted,
@@ -1009,7 +1009,7 @@ class _AudioPageState extends State<AudioPage> {
         (chapter) => chapter.itemId == chapterId,
       );
       if (index < 0) {
-        _showReadAlongUnavailable('找不到对应的原著章节');
+        _showReadAlongUnavailable('해당하는 원작 챕터를 찾을 수 없습니다');
         return;
       }
       await Navigator.of(context).push(
@@ -1037,7 +1037,7 @@ class _AudioPageState extends State<AudioPage> {
         ),
       );
     } catch (_) {
-      if (mounted) _showReadAlongUnavailable('暂时无法打开原著，请稍后重试');
+      if (mounted) _showReadAlongUnavailable('지금은 원작을 열 수 없습니다. 잠시 후 다시 시도하세요');
     } finally {
       _openingReadAlong = false;
     }
@@ -1072,14 +1072,14 @@ class _AudioPageState extends State<AudioPage> {
           children: [
             _TransportButton(
               icon: LucideIcons.list,
-              tooltip: '目录',
-              label: '目录',
+              tooltip: '목차',
+              label: '목차',
               onTap: _showCatalog,
             ),
             const Spacer(),
             _TransportButton(
               icon: LucideIcons.skip_back,
-              tooltip: '上一章',
+              tooltip: '이전 챕터',
               onTap: c._index > 0 ? () => c._openChapter(c._index - 1) : null,
             ),
             SizedBox(width: gap),
@@ -1090,7 +1090,7 @@ class _AudioPageState extends State<AudioPage> {
                 width: 60,
                 height: 60,
                 child: IconButton(
-                  tooltip: playing ? '暂停' : '播放',
+                  tooltip: playing ? '일시정지' : '재생',
                   onPressed: c._ready ? c._togglePlayback : null,
                   padding: EdgeInsets.zero,
                   iconSize: 40,
@@ -1116,7 +1116,7 @@ class _AudioPageState extends State<AudioPage> {
             SizedBox(width: gap),
             _TransportButton(
               icon: LucideIcons.skip_forward,
-              tooltip: '下一章',
+              tooltip: '다음 챕터',
               onTap: c._index + 1 < c._chapters.length
                   ? () => c._openChapter(c._index + 1)
                   : null,
@@ -1124,8 +1124,8 @@ class _AudioPageState extends State<AudioPage> {
             const Spacer(),
             _TransportButton(
               icon: LucideIcons.alarm_clock,
-              tooltip: '定时',
-              label: '定时',
+              tooltip: '타이머',
+              label: '타이머',
               active: c._sleepRemaining != null,
               onTap: _showSleepTimer,
             ),
@@ -1138,7 +1138,7 @@ class _AudioPageState extends State<AudioPage> {
   Widget _statusLine(HomePalette palette) {
     if (c._switchingVersion) {
       return Text(
-        '正在切换声音…',
+        '음성을 전환하는 중…',
         textAlign: TextAlign.center,
         style: Theme.of(
           context,
@@ -1163,7 +1163,7 @@ class _AudioPageState extends State<AudioPage> {
               backgroundColor: palette.scheme.primary,
             ),
             icon: const Icon(LucideIcons.refresh_cw, size: 16),
-            label: const Text('重试'),
+            label: const Text('재시도'),
           ),
         ],
       );
@@ -1181,7 +1181,7 @@ class _AudioPageState extends State<AudioPage> {
           ),
           const SizedBox(width: 8),
           Text(
-            c._loading ? '正在加载音频…' : '缓冲中…',
+            c._loading ? '오디오를 불러오는 중…' : '버퍼링 중…',
             style: Theme.of(
               context,
             ).textTheme.bodySmall?.copyWith(color: palette.muted),
@@ -1194,7 +1194,7 @@ class _AudioPageState extends State<AudioPage> {
     // 原先这里还有个「正在播放 / 已暂停」的分支，永远不可达，已删除。
     // 官方 `v7`「已播完最新章节，去听听其它内容吧」只在**末章**播完时出现。
     return Text(
-      c.atLastChapter ? '已播完最新章节，去听听其它内容吧' : '本章已播完',
+      c.atLastChapter ? '최신 챕터까지 모두 재생했습니다. 다른 콘텐츠를 들어 보세요' : '이 챕터 재생이 끝났습니다',
       textAlign: TextAlign.center,
       style: Theme.of(
         context,
@@ -1254,7 +1254,7 @@ class _AudioPageState extends State<AudioPage> {
       // A storage failure must not desync the visible toggle.
     }
     if (!mounted) return;
-    md3ShowSnackBar(context, next ? '已加入书架' : '已移出书架');
+    md3ShowSnackBar(context, next ? '책장에 추가했습니다' : '책장에서 제거했습니다');
   }
 
   /// Caches the book's chapters for offline listening/reading.
@@ -1321,7 +1321,7 @@ class _AudioPageState extends State<AudioPage> {
     const minuteOptions = <int>[15, 30, 60];
     final picked = await showHomeSheet<SleepTimerChoice>(
       context: context,
-      title: '定时关闭',
+      title: '타이머 종료',
       children: [
         Builder(
           builder: (sheetContext) {
@@ -1340,17 +1340,17 @@ class _AudioPageState extends State<AudioPage> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 tile(
-                  '听完本章',
+                  '이 챕터까지 듣기',
                   const SleepTimerChoice.endOfChapter(),
                   current.endOfChapter,
                 ),
                 for (final minutes in minuteOptions)
                   tile(
-                    '$minutes 分钟后',
+                    '$minutes분 후',
                     SleepTimerChoice.minutes(minutes),
                     !current.endOfChapter && current.minutes == minutes,
                   ),
-                tile('关闭定时', const SleepTimerChoice.off(), current.isOff),
+                tile('타이머 끄기', const SleepTimerChoice.off(), current.isOff),
               ],
             );
           },
@@ -1360,10 +1360,10 @@ class _AudioPageState extends State<AudioPage> {
     if (!mounted || picked == null) return;
     _applySleepTimerChoice(c, picked);
     final message = picked.isOff
-        ? '已关闭定时'
+        ? '타이머를 껐습니다'
         : picked.endOfChapter
-        ? '本章播完后停止播放'
-        : '将在 ${picked.minutes} 分钟后停止播放';
+        ? '이 챕터 재생이 끝나면 정지합니다'
+        : '${picked.minutes}분 후에 재생이 정지됩니다';
     md3ShowSnackBar(context, message);
   }
 
@@ -1371,7 +1371,7 @@ class _AudioPageState extends State<AudioPage> {
     c._publishMoreState();
     await showHomeSheet<void>(
       context: context,
-      title: '播放设置',
+      title: '재생 설정',
       contentPadding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       children: [
         Builder(
@@ -1446,9 +1446,9 @@ class _AudioPageState extends State<AudioPage> {
                             color: scheme.onSecondaryContainer,
                           ),
                         ),
-                        title: const Text('书籍目录'),
+                        title: const Text('도서 목록'),
                         subtitle: Text(
-                          '共 ${c._chapters.length} ${c._mode == 'narrator' ? '集' : '章'}',
+                          '총 ${c._chapters.length} ${c._mode == 'narrator' ? '회' : '장'}',
                           style: Theme.of(
                             context,
                           ).textTheme.bodySmall?.copyWith(color: palette.muted),
@@ -1482,9 +1482,9 @@ class _AudioPageState extends State<AudioPage> {
                             color: scheme.onTertiaryContainer,
                           ),
                         ),
-                        title: const Text('自动下一章'),
+                        title: const Text('자동 다음 챕터'),
                         subtitle: Text(
-                          '当前章节播完后自动连播',
+                          '현재 챕터가 끝나면 자동으로 이어서 재생',
                           style: Theme.of(
                             context,
                           ).textTheme.bodySmall?.copyWith(color: palette.muted),
@@ -1534,9 +1534,9 @@ class _AudioPageState extends State<AudioPage> {
                               color: scheme.onPrimaryContainer,
                             ),
                           ),
-                          title: const Text('后台听书与保活'),
+                          title: const Text('백그라운드 듣기 및 유지'),
                           subtitle: Text(
-                            '切到后台或锁屏时继续播放并常驻控制卡片',
+                            '백그라운드나 잠금 화면에서도 계속 재생하고 컨트롤 카드를 고정합니다',
                             style: Theme.of(context).textTheme.bodySmall
                                 ?.copyWith(color: palette.muted),
                           ),
@@ -1608,7 +1608,7 @@ class _AudioPageState extends State<AudioPage> {
       if (!mounted || c._closed) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('暂时无法切换声音，请稍后重试')));
+      ).showSnackBar(const SnackBar(content: Text('지금은 음성을 전환할 수 없습니다. 잠시 후 다시 시도하세요')));
     }
   }
 
@@ -1651,7 +1651,7 @@ class _AudioPageState extends State<AudioPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('暂时无法打开作品，请稍后重试')));
+      ).showSnackBar(const SnackBar(content: Text('지금은 작품을 열 수 없습니다. 잠시 후 다시 시도하세요')));
     } finally {
       await c._restoreAfterRoute(suspended);
       c._update(() => c._switchingVersion = false);
@@ -1730,7 +1730,7 @@ class _AudioCommentsSheetState extends State<_AudioCommentsSheet> {
     final page = _page;
     final hasMore = _hasMore && widget.loader != null;
     return HomeSheetFrame(
-      title: page?.headerLabel ?? '书评',
+      title: page?.headerLabel ?? '서평',
       children: [
         if (page != null && page.scoreLabel.isNotEmpty)
           Align(
@@ -1758,7 +1758,7 @@ class _AudioCommentsSheetState extends State<_AudioCommentsSheet> {
   ) {
     if (_failed) {
       return Center(
-        child: Text('暂时无法加载书评', style: TextStyle(color: palette.muted)),
+        child: Text('지금은 서평을 불러올 수 없습니다', style: TextStyle(color: palette.muted)),
       );
     }
     if (page == null) {
@@ -1768,7 +1768,7 @@ class _AudioCommentsSheetState extends State<_AudioCommentsSheet> {
     }
     if (_comments.isEmpty) {
       return Center(
-        child: Text('还没有书评', style: TextStyle(color: palette.muted)),
+        child: Text('아직 서평이 없습니다', style: TextStyle(color: palette.muted)),
       );
     }
     return _commentList(palette, hasMore);
@@ -1796,7 +1796,7 @@ class _AudioCommentsSheetState extends State<_AudioCommentsSheet> {
               key: const Key('audio_comments_more'),
               onPressed: _loadMore,
               child: Text(
-                '加载更多书评',
+                '서평 더 불러오기',
                 style: TextStyle(color: palette.accentText),
               ),
             ),
@@ -1926,7 +1926,7 @@ class _AudioCatalog extends StatefulWidget {
   const _AudioCatalog({
     required this.chapters,
     required this.currentIndex,
-    this.unit = '章',
+    this.unit = '장',
   });
 
   @override
@@ -1939,9 +1939,9 @@ class _AudioCatalogState extends State<_AudioCatalog> {
   );
   String _query = '';
 
-  String get _hintLabel => widget.unit == '集' ? '搜索集名或序号' : '搜索章节名称或序号';
+  String get _hintLabel => widget.unit == '회' ? '회차 이름이나 번호 검색' : '챕터 이름이나 번호 검색';
 
-  String get _emptyLabel => widget.unit == '集' ? '没有匹配的集' : '没有匹配的章节';
+  String get _emptyLabel => widget.unit == '회' ? '일치하는 회차가 없습니다' : '일치하는 챕터가 없습니다';
 
   @override
   void dispose() {

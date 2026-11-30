@@ -122,7 +122,7 @@ class _CategoryPageState extends State<CategoryPage> {
       setState(() {
         _tabValue = target;
         _front = front;
-        _error = front.isEmpty ? '分类暂时没有内容，稍后再试' : null;
+        _error = front.isEmpty ? '이 분류에는 아직 콘텐츠가 없습니다. 나중에 다시 시도하세요' : null;
         _sections = front.isEmpty ? const <_Section>[] : _sectionsFor(front);
         _selected = 0;
         _expanded.clear();
@@ -146,7 +146,7 @@ class _CategoryPageState extends State<CategoryPage> {
   /// 官方该组是跨 dim 精选，数据不可得，用全量保内容），其余 dim 各一组，
   /// 空组跳过。游离 dim 的瓦片只出现在首组。
   static List<_Section> _sectionsFor(CategoryFront front) {
-    final out = <_Section>[_Section('热门标签', front.tiles)];
+    final out = <_Section>[_Section('인기 태그', front.tiles)];
     for (final dim in front.dims) {
       if (dim.value == '0') continue;
       final tiles = front.tiles.where((t) => t.dim == dim.value).toList();
@@ -257,7 +257,7 @@ class _CategoryPageState extends State<CategoryPage> {
                     key: const Key('category_retry'),
                     icon: LucideIcons.cloud_off,
                     title: _error!,
-                    actionLabel: '重试',
+                    actionLabel: '재시도',
                     actionIcon: LucideIcons.refresh_cw,
                     onAction: () => _load(),
                   ),
@@ -398,7 +398,7 @@ class _TopBar extends StatelessWidget {
           IconButton(
             key: const Key('category_search'),
             icon: Icon(LucideIcons.search, size: 20, color: palette.ink),
-            tooltip: '搜索',
+            tooltip: '검색',
             onPressed: onSearch,
           ),
         ],
@@ -556,7 +556,7 @@ class _SectionHeader extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          expanded ? '收起' : '展开',
+                          expanded ? '접기' : '펼치기',
                           style: TextStyle(fontSize: 12, color: gray),
                         ),
                         const SizedBox(width: 4),
@@ -635,7 +635,7 @@ class _CategoryChip extends StatelessWidget {
         child: HomePressable(
           onTap: onTap,
           borderRadius: Md3Shape.smallRadius,
-          semanticLabel: '搜索${tile.name}分类',
+          semanticLabel: '${tile.name} 분류 검색',
           // M3 chip：32dp 视觉高，外包 48dp 最小触区（ConstrainedBox
           // 把命中区撑到 48，内容 32 居中）。
           child: ConstrainedBox(

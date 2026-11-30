@@ -231,7 +231,7 @@ class _ReaderDirectoryFastScrollState extends State<ReaderDirectoryFastScroll>
 
   String _chapterLabel(double fraction) {
     final index = _chapterIndex(fraction);
-    return '第 ${index + 1} 章，${widget.chapters[index].title}';
+    return '제 ${index + 1} 장, ${widget.chapters[index].title}';
   }
 
   @override
@@ -294,7 +294,7 @@ class _ReaderDirectoryFastScrollState extends State<ReaderDirectoryFastScroll>
         child: ExcludeSemantics(
           excluding: _opacity.isDismissed,
           child: Semantics(
-            label: '快速滚动章节',
+            label: '챕터 빠르게 스크롤',
             value: _chapterLabel(fraction),
             increasedValue: fraction < 1
                 ? _chapterLabel(fraction + pageFraction)

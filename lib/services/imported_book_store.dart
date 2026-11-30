@@ -186,7 +186,7 @@ class ImportedBookStore {
     if (fileName.isEmpty ||
         (isTxt && (decodedText == null || sourceByteLength == null)) ||
         (!isTxt && bytes == null)) {
-      throw const FormatException('无法读取所选文件');
+      throw const FormatException('선택한 파일을 읽을 수 없습니다');
     }
     return importBytes(
       fileName: fileName,
@@ -213,12 +213,12 @@ class ImportedBookStore {
     int? sourceByteLength,
   }) async {
     if (bytes.isEmpty && decodedText == null) {
-      throw const FormatException('文件内容为空');
+      throw const FormatException('파일 내용이 비어 있습니다');
     }
     final byteLength = sourceByteLength ?? bytes.lengthInBytes;
-    if (byteLength < 0) throw const FormatException('文件长度无效');
+    if (byteLength < 0) throw const FormatException('파일 길이가 유효하지 않습니다');
     if (byteLength > _maxBookFileBytes) {
-      throw const FormatException('请选择小于 32 MB 的 TXT 或 EPUB 文件');
+      throw const FormatException('32 MB 미만의 TXT 또는 EPUB 파일을 선택하세요');
     }
     final parsedData = await Isolate.run<Map<String, Object?>>(() {
       final parsed = parseImportedBookBytes(
@@ -371,7 +371,7 @@ class ImportedBookStore {
     final index = record.chapters.indexWhere(
       (chapter) => chapter.itemId == chapterId,
     );
-    if (index < 0) throw const FileSystemException('找不到本地章节');
+    if (index < 0) throw const FileSystemException('로컬 챕터를 찾을 수 없습니다');
     final root = await _root();
     final file = File(
       [
@@ -405,7 +405,7 @@ ParsedImportedBook parseImportedBookBytes({
     return _parseTxt(title, text);
   }
   if (extension == 'epub') return _parseEpub(title, bytes);
-  throw const FormatException('仅支持 TXT 和 EPUB 文件');
+  throw const FormatException('TXT와 EPUB 파일만 지원합니다');
 }
 
 ParsedImportedBook _parseTxt(String fileTitle, String source) {
@@ -415,7 +415,7 @@ ParsedImportedBook _parseTxt(String fileTitle, String source) {
       .replaceAll('\u0000', '')
       .replaceAll('\f', '\n\n')
       .trim();
-  if (normalized.isEmpty) throw const FormatException('TXT 正文为空');
+  if (normalized.isEmpty) throw const FormatException('TXT 본문이 비어 있습니다');
   final lines = normalized.split('\n');
   final headingPattern = RegExp(
     r'^\s*(?:第[0-9０-９零〇一二三四五六七八九十百千万两]+[章节回卷部集篇].*|'
@@ -432,7 +432,7 @@ ParsedImportedBook _parseTxt(String fileTitle, String source) {
       headings.add(index);
     }
     if (headings.length > _maxImportedChapters) {
-      throw const FormatException('章节数量超过支持上限');
+      throw const FormatException('챕터 수가 지원 한도를 초과했습니다');
     }
   }
 
@@ -452,13 +452,13 @@ ParsedImportedBook _parseTxt(String fileTitle, String source) {
       chapters.add(ParsedBookChapter(title: title, text: content));
     }
   } else {
-    final chapterTitle = headings.isEmpty ? '正文' : lines[headings.first].trim();
+    final chapterTitle = headings.isEmpty ? '본문' : lines[headings.first].trim();
     // 整本只有标题一行时，没有可读正文，交给下面的空检查报错。
     if (normalized != chapterTitle) {
       chapters.add(ParsedBookChapter(title: chapterTitle, text: normalized));
     }
   }
-  if (chapters.isEmpty) throw const FormatException('TXT 中没有可导入的正文');
+  if (chapters.isEmpty) throw const FormatException('TXT에 가져올 본문이 없습니다');
   final (cleanedTitle, cleanedAuthor) = splitTitleAndAuthor(fileTitle, '');
   return ParsedImportedBook(
     title: cleanedTitle,
@@ -516,20 +516,20 @@ ParsedImportedBook _parseEpub(String fileTitle, Uint8List bytes) {
   final archive = ZipDecoder().decodeBytes(bytes, verify: true);
   final containerFile = archive.findFile('META-INF/container.xml');
   if (containerFile == null) {
-    throw const FormatException('EPUB 缺少 META-INF/container.xml');
+    throw const FormatException('EPUB에 META-INF/container.xml이 없습니다');
   }
   final container = XmlDocument.parse(_decodeXmlBytes(containerFile.content));
   final rootfile = _firstElement(container, 'rootfile');
   final opfPath = rootfile?.getAttribute('full-path');
   if (opfPath == null || opfPath.trim().isEmpty) {
-    throw const FormatException('EPUB 目录文件无效');
+    throw const FormatException('EPUB 목차 파일이 유효하지 않습니다');
   }
   final normalizedOpfPath = _resolveArchiveHref('', opfPath);
   if (normalizedOpfPath.isEmpty) {
-    throw const FormatException('EPUB 目录路径无效');
+    throw const FormatException('EPUB 목차 경로가 유효하지 않습니다');
   }
   final opfFile = archive.findFile(normalizedOpfPath);
-  if (opfFile == null) throw const FormatException('EPUB 目录文件不存在');
+  if (opfFile == null) throw const FormatException('EPUB 목차 파일이 없습니다');
   final opf = XmlDocument.parse(_decodeXmlBytes(opfFile.content));
   final elements = opf.rootElement.descendants.whereType<XmlElement>().toList();
   final title = elements
@@ -591,12 +591,12 @@ ParsedImportedBook _parseEpub(String fileTitle, Uint8List bytes) {
     }
     chapters.add(
       ParsedBookChapter(
-        title: chapterTitle.isEmpty ? '第${chapters.length + 1}章' : chapterTitle,
+        title: chapterTitle.isEmpty ? '제${chapters.length + 1}장' : chapterTitle,
         text: text,
       ),
     );
   }
-  if (chapters.isEmpty) throw const FormatException('EPUB 中没有可阅读的章节');
+  if (chapters.isEmpty) throw const FormatException('EPUB에 읽을 수 있는 챕터가 없습니다');
   return ParsedImportedBook(
     title: title,
     author: author,
@@ -880,7 +880,7 @@ XmlElement? _firstElement(XmlDocument document, String localName) {
 }
 
 void _checkEpubZipLimits(Uint8List bytes) {
-  if (bytes.length < 22) throw const FormatException('EPUB 文件不是有效的 ZIP');
+  if (bytes.length < 22) throw const FormatException('EPUB 파일이 유효한 ZIP이 아닙니다');
   final view = ByteData.sublistView(bytes);
   final minOffset = max(0, bytes.length - 65557);
   var endOffset = -1;
@@ -890,25 +890,25 @@ void _checkEpubZipLimits(Uint8List bytes) {
       break;
     }
   }
-  if (endOffset < 0) throw const FormatException('EPUB ZIP 目录损坏');
+  if (endOffset < 0) throw const FormatException('EPUB ZIP 디렉터리가 손상되었습니다');
   final entries = view.getUint16(endOffset + 10, Endian.little);
   final directorySize = view.getUint32(endOffset + 12, Endian.little);
   final directoryOffset = view.getUint32(endOffset + 16, Endian.little);
   if (entries == 0xffff ||
       directorySize == 0xffffffff ||
       directoryOffset == 0xffffffff) {
-    throw const FormatException('暂不支持 ZIP64 格式 EPUB');
+    throw const FormatException('ZIP64 형식 EPUB은 아직 지원되지 않습니다');
   }
   if (entries > _maxEpubEntries ||
       directoryOffset + directorySize > endOffset) {
-    throw const FormatException('EPUB 目录超出支持范围');
+    throw const FormatException('EPUB 디렉터리가 지원 범위를 초과했습니다');
   }
   var offset = directoryOffset;
   var expandedBytes = 0;
   for (var index = 0; index < entries; index++) {
     if (offset + 46 > bytes.length ||
         view.getUint32(offset, Endian.little) != 0x02014b50) {
-      throw const FormatException('EPUB ZIP 目录条目损坏');
+      throw const FormatException('EPUB ZIP 디렉터리 항목이 손상되었습니다');
     }
     final compressed = view.getUint32(offset + 20, Endian.little);
     final expanded = view.getUint32(offset + 24, Endian.little);
@@ -916,19 +916,19 @@ void _checkEpubZipLimits(Uint8List bytes) {
     final extraLength = view.getUint16(offset + 30, Endian.little);
     final commentLength = view.getUint16(offset + 32, Endian.little);
     if (compressed == 0xffffffff || expanded == 0xffffffff) {
-      throw const FormatException('暂不支持 ZIP64 格式 EPUB');
+      throw const FormatException('ZIP64 형식 EPUB은 아직 지원되지 않습니다');
     }
     if (compressed == 0 && expanded > 0 ||
         compressed > 0 && expanded / compressed > 1000) {
-      throw const FormatException('EPUB 压缩比例异常');
+      throw const FormatException('EPUB 압축 비율이 비정상입니다');
     }
     expandedBytes += expanded;
     if (expandedBytes > _maxExpandedEpubBytes) {
-      throw const FormatException('EPUB 解压后超过 64 MB');
+      throw const FormatException('EPUB 압축 해제 후 64 MB를 초과합니다');
     }
     offset += 46 + nameLength + extraLength + commentLength;
     if (offset > directoryOffset + directorySize) {
-      throw const FormatException('EPUB ZIP 目录条目越界');
+      throw const FormatException('EPUB ZIP 디렉터리 항목이 범위를 벗어났습니다');
     }
   }
 }
@@ -1047,5 +1047,5 @@ String _fileTitle(String fileName) {
   final leaf = fileName.replaceAll('\\', '/').split('/').last;
   final dot = leaf.lastIndexOf('.');
   final name = (dot > 0 ? leaf.substring(0, dot) : leaf).trim();
-  return name.isEmpty ? '未命名书籍' : name;
+  return name.isEmpty ? '제목 없는 책' : name;
 }

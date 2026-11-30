@@ -21,7 +21,7 @@ class AppSearchField extends StatefulWidget {
     this.showLeading = true,
     this.trailing,
     this.autofocus = false,
-    this.clearTooltip = '清空搜索',
+    this.clearTooltip = '검색 지우기',
   });
 
   final Key? inputKey;

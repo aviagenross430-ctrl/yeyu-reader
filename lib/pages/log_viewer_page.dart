@@ -285,9 +285,9 @@ class _LogViewerPageState extends State<LogViewerPage>
     if (entries.isEmpty) return;
     try {
       await Clipboard.setData(ClipboardData(text: formatLogLines(entries)));
-      _message('已复制 ${entries.length} 条日志');
+      _message('로그 ${entries.length}건을 복사했습니다');
     } on PlatformException {
-      _message('复制失败，请重试');
+      _message('복사에 실패했습니다. 다시 시도하세요');
     }
   }
 
@@ -303,18 +303,18 @@ class _LogViewerPageState extends State<LogViewerPage>
       final target = await widget.exportSink.saveText(
         fileName: 'fqapp-${source.name}-logs-${now.microsecondsSinceEpoch}.txt',
         text:
-            'fqapp ${source.label}日志\n'
-            '导出时间：${now.toIso8601String()}\n'
-            '范围：${all ? '当前来源全部可用日志' : '当前筛选结果'}\n'
-            '共 ${entries.length} 条\n\n${formatLogLines(entries)}',
+            'fqapp ${source.label} 로그\n'
+            '내보낸 시각: ${now.toIso8601String()}\n'
+            '범위: ${all ? '현재 출처의 사용 가능한 전체 로그' : '현재 필터 결과'}\n'
+            '총 ${entries.length}건\n\n${formatLogLines(entries)}',
       );
       _message(
-        '已导出 ${entries.length} 条${target.isPublic ? '' : '到应用目录'}：${target.path}',
+        '${entries.length}건을 내보냈습니다${target.isPublic ? '' : ' (앱 폴더)'}: ${target.path}',
       );
     } on ExportWriteException catch (error) {
-      _message('导出失败：${error.message}');
+      _message('내보내기 실패: ${error.message}');
     } catch (_) {
-      _message('导出失败，请重试');
+      _message('내보내기에 실패했습니다. 다시 시도하세요');
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -341,19 +341,19 @@ class _LogViewerPageState extends State<LogViewerPage>
       if (!mounted) return;
       if (appEntries.isEmpty && (rustEntries == null || rustEntries.isEmpty)) {
         _message(
-          rustEntries == null ? '应用暂无日志，核心日志未获取（文件不存在或读取失败）' : '暂无可导出的应用或核心日志',
+          rustEntries == null ? '앱 로그가 없으며 코어 로그를 가져오지 못했습니다 (파일이 없거나 읽기 실패)' : '내보낼 앱 또는 코어 로그가 없습니다',
         );
         return;
       }
       final coreSummary = rustEntries == null
-          ? '未获取（文件不存在或读取失败）'
-          : '${rustEntries.length} 条';
+          ? '가져오지 못함 (파일이 없거나 읽기 실패)'
+          : '${rustEntries.length}건';
       final text =
-          'fqapp 应用 + 核心日志\n'
-          '导出时间：${now.toIso8601String()}\n'
-          '范围：应用与核心全部可用日志，不受筛选影响\n'
-          '应用日志：${appEntries.length} 条\n'
-          '核心日志：$coreSummary\n\n'
+          'fqapp 앱 + 코어 로그\n'
+          '내보낸 시각: ${now.toIso8601String()}\n'
+          '범위: 앱과 코어의 사용 가능한 전체 로그이며 필터의 영향을 받지 않습니다\n'
+          '앱 로그: ${appEntries.length}건\n'
+          '코어 로그: $coreSummary\n\n'
           '===== 应用日志 =====\n'
           '${formatLogLines(appEntries)}\n\n'
           '===== 核心日志 =====\n'
@@ -363,13 +363,13 @@ class _LogViewerPageState extends State<LogViewerPage>
         text: text,
       );
       _message(
-        '已导出应用 ${appEntries.length} 条 + 核心 $coreSummary'
-        '${target.isPublic ? '' : '到应用目录'}：${target.path}',
+        '앱 ${appEntries.length}건 + 코어 $coreSummary을(를) 내보냈습니다'
+        '${target.isPublic ? '' : '앱 폴더: '}${target.path}',
       );
     } on ExportWriteException catch (error) {
-      _message('导出失败：${error.message}');
+      _message('내보내기 실패: ${error.message}');
     } catch (_) {
-      _message('导出失败，请重试');
+      _message('내보내기에 실패했습니다. 다시 시도하세요');
     } finally {
       if (mounted) setState(() => _exporting = false);
     }
@@ -379,14 +379,14 @@ class _LogViewerPageState extends State<LogViewerPage>
     final text = formatLogLines(entries, maxLines: 500);
     // Large stacks can exceed Android's Intent size even below the entry cap.
     if (text.length > 100000) {
-      _message('日志内容较多，请使用 TXT 导出');
+      _message('로그 내용이 많으니 TXT로 내보내세요');
       return;
     }
     final outcome = await SharePlusLite.share(
-      title: '${source.label}日志',
+      title: '${source.label} 로그',
       text: text,
     );
-    _message(outcome == ShareLaunchOutcome.launched ? '已调起分享' : '没有可用的分享应用');
+    _message(outcome == ShareLaunchOutcome.launched ? '공유를 실행했습니다' : '사용할 수 있는 공유 앱이 없습니다');
   }
 
   Future<void> _showActions() async {
@@ -399,53 +399,53 @@ class _LogViewerPageState extends State<LogViewerPage>
     final source = _source;
     final action = await showHomeSheet<_LogAction>(
       context: context,
-      title: '${source.label}日志',
+      title: '${source.label} 로그',
       children: [
-        _sheetHint('导出为 TXT 文件，保留完整内容'),
+        _sheetHint('TXT 파일로 내보내며 전체 내용을 유지합니다'),
         _actionRow(
           _LogAction.copy,
           LucideIcons.copy,
-          '复制筛选结果',
-          '${visible.length} 条 · 当前查看的结果',
+          '필터 결과 복사',
+          '${visible.length}건 · 현재 보고 있는 결과',
           enabled: visible.isNotEmpty,
         ),
         _actionRow(
           _LogAction.exportVisible,
           LucideIcons.download,
-          '导出筛选结果',
-          '${visible.length} 条 · 保存为 TXT',
+          '필터 결과 내보내기',
+          '${visible.length}건 · TXT로 저장',
           enabled: visible.isNotEmpty && !_exporting,
         ),
         _actionRow(
           _LogAction.exportAll,
           LucideIcons.file_down,
-          '导出全部',
-          '${all.length} 条 · 当前来源，不受筛选影响',
+          '전체 내보내기',
+          '${all.length}건 · 현재 출처 기준이며 필터의 영향을 받지 않습니다',
           enabled: all.isNotEmpty && !_exporting,
         ),
         _actionRow(
           _LogAction.exportBoth,
           LucideIcons.files,
-          '导出应用 + 核心',
-          '应用 ${appAll.length} 条 + 核心日志 · 导出前读取最新内容',
+          '앱 + 코어 내보내기',
+          '앱 ${appAll.length}건 + 코어 로그 · 내보내기 전에 최신 내용을 읽습니다',
           // The core may have logs even if its tab has never been opened.
           enabled: !_exporting,
         ),
         _actionRow(
           _LogAction.share,
           LucideIcons.share_2,
-          '分享筛选结果',
+          '필터 결과 공유',
           visible.length > 500
-              ? '仅分享最近 500 条，完整内容请导出 TXT'
-              : '${visible.length} 条 · 系统分享',
+              ? '최근 500건만 공유하며 전체 내용은 TXT로 내보내세요'
+              : '${visible.length}건 · 시스템 공유',
           enabled: visible.isNotEmpty,
         ),
         Divider(height: 17, color: Theme.of(context).colorScheme.outlineVariant),
         _actionRow(
           _LogAction.clear,
           LucideIcons.trash,
-          '清空当前视图',
-          source == LogSource.app ? '保留已保存的日志文件' : '核心日志由服务维护，不支持清空',
+          '현재 보기 비우기',
+          source == LogSource.app ? '저장된 로그 파일은 유지됩니다' : '코어 로그는 서비스가 관리하므로 비울 수 없습니다',
           enabled: source == LogSource.app && all.isNotEmpty,
         ),
       ],
@@ -497,16 +497,16 @@ class _LogViewerPageState extends State<LogViewerPage>
         shape: Md3Shape.dialogShape,
         backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
         surfaceTintColor: Colors.transparent,
-        title: const Text('清空当前视图'),
-        content: const Text('清空当前可查看的应用日志，保留已保存的日志文件。重启后可能再次显示历史记录。'),
+        title: const Text('현재 보기 비우기'),
+        content: const Text('현재 볼 수 있는 앱 로그를 비우며 저장된 로그 파일은 유지합니다. 다시 시작하면 기록이 다시 표시될 수 있습니다.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: const Text('취소'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('清空'),
+            child: const Text('비우기'),
           ),
         ],
       ),
@@ -521,7 +521,7 @@ class _LogViewerPageState extends State<LogViewerPage>
     FocusManager.instance.primaryFocus?.unfocus();
     final result = await showHomeSheet<LogFilterSelection>(
       context: context,
-      title: '筛选日志',
+      title: '로그 필터',
       children: [LogFilterSheet(initial: _filters)],
     );
     if (!mounted || result == null) return;
@@ -548,12 +548,12 @@ class _LogViewerPageState extends State<LogViewerPage>
         ObjectKey(_displayEntries[i]): _displayEntries.length - 1 - i,
     };
     return ArchiveFeaturePage(
-      title: '日志',
+      title: '로그',
       code: 'SYSTEM / LOGS',
       actions: [
         GlassIconButton(
           icon: CupertinoIcons.ellipsis,
-          label: '日志操作',
+          label: '로그 작업',
           onPressed: _exporting ? null : _showActions,
         ),
       ],
@@ -629,11 +629,11 @@ class _LogViewerPageState extends State<LogViewerPage>
     return ContentNotice(
       icon: filtered ? CupertinoIcons.search : CupertinoIcons.doc_plaintext,
       title: filtered
-          ? '没有匹配的日志'
+          ? '일치하는 로그가 없습니다'
           : _source == LogSource.app
-          ? '暂无日志'
-          : '暂无核心日志',
-      message: filtered ? '试试其他关键词，或调整筛选条件' : '运行应用后，日志会显示在这里',
+          ? '로그가 없습니다'
+          : '코어 로그가 없습니다',
+      message: filtered ? '다른 키워드를 입력하거나 필터 조건을 바꿔 보세요' : '앱을 실행하면 로그가 여기에 표시됩니다',
     );
   }
 }

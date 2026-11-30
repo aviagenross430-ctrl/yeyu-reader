@@ -47,23 +47,23 @@ class KosyncException implements Exception {
   String get localizedMessage {
     switch (code) {
       case unauthorized:
-        return '账号或密码不正确';
+        return '계정 또는 비밀번호가 올바르지 않습니다';
       case userExists:
-        return '该用户名已被占用';
+        return '이미 사용 중인 사용자 이름입니다';
       case invalidFields:
-        return '服务器认为请求内容无效';
+        return '서버가 요청 내용이 유효하지 않다고 판단했습니다';
       case registrationDisabled:
-        return '该服务器已关闭注册';
+        return '이 서버는 가입이 닫혀 있습니다';
       case accountNotFound:
-        return '账号不存在';
+        return '계정이 존재하지 않습니다';
       case documentNotServable:
-        return '书籍标识不符合服务器要求';
+        return '책 식별자가 서버 요구 사항에 맞지 않습니다';
       case badAccept:
-        return '服务器不接受当前协议版本';
+        return '서버가 현재 프로토콜 버전을 받아들이지 않습니다';
       case unsupportedVersion:
-        return '服务器不支持当前协议版本';
+        return '서버가 현재 프로토콜 버전을 지원하지 않습니다';
       default:
-        return message.isEmpty ? '同步服务返回错误（$code）' : message;
+        return message.isEmpty ? '동기화 서비스가 오류를 반환했습니다 ($code)' : message;
     }
   }
 
@@ -181,14 +181,14 @@ class KosyncClient {
     // 有空白字符的一定不是地址：`Uri.parse('https://not a url')` 会把空格
     // 编码进 host 而不报错，请求发出去只会得到 DNS 失败。
     if (RegExp(r'\s').hasMatch(candidate)) {
-      throw KosyncException(0, '服务器地址无效：$baseUrl');
+      throw KosyncException(0, '서버 주소가 유효하지 않습니다: $baseUrl');
     }
     final normalized = candidate.endsWith('/')
         ? candidate.substring(0, candidate.length - 1)
         : candidate;
     final parsed = Uri.tryParse(normalized);
     if (parsed == null || !parsed.hasScheme || parsed.host.isEmpty) {
-      throw KosyncException(0, '服务器地址无效：$baseUrl');
+      throw KosyncException(0, '서버 주소가 유효하지 않습니다: $baseUrl');
     }
     return parsed.replace(path: '${parsed.path}$path');
   }
@@ -211,19 +211,19 @@ class KosyncClient {
     final target = connectionTarget;
     if (text.contains('Failed host lookup') ||
         text.contains('nodename nor servname')) {
-      return '无法解析服务器地址（$target）：请检查地址是否写错';
+      return '서버 주소를 해석할 수 없습니다 ($target): 주소가 잘못 입력되었는지 확인하세요';
     }
     if (text.contains('Connection refused')) {
-      return '服务器拒绝连接（$target）：地址若带了端口，请确认端口号；不需要端口就删掉冒号后的部分';
+      return '서버가 연결을 거부했습니다 ($target): 주소에 포트가 있으면 포트 번호를 확인하고, 포트가 필요 없으면 콜론 뒤 부분을 지우세요';
     }
     if (text.contains('timed out') || text.contains('TimeoutException')) {
-      return '连接服务器超时（$target）：服务器没有响应，可能不可达或被网络拦截';
+      return '서버 연결 시간이 초과되었습니다 ($target): 서버가 응답하지 않으며 접근할 수 없거나 네트워크에서 차단되었을 수 있습니다';
     }
     if (text.contains('HandshakeException') ||
         text.contains('CertificateException')) {
-      return 'HTTPS 握手失败（$target）：服务器证书不被信任；局域网自建服务请用 http:// 开头';
+      return 'HTTPS 핸드셰이크에 실패했습니다 ($target): 서버 인증서를 신뢰할 수 없습니다. 로컬 네트워크에 직접 구축한 서비스는 http://로 시작하는 주소를 사용하세요';
     }
-    return '无法连接同步服务器（$target）：$text';
+    return '동기화 서버에 연결할 수 없습니다 ($target): $text';
   }
 
   Map<String, String> _headers({bool auth = true}) {
@@ -252,7 +252,7 @@ class KosyncClient {
       final streamed = await _client.send(request).timeout(timeout);
       response = await http.Response.fromStream(streamed).timeout(timeout);
     } on TimeoutException {
-      throw KosyncException(0, '连接同步服务器超时（$connectionTarget）');
+      throw KosyncException(0, '동기화 서버 연결 시간이 초과되었습니다 ($connectionTarget)');
     } catch (error) {
       throw KosyncException(0, _connectionMessage(error));
     }
@@ -267,7 +267,7 @@ class KosyncClient {
         // A proxy or gateway answered with HTML; report the status instead of
         // pretending the body was a protocol answer.
         if (response.statusCode >= 200 && response.statusCode < 300) {
-          throw KosyncException(0, '服务器返回的不是合法响应', status: response.statusCode);
+          throw KosyncException(0, '서버가 반환한 응답이 올바르지 않습니다', status: response.statusCode);
         }
       }
     }

@@ -38,13 +38,13 @@ class ComicImageViewer extends StatelessWidget {
         foregroundColor: palette.ink,
         elevation: Md3Elevation.level0,
         title: Text(
-          '第 $pageNumber 页',
+          '$pageNumber페이지',
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
                 color: palette.ink,
               ),
         ),
         leading: IconButton(
-          tooltip: '关闭大图',
+          tooltip: '큰 이미지 닫기',
           color: palette.ink,
           icon: const Icon(LucideIcons.x, size: 22),
           onPressed: () => Navigator.pop(context),

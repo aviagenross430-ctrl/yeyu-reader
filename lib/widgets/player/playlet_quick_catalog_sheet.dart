@@ -221,7 +221,7 @@ class _PlayletQuickCatalogSheetState extends State<PlayletQuickCatalogSheet> {
                                   borderRadius: Md3Shape.extraSmallRadius,
                                 ),
                                 child: Text(
-                                  '共${_episodes.length}集',
+                                  '총 ${_episodes.length}회',
                                   style: const TextStyle(
                                     fontSize: 11,
                                     color: Colors.white70,
@@ -237,7 +237,7 @@ class _PlayletQuickCatalogSheetState extends State<PlayletQuickCatalogSheet> {
                           Padding(
                             padding: const EdgeInsets.only(top: 3),
                             child: Text(
-                              '上次看到：第${_currentIndex + 1}集',
+                              '마지막으로 본 곳: 제 ${_currentIndex + 1} 회',
                               style: const TextStyle(
                                 fontSize: 12,
                                 color: Color(0xFFFA6725),
@@ -278,7 +278,7 @@ class _PlayletQuickCatalogSheetState extends State<PlayletQuickCatalogSheet> {
                           ),
                           SizedBox(width: 4),
                           Text(
-                            '全屏播放',
+                            '전체 화면 재생',
                             style: TextStyle(
                               fontSize: 12,
                               color: Colors.white,
@@ -322,7 +322,7 @@ class _PlayletQuickCatalogSheetState extends State<PlayletQuickCatalogSheet> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 child: RelatedSeriesBlock(
                   seriesId: widget.item.seriesId ?? widget.item.id,
-                  title: '同系列剧',
+                  title: '같은 시리즈 드라마',
                   onSelected: (entry) {
                     Navigator.pop(context);
                     widget.onRelatedSeriesSelected?.call(entry);
@@ -357,7 +357,7 @@ class _PlayletQuickCatalogSheetState extends State<PlayletQuickCatalogSheet> {
               ),
               SizedBox(height: 14),
               Text(
-                '剧集加载中...',
+                '회차를 불러오는 중...',
                 style: TextStyle(fontSize: 13, color: Colors.white60),
               ),
             ],
@@ -396,7 +396,7 @@ class _PlayletQuickCatalogSheetState extends State<PlayletQuickCatalogSheet> {
                     borderRadius: Md3Shape.largeRadius,
                   ),
                   child: const Text(
-                    '重试',
+                    '재시도',
                     style: TextStyle(fontSize: 13, color: Colors.white),
                   ),
                 ),
@@ -412,7 +412,7 @@ class _PlayletQuickCatalogSheetState extends State<PlayletQuickCatalogSheet> {
         height: 160,
         child: Center(
           child: Text(
-            '暂无剧集数据',
+            '회차 데이터가 없습니다',
             style: TextStyle(fontSize: 14, color: Colors.white54),
           ),
         ),

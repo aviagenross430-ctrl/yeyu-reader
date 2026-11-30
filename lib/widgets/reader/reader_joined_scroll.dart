@@ -331,7 +331,7 @@ class ReaderJoinedScrollState extends State<ReaderJoinedScroll> {
 
   Widget _boundary(int index) {
     if (index < 0 || index >= widget.chapterCount) {
-      return Center(child: Text(index < 0 ? '全书开始' : '全书完'));
+      return Center(child: Text(index < 0 ? '책의 시작' : '책의 끝'));
     }
     if (_pending.contains(index)) {
       return const Center(
@@ -347,7 +347,7 @@ class ReaderJoinedScrollState extends State<ReaderJoinedScroll> {
           _errors.remove(index);
           unawaited(_load(index));
         },
-        child: Text(_errors.contains(index) ? '章节加载失败，点击重试' : '加载相邻章节'),
+        child: Text(_errors.contains(index) ? '챕터를 불러오지 못했습니다. 눌러서 다시 시도하세요' : '인접 챕터 불러오기'),
       ),
     );
   }

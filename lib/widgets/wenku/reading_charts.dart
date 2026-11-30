@@ -72,8 +72,8 @@ class ReadingRhythmChart extends StatelessWidget {
       context,
     ).copyWith(fontSize: 10, letterSpacing: 0);
     final selectedValue = count == 0
-        ? '尚未记录'
-        : '${_dateLabel(dates[selected])}，${_durationLabel(minutes[selected])}';
+        ? '아직 기록 없음'
+        : '${_dateLabel(dates[selected])}, ${_durationLabel(minutes[selected])}';
 
     void select(int index) {
       if (count == 0) return;
@@ -82,7 +82,7 @@ class ReadingRhythmChart extends StatelessWidget {
     }
 
     return Semantics(
-      label: '阅读时长曲线',
+      label: '읽은 시간 곡선',
       value: selectedValue,
       increasedValue: count > 0 && selected < count - 1
           ? _dateLabel(dates[selected + 1])
@@ -152,19 +152,19 @@ class ReadingRhythmChart extends StatelessWidget {
                       child: Row(
                         children: [
                           AppText(
-                            '分钟',
+                            '분',
                             style: labelStyle,
                             textScaler: TextScaler.noScaling,
                           ),
                           const Spacer(),
                           _TraceLegend(
-                            label: '每日',
+                            label: '일별',
                             color: scheme.onSurface,
                             style: labelStyle,
                           ),
                           const SizedBox(width: 14),
                           _TraceLegend(
-                            label: '7 日均值',
+                            label: '7일 평균',
                             color: scheme.onSurfaceVariant,
                             style: labelStyle,
                             dashed: true,
@@ -685,15 +685,15 @@ void _withHorizontalReveal(
   canvas.restore();
 }
 
-String _dateLabel(DateTime date) => '${date.year}年${date.month}月${date.day}日';
+String _dateLabel(DateTime date) => '${date.year}년 ${date.month}월 ${date.day}일';
 String _number(double value) => value == value.roundToDouble()
     ? '${value.toInt()}'
     : value.toStringAsFixed(1);
 String _durationLabel(double? minutes) => minutes == null || !minutes.isFinite
-    ? '尚未记录'
+    ? '아직 기록 없음'
     : _secondsLabel((math.max(0, minutes) * 60).round());
 String _secondsLabel(int? seconds) {
-  if (seconds == null) return '尚未记录';
+  if (seconds == null) return '아직 기록 없음';
   final value = math.max(0, seconds);
-  return value < 60 ? '$value秒' : '${value ~/ 60}分钟${value % 60}秒';
+  return value < 60 ? '$value초' : '${value ~/ 60}분 ${value % 60}초';
 }

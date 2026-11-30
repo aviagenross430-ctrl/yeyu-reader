@@ -55,6 +55,6 @@ Future<void> openAppLink(BuildContext context, String raw) async {
   if (!launched && context.mounted) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('无法打开链接')));
+    ).showSnackBar(const SnackBar(content: Text('링크를 열 수 없습니다')));
   }
 }

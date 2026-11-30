@@ -108,9 +108,9 @@ Future<String?> showShelfGroupsSheet(
       final id = result.substring(7);
       final confirmed = await confirmArchiveAction(
         context,
-        title: '删除这个分类？',
-        message: '书籍会回到未分类，原书与阅读记录保留。',
-        confirmLabel: '删除分类',
+        title: '이 분류를 삭제할까요?',
+        message: '책은 미분류로 돌아가며 원본 책과 읽기 기록은 유지됩니다.',
+        confirmLabel: '분류 삭제',
         reduceMotion: reduceMotion,
       );
       if (!confirmed) return null;
@@ -122,7 +122,7 @@ Future<String?> showShelfGroupsSheet(
     if (context.mounted) {
       showShelfFeedback(
         context,
-        error is FormatException ? error.message : '分类保存失败，请重试',
+        error is FormatException ? error.message : '분류 저장에 실패했습니다. 다시 시도하세요',
       );
     }
     return null;
@@ -178,9 +178,9 @@ Future<String?> _chooseAuthor(
     builder: (sheet) => ListView(
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
       children: [
-        const ArchiveSection(title: '按作者分类', code: 'LIBRARY / AUTHORS'),
+        const ArchiveSection(title: '저자별 분류', code: 'LIBRARY / AUTHORS'),
         const SizedBox(height: 16),
-        if (authors.isEmpty) const AppText('当前书库暂无作者信息'),
+        if (authors.isEmpty) const AppText('현재 서재에 저자 정보가 없습니다'),
         for (final author in authors)
           GlassTextButton(
             key: ValueKey('category-author-$author'),
@@ -191,7 +191,7 @@ Future<String?> _chooseAuthor(
                 Expanded(child: AppText(author)),
                 const SizedBox(width: 12),
                 AppText(
-                  '${counts[author]} 本',
+                  '${counts[author]}권',
                   style: const TextStyle(fontSize: 12),
                 ),
               ],
@@ -215,11 +215,11 @@ class _CategoriesSheet extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const ArchiveSection(title: '书籍分类', code: 'LIBRARY / CATEGORIES'),
+        const ArchiveSection(title: '도서 분류', code: 'LIBRARY / CATEGORIES'),
         const SizedBox(height: 16),
         for (final entry in {
-          ShelfCategory.all: '全部书籍',
-          ShelfCategory.unfiled: '未分类',
+          ShelfCategory.all: '전체 도서',
+          ShelfCategory.unfiled: '미분류',
           ...store.groups,
         }.entries)
           Padding(
@@ -238,14 +238,14 @@ class _CategoriesSheet extends StatelessWidget {
                   const SizedBox(width: 8),
                   GlassIconButton(
                     icon: CupertinoIcons.pencil,
-                    label: '重命名 ${entry.value}',
+                    label: '${entry.value} 이름 바꾸기',
                     onPressed: () =>
                         Navigator.pop(context, 'rename:${entry.key}'),
                   ),
                   const SizedBox(width: 8),
                   GlassIconButton(
                     icon: CupertinoIcons.trash,
-                    label: '删除分类 ${entry.value}',
+                    label: '${entry.value} 분류 삭제',
                     onPressed: () =>
                         Navigator.pop(context, 'delete:${entry.key}'),
                   ),
@@ -257,12 +257,12 @@ class _CategoriesSheet extends StatelessWidget {
         GlassTextButton(
           key: const ValueKey('category-by-author'),
           onPressed: () => Navigator.pop(context, '_authors'),
-          child: const AppText('按作者分类'),
+          child: const AppText('저자별 분류'),
         ),
         const SizedBox(height: 12),
         GlassPillButton(
           icon: CupertinoIcons.plus,
-          label: '新建分类',
+          label: '새 분류',
           onPressed: () => Navigator.pop(context, '_new'),
         ),
       ],
@@ -280,10 +280,10 @@ class _AssignSheet extends StatelessWidget {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
     children: [
-      const ArchiveSection(title: '移至分类', code: 'LIBRARY / ORGANIZE'),
+      const ArchiveSection(title: '분류로 이동', code: 'LIBRARY / ORGANIZE'),
       const SizedBox(height: 16),
       for (final entry in {
-        ShelfCategory.unfiled: '未分类',
+        ShelfCategory.unfiled: '미분류',
         ...store.groups,
       }.entries)
         GlassTextButton(
@@ -293,7 +293,7 @@ class _AssignSheet extends StatelessWidget {
       const SizedBox(height: 12),
       GlassPillButton(
         icon: CupertinoIcons.plus,
-        label: '新建分类',
+        label: '새 분류',
         onPressed: () => Navigator.pop(context, '_new'),
       ),
     ],
@@ -311,13 +311,13 @@ class _ReadOnlyCategories extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const ArchiveSection(title: '书籍分类', code: 'LIBRARY / CATEGORIES'),
+        const ArchiveSection(title: '도서 분류', code: 'LIBRARY / CATEGORIES'),
         const SizedBox(height: 16),
-        const AppText('分类暂不可用，请稍后再试'),
+        const AppText('분류를 지금은 사용할 수 없습니다. 잠시 후 다시 시도하세요'),
         const SizedBox(height: 12),
         GlassTextButton(
           onPressed: () => Navigator.pop(context, ShelfCategory.all),
-          child: const AppText('全部书籍'),
+          child: const AppText('전체 도서'),
         ),
       ],
     ),
@@ -361,7 +361,7 @@ class _GroupNameSheetState extends State<_GroupNameSheet> {
         setState(() => _busy = false);
         showShelfFeedback(
           context,
-          error is FormatException ? error.message : '分类保存失败',
+          error is FormatException ? error.message : '분류 저장에 실패했습니다',
         );
       }
     }
@@ -375,14 +375,14 @@ class _GroupNameSheetState extends State<_GroupNameSheet> {
       mainAxisSize: MainAxisSize.min,
       children: [
         ArchiveSection(
-          title: widget.id == null ? '新建分类' : '重命名分类',
+          title: widget.id == null ? '새 분류' : '분류 이름 바꾸기',
           code: 'LIBRARY / CATEGORY',
         ),
         const SizedBox(height: 20),
         CupertinoTextField(
           controller: _text,
           enabled: !_busy,
-          placeholder: '分类名称',
+          placeholder: '분류 이름',
           maxLength: 30,
           padding: const EdgeInsets.all(16),
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
@@ -390,7 +390,7 @@ class _GroupNameSheetState extends State<_GroupNameSheet> {
         const SizedBox(height: 18),
         GlassPillButton(
           icon: CupertinoIcons.checkmark,
-          label: '保存分类',
+          label: '분류 저장',
           onPressed: _busy ? null : _save,
         ),
       ],

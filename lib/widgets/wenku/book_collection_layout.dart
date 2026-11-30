@@ -51,10 +51,10 @@ enum BookCollectionMode {
   String get storageValue => this == shelfList ? 'shelf' : name;
 
   String get label => switch (this) {
-    list => '纯列表',
-    shelfList => '立体书架 + 列表',
-    shelfGrid => '立体书架 + 宫格',
-    grid => '纯宫格',
+    list => '목록만',
+    shelfList => '입체 책장 + 목록',
+    shelfGrid => '입체 책장 + 격자',
+    grid => '격자만',
   };
 
   static BookCollectionMode? tryParse(Object? value) => switch (value) {
@@ -86,10 +86,10 @@ class BookGridDensity {
   bool get automatic => columns == 0 && size == null;
   String get value => size?.name ?? (automatic ? 'auto' : '${columns}x$rows');
   String get label => switch (size) {
-    BookGridSize.small => '小',
+    BookGridSize.small => '작게',
     BookGridSize.medium => '中',
-    BookGridSize.large => '大',
-    null => automatic ? '自动' : '$columns × $rows',
+    BookGridSize.large => '크게',
+    null => automatic ? '자동' : '$columns × $rows',
   };
 
   static BookGridDensity? tryParse(Object? value) {
@@ -240,12 +240,12 @@ class BookGridGeometry {
     responsiveColumns,
   );
   String get status => requested.size != null
-      ? '${requested.label}封面'
+      ? '${requested.label} 표지'
       : adjusted
       ? effective == null
-            ? '已设 ${requested.label}；当前自动布局（窗口或字号限制）'
-            : '已设 ${requested.label}；当前 ${effective!.label}（窗口或字号限制）'
-      : '每屏 ${effective!.columns} 列 × ${effective!.rows} 行';
+            ? '${requested.label}로 설정했으며 현재 자동 레이아웃입니다 (창 또는 글자 크기 제한)'
+            : '${requested.label}로 설정했으며 현재 ${effective!.label}입니다 (창 또는 글자 크기 제한)'
+      : '한 화면에 ${effective!.columns}열 × ${effective!.rows}행';
 }
 
 class BookGridScope extends InheritedWidget {

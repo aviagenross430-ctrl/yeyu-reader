@@ -68,7 +68,7 @@ class DramaGroupPicker extends StatelessWidget {
         children: [
           IconButton(
             key: const ValueKey('download-group-prev'),
-            tooltip: '上一段',
+            tooltip: '이전 단락',
             onPressed: group > 0 ? () => onSelected(group - 1) : null,
             icon: const Icon(LucideIcons.chevron_left),
           ),
@@ -99,7 +99,7 @@ class DramaGroupPicker extends StatelessWidget {
           ),
           IconButton(
             key: const ValueKey('download-group-next'),
-            tooltip: '下一段',
+            tooltip: '다음 단락',
             onPressed: group < groupCount - 1
                 ? () => onSelected(group + 1)
                 : null,
@@ -112,11 +112,11 @@ class DramaGroupPicker extends StatelessWidget {
 
   String _chipLabel(int index) {
     final (start, end) = rangeOf(index);
-    return '$start-$end集';
+    return '$start-$end회';
   }
 
   String _rangeLabel(int index) {
     final (start, end) = rangeOf(index);
-    return '第 $start-$end 集 / 共 $total 集';
+    return '제 $start-$end 회 / 총 $total회';
   }
 }

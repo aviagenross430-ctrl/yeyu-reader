@@ -361,8 +361,8 @@ class _HomePageState extends ConsumerState<HomePage> {
       return [
         SliverToBoxAdapter(
           child: HomeFeedError(
-            headline: '故事还在路上',
-            message: '暂时无法加载推荐，稍后再试一次。',
+            headline: '이야기가 오고 있어요',
+            message: '지금은 추천을 불러올 수 없습니다. 잠시 후 다시 시도하세요.',
             detail: state.error!,
             onRetry: _refresh,
           ),
@@ -418,9 +418,9 @@ class _HomePageState extends ConsumerState<HomePage> {
       SliverFillRemaining(
         hasScrollBody: false,
         child: HomeFeedEmpty(
-          title: '暂无内容',
-          message: '换个分类，或刷新发现新故事',
-          actionLabel: '刷新推荐',
+          title: '콘텐츠가 없습니다',
+          message: '다른 분류를 선택하거나 새로고침해서 새 이야기를 찾아보세요',
+          actionLabel: '추천 새로고침',
           onRefresh: _refresh,
         ),
       ),
@@ -631,7 +631,7 @@ class _HomePageState extends ConsumerState<HomePage> {
   }
 
   String _gridTitle(HomeState state) {
-    if (state.tabIndex == 0) return '为你推荐';
+    if (state.tabIndex == 0) return '추천';
     return ref.read(homeProvider.notifier).identityOf(state.tabIndex).name;
   }
 

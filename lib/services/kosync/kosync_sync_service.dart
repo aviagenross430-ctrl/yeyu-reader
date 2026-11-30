@@ -231,11 +231,11 @@ class KosyncSyncService {
   /// 校验凭据。成功返回 true；失败抛出 [KosyncException]。
   Future<bool> verifyCredentials() async {
     if (!_preferences.hasCredentials) {
-      throw const KosyncException(0, '请先填写服务器地址、账号与口令');
+      throw const KosyncException(0, '먼저 서버 주소, 계정, 암호를 입력하세요');
     }
     final kosyncClient = client(requireEnabled: false);
     if (kosyncClient == null) {
-      throw const KosyncException(0, '请先填写服务器地址、账号与口令');
+      throw const KosyncException(0, '먼저 서버 주소, 계정, 암호를 입력하세요');
     }
     return kosyncClient.authenticate();
   }
@@ -243,11 +243,11 @@ class KosyncSyncService {
   /// 在服务器上注册当前账号。已存在同名账号时抛出 code 2002。
   Future<void> registerAccount() async {
     if (!_preferences.hasCredentials) {
-      throw const KosyncException(0, '请先填写服务器地址、账号与口令');
+      throw const KosyncException(0, '먼저 서버 주소, 계정, 암호를 입력하세요');
     }
     final kosyncClient = client(requireEnabled: false);
     if (kosyncClient == null) {
-      throw const KosyncException(0, '请先填写服务器地址、账号与口令');
+      throw const KosyncException(0, '먼저 서버 주소, 계정, 암호를 입력하세요');
     }
     await kosyncClient.createUser();
   }

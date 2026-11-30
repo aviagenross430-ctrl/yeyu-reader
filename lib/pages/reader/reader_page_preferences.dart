@@ -151,7 +151,7 @@ extension _ReaderPagePreferences on _ReaderPageState {
     } on ReaderFontLimitException {
       if (!mounted || generation != _fontGeneration) return;
       _setState(() => _fontFamily = null);
-      _showMessage('已导入字体过多，重启应用后可继续更换字体');
+      _showMessage('가져온 글꼴이 너무 많습니다. 앱을 다시 시작하면 글꼴을 계속 바꿀 수 있습니다');
     } catch (_) {
       if (!mounted || generation != _fontGeneration) return;
       _setState(() {
@@ -159,7 +159,7 @@ extension _ReaderPagePreferences on _ReaderPageState {
         _preferences = _preferences.copyWith(fontPath: '', fontName: '');
         _preferencesDirty = true;
       });
-      _showMessage('字体无法读取，已使用系统字体');
+      _showMessage('글꼴을 읽을 수 없어 시스템 글꼴을 사용합니다');
     }
   }
 
@@ -169,7 +169,7 @@ extension _ReaderPagePreferences on _ReaderPageState {
     try {
       await ReaderFonts.load(font.path);
     } on ReaderFontLimitException {
-      if (mounted) _showMessage('已导入字体过多，重启应用后可继续更换字体');
+      if (mounted) _showMessage('가져온 글꼴이 너무 많습니다. 앱을 다시 시작하면 글꼴을 계속 바꿀 수 있습니다');
       return null;
     }
     return font;
@@ -186,7 +186,7 @@ extension _ReaderPagePreferences on _ReaderPageState {
       await snapshot.save();
     } catch (_) {
       _preferencesDirty = true;
-      if (mounted) _showMessage('设置保存失败，请重试');
+      if (mounted) _showMessage('설정 저장에 실패했습니다. 다시 시도하세요');
     }
   }
 
@@ -209,7 +209,7 @@ extension _ReaderPagePreferences on _ReaderPageState {
       _device.setBrightness(followSystem: followSystem, brightness: value).then(
         (applied) {
           if (!applied && mounted && generation == _brightnessGeneration) {
-            _showMessage('暂时无法调整亮度，请重新进入阅读界面');
+            _showMessage('지금은 밝기를 조정할 수 없습니다. 읽기 화면에 다시 들어가세요');
           }
         },
       ),
@@ -331,12 +331,12 @@ extension _ReaderPagePreferences on _ReaderPageState {
   void _toggleNightTheme() {
     // 全局墨水屏覆盖显示，点夜间不会有任何可见变化，先提示而非静默无响应。
     if (einkModeNotifier.value) {
-      _showMessage('全局墨水屏已开启，先在 设置 → 外观 换成其它主题');
+      _showMessage('전체 E-ink 모드가 켜져 있습니다. 먼저 설정 → 외관에서 다른 테마로 바꾸세요');
       return;
     }
     // OLED 同理：阅读背景被全局纯黑接管，点夜间看不出变化。
     if (oledActive()) {
-      _showMessage('全局 OLED 纯黑已开启，先在 设置 → 外观 关闭它再切换背景');
+      _showMessage('전체 OLED 순흑 모드가 켜져 있습니다. 먼저 설정 → 외관에서 끈 뒤 배경을 바꾸세요');
       return;
     }
     final nextPreset = _preferences.themePreset == ReaderThemePreset.dark

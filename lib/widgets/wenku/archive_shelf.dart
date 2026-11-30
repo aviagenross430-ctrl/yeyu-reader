@@ -532,7 +532,7 @@ class ArchiveFileCarouselState extends State<ArchiveFileCarousel>
                       const Spacer(),
                       if (widget.entries.length > 1) ...[
                         ArchiveIconButton(
-                          tooltip: '上一份档案',
+                          tooltip: '이전 기록',
                           haptic: null,
                           onPressed: widget.repeatFill || index > 0
                               ? () => _step(-1)
@@ -545,13 +545,13 @@ class ArchiveFileCarouselState extends State<ArchiveFileCarousel>
                         ),
                         Semantics(
                           label:
-                              '第 ${index % widget.entries.length + 1} 本，共 ${widget.entries.length} 本${widget.repeatFill ? '，循环浏览' : ''}',
+                              '${index % widget.entries.length + 1}번째 책, 총 ${widget.entries.length}권${widget.repeatFill ? ', 반복 탐색' : ''}',
                           child: ArchiveCode(
                             '${(index % widget.entries.length + 1).toString().padLeft(2, '0')} / ${widget.entries.length.toString().padLeft(2, '0')}',
                           ),
                         ),
                         ArchiveIconButton(
-                          tooltip: '下一份档案',
+                          tooltip: '다음 기록',
                           haptic: null,
                           onPressed:
                               widget.repeatFill ||
@@ -732,7 +732,7 @@ class ArchiveFileCarouselState extends State<ArchiveFileCarousel>
                 icon: direct
                     ? CupertinoIcons.play_fill
                     : CupertinoIcons.arrow_up_right,
-                label: direct ? (read ? '继续阅读' : '开始阅读') : '查看详情',
+                label: direct ? (read ? '이어서 읽기' : '읽기 시작') : '자세히 보기',
                 onPressed: () => _open(_pose.focus.round()),
               ),
             ),
@@ -901,7 +901,7 @@ class ArchiveFileCarouselState extends State<ArchiveFileCarousel>
                                 top: 4,
                                 right: 4,
                                 child: BookSourceBadge(
-                                  entry.updated ? '更新' : '缓存',
+                                  entry.updated ? '업데이트' : '캐시',
                                 ),
                               ),
                           ],
@@ -1081,7 +1081,7 @@ class _FlatArchiveCarouselState extends State<_FlatArchiveCarousel> {
                 final entry = widget.entries[index % widget.entries.length];
                 final item = entry.item;
                 return Semantics(
-                  label: '${item.title}，${item.author}',
+                  label: '${item.title}, ${item.author}',
                   button: true,
                   child: GestureDetector(
                     behavior: HitTestBehavior.deferToChild,
@@ -2092,7 +2092,7 @@ class ArchiveBoxDepthRender extends RenderBox
     config.label = _label;
     config.textDirection = _direction;
     config.onTap = _onTap;
-    config.hint = debugSelected ? '中心档案，点按打开书籍' : '点按滚动到中心';
+    config.hint = debugSelected ? '가운데 기록, 눌러서 책 열기' : '눌러서 가운데로 스크롤';
   }
 
   @override

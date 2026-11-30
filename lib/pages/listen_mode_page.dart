@@ -155,7 +155,7 @@ class _ListenModePageState extends State<ListenModePage>
       final source = await widget.resolveSource(widget.episodes[index]);
       if (!mounted || _popped) return;
       if (source == null || source.url.isEmpty) {
-        md3ShowSnackBar(context, '本集暂时无法收听');
+        md3ShowSnackBar(context, '이 회차는 지금 들을 수 없습니다');
         return;
       }
       // 选当前画质档（同一地址），没有档位信息就用主地址。
@@ -210,7 +210,7 @@ class _ListenModePageState extends State<ListenModePage>
       }
     } catch (_) {
       // 取流失败不能静默吞掉：页面仍在前台时给一条统一的 M3 提示。
-      if (mounted && !_popped) md3ShowSnackBar(context, '本集暂时无法收听');
+      if (mounted && !_popped) md3ShowSnackBar(context, '이 회차는 지금 들을 수 없습니다');
     } finally {
       _switching = false;
     }
@@ -348,7 +348,7 @@ class _ListenModePageState extends State<ListenModePage>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Text(
-                        '第 ${_index + 1} 集 · ${_episodeTitle(_index)}',
+                        '제 ${_index + 1} 회 · ${_episodeTitle(_index)}',
                         key: const ValueKey('listen-episode-title'),
                         textAlign: TextAlign.center,
                         maxLines: 1,

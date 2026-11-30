@@ -127,7 +127,7 @@ class _SeriesDetailEpisodesState extends State<SeriesDetailEpisodes> {
           HomeBlockMore(
             key: const ValueKey('series-detail-related-series'),
             onTap: widget.onOpenRelatedSeries,
-            label: '同系列',
+            label: '같은 시리즈',
           ),
       ],
     );
@@ -156,8 +156,8 @@ class _SeriesDetailEpisodesState extends State<SeriesDetailEpisodes> {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: SeriesRetryInline(
-          message: '剧集加载失败',
-          action: '重试加载',
+          message: '회차를 불러오지 못했습니다',
+          action: '다시 불러오기',
           actionKey: const ValueKey('series-episodes-retry'),
           onRetry: widget.onRetry,
         ),
@@ -167,7 +167,7 @@ class _SeriesDetailEpisodesState extends State<SeriesDetailEpisodes> {
       padding: const EdgeInsets.symmetric(vertical: 24),
       child: Center(
         child: Text(
-          '暂无剧集',
+          '회차가 없습니다',
           key: const ValueKey('series-episodes-empty'),
           style: TextStyle(fontSize: 13, color: palette.muted),
         ),
@@ -213,7 +213,7 @@ class _SeriesDetailEpisodesState extends State<SeriesDetailEpisodes> {
           child: Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              '展开 ${start + SeriesDetailEpisodes.collapsedCount + 1}–$end 集',
+              '${start + SeriesDetailEpisodes.collapsedCount + 1}–$end회 펼치기',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: palette.muted),
             ),
@@ -278,7 +278,7 @@ class _SeriesDetailEpisodesState extends State<SeriesDetailEpisodes> {
     return Semantics(
       button: true,
       selected: _reversed,
-      label: '倒序',
+      label: '역순',
       child: GestureDetector(
         key: const ValueKey('series-episode-reverse'),
         behavior: HitTestBehavior.opaque,
@@ -290,7 +290,7 @@ class _SeriesDetailEpisodesState extends State<SeriesDetailEpisodes> {
             Icon(LucideIcons.arrow_up_down, size: 14, color: color),
             const SizedBox(width: 2),
             Text(
-              '倒序',
+              '역순',
               style: TextStyle(fontSize: 12, height: 1.5, color: color),
             ),
           ],
@@ -369,7 +369,7 @@ class _SeriesDetailEpisodesState extends State<SeriesDetailEpisodes> {
     }
     return Semantics(
       key: ValueKey('series-episode-$index'),
-      label: '第 ${index + 1} 集',
+      label: '제 ${index + 1} 회',
       button: true,
       selected: isCurrent,
       enabled: !episode.disabled,

@@ -25,7 +25,7 @@ String buildShellAppJs({
   required Map<String, String> files,
 }) {
   if (files.isEmpty) {
-    throw const FormatException('没有可写入的文件');
+    throw const FormatException('쓸 수 있는 파일이 없습니다');
   }
   // U+2028 / U+2029 在 JS 源码里等同于换行，正文里出现会把字符串截断。
   final seed = jsonEncode(files)

@@ -52,7 +52,7 @@ class DetailReviews extends StatelessWidget {
         ? page.comments.take(3).toList()
         : page.comments;
     final action = onOpenAll ?? (loadingMore ? null : onLoadMore);
-    final countLabel = '${formatCount(totalCount)} 条';
+    final countLabel = '${formatCount(totalCount)}건';
     final horizontal = flush ? 0.0 : homeGutter;
     final scheme = Theme.of(context).colorScheme;
     return Column(
@@ -65,7 +65,7 @@ class DetailReviews extends StatelessWidget {
             children: [
               Expanded(
                 child: ArchiveSection(
-                  title: '书评',
+                  title: '서평',
                   code: '03 / REVIEWS',
                   subtitle: countLabel,
                 ),

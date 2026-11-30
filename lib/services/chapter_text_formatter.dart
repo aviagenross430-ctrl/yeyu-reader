@@ -339,11 +339,11 @@ class ChapterContent {
         data['blocks'] is! List ||
         data['legacyText'] is! String ||
         data['illustrationsChecked'] is! bool) {
-      throw const FormatException('章节缓存格式无效');
+      throw const FormatException('챕터 캐시 형식이 유효하지 않습니다');
     }
     final blocks = <ChapterBlock>[];
     for (final raw in data['blocks'] as List) {
-      if (raw is! Map) throw const FormatException('章节缓存内容无效');
+      if (raw is! Map) throw const FormatException('챕터 캐시 내용이 유효하지 않습니다');
       if (raw['type'] == 'text' && raw['text'] is String) {
         // Never infer upstream ids or start times from display order: titles
         // and pictures can shift it. Older caches are refreshed from source.
@@ -378,7 +378,7 @@ class ChapterContent {
           ),
         );
       } else {
-        throw const FormatException('章节缓存内容无效');
+        throw const FormatException('챕터 캐시 내용이 유효하지 않습니다');
       }
     }
     return ChapterContent(

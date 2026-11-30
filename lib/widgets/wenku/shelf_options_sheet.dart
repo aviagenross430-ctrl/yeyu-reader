@@ -77,16 +77,16 @@ class ShelfViewOptions extends StatelessWidget {
     children: [
       ArchiveSection(
         title: switch (target) {
-          ShelfViewTarget.all => '整体布局',
-          ShelfViewTarget.shelf => '立体书架视图',
-          ShelfViewTarget.collection => '列表与宫格',
+          ShelfViewTarget.all => '전체 레이아웃',
+          ShelfViewTarget.shelf => '입체 책장 보기',
+          ShelfViewTarget.collection => '목록과 격자',
         },
         code: 'COLLECTION / VIEW',
       ),
       if (target == ShelfViewTarget.all)
         GlassChoiceGroup<BookCollectionMode>(
           name: 'collection-view',
-          label: '布局',
+          label: '레이아웃',
           value: mode,
           options: {
             for (final value in BookCollectionMode.values) value: value.label,
@@ -98,9 +98,9 @@ class ShelfViewOptions extends StatelessWidget {
       if (target == ShelfViewTarget.collection)
         GlassChoiceGroup<bool>(
           name: 'collection-region-view',
-          label: '显示方式',
+          label: '표시 방식',
           value: mode.isGrid,
-          options: const {false: '列表', true: '宫格'},
+          options: const {false: '목록', true: '격자'},
           leading: (grid) => ArchiveIcon(
             grid ? CupertinoIcons.square_grid_2x2 : CupertinoIcons.list_bullet,
             size: 16,
@@ -127,7 +127,7 @@ class ShelfViewOptions extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: AppText(
-                        '上方 · 立体书架',
+                        '위쪽 · 입체 책장',
                         // 官方 M3 typescale（titleSmall），去掉自研字号/字重。
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
@@ -136,7 +136,7 @@ class ShelfViewOptions extends StatelessWidget {
                 ShelfCountSetting(
                   key: const ValueKey('shelf-minimum-books'),
                   inputKey: const ValueKey('shelf-minimum-books-input'),
-                  label: '显示所需最少本数',
+                  label: '표시에 필요한 최소 권수',
                   value: preferences.minimumBooks,
                   onChanged: (value) => onPreferencesChanged!(
                     preferences.copyWith(minimumBooks: value),
@@ -146,7 +146,7 @@ class ShelfViewOptions extends StatelessWidget {
                 ShelfCountSetting(
                   key: const ValueKey('shelf-maximum-books'),
                   inputKey: const ValueKey('shelf-maximum-books-input'),
-                  label: '最多展示本数',
+                  label: '최대 표시 권수',
                   value: preferences.maximumBooks,
                   onChanged: (value) => onPreferencesChanged!(
                     preferences.copyWith(maximumBooks: value),
@@ -155,7 +155,7 @@ class ShelfViewOptions extends StatelessWidget {
                 const SizedBox(height: 8),
                 ShelfToggle(
                   key: const ValueKey('shelf-repeat-fill'),
-                  label: '重复填充',
+                  label: '반복 채우기',
                   value: preferences.repeatFill,
                   onChanged: (value) => onPreferencesChanged!(
                     preferences.copyWith(repeatFill: value),
@@ -165,7 +165,7 @@ class ShelfViewOptions extends StatelessWidget {
                 Align(
                   alignment: Alignment.centerLeft,
                   child: AppText(
-                    '关闭重复填充时，每本书只展示一次。展示本数不限制藏书数量。',
+                    '반복 채우기를 끄면 각 책은 한 번만 표시됩니다. 표시 권수는 장서 수를 제한하지 않습니다.',
                     // 官方 M3 typescale（bodySmall）+ onSurfaceVariant。
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -190,7 +190,7 @@ class ShelfViewOptions extends StatelessWidget {
         GlassTextButton(
           key: const ValueKey('collection-all-layout-options'),
           onPressed: onShowLayoutOptions,
-          child: const AppText('整体布局'),
+          child: const AppText('전체 레이아웃'),
         ),
       ],
     ],
@@ -209,9 +209,9 @@ class ShelfFilterOptions extends StatelessWidget {
     required this.onSource,
     this.sourceOptions = const {
       'all': '全部',
-      'local': '本地导入',
-      'cached': '已缓存',
-      'online': '在线收藏',
+      'local': '로컬 가져오기',
+      'cached': '캐시됨',
+      'online': '온라인 즐겨찾기',
     },
     this.cachedAvailable = true,
   });
@@ -238,16 +238,16 @@ class ShelfFilterOptions extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        const ArchiveSection(title: '筛选', code: 'LIBRARY / FILTER'),
+        const ArchiveSection(title: '필터', code: 'LIBRARY / FILTER'),
         GlassChoiceGroup<ShelfReadingFilter>(
           name: 'shelf-filter-reading',
-          label: '阅读状态',
+          label: '읽기 상태',
           value: reading,
           options: const {
             ShelfReadingFilter.all: '全部',
-            ShelfReadingFilter.unread: '未读',
-            ShelfReadingFilter.reading: '阅读中',
-            ShelfReadingFilter.finished: '已读完',
+            ShelfReadingFilter.unread: '안 읽음',
+            ShelfReadingFilter.reading: '읽는 중',
+            ShelfReadingFilter.finished: '완독',
           },
           optionName: (value) => value.storageValue,
           onChanged: onReading,
@@ -255,7 +255,7 @@ class ShelfFilterOptions extends StatelessWidget {
         if (sources.isNotEmpty)
           GlassChoiceGroup<ShelfSourceFilter>(
             name: 'shelf-filter-source',
-            label: '书籍来源',
+            label: '책 출처',
             value: source,
             options: sources,
             optionName: (value) => value.storageValue,
@@ -266,12 +266,12 @@ class ShelfFilterOptions extends StatelessWidget {
           ),
         GlassChoiceGroup<ShelfSort>(
           name: 'shelf-filter-sort',
-          label: '排列顺序',
+          label: '정렬 순서',
           value: sort,
           options: const {
             ShelfSort.recentRead: '最近阅读',
-            ShelfSort.recentAdded: '最近加入',
-            ShelfSort.title: '书名',
+            ShelfSort.recentAdded: '최근 추가',
+            ShelfSort.title: '제목',
           },
           optionName: (value) => value.storageValue,
           onChanged: onSort,
@@ -300,7 +300,7 @@ class ShelfGridDensityOptions extends StatelessWidget {
       Padding(
         padding: const EdgeInsets.only(top: 14, bottom: 4),
         child: AppText(
-          '封面大小',
+          '표지 크기',
           // 官方 M3 typescale（titleSmall）。
           style: Theme.of(context).textTheme.titleSmall,
         ),
@@ -364,7 +364,7 @@ class _ShelfCountSettingState extends State<ShelfCountSetting> {
     final value = int.tryParse(_text.text);
     if (value == null || value < 1 || value > BookShelfPreferences.maximum) {
       _text.text = '${widget.value}';
-      _feedback('请输入 1–100 本');
+      _feedback('1~100권을 입력하세요');
       return;
     }
     _commit(value);
@@ -405,7 +405,7 @@ class _ShelfCountSettingState extends State<ShelfCountSetting> {
       const SizedBox(width: 8),
       GlassIconButton(
         icon: CupertinoIcons.minus,
-        label: '减少${widget.label}',
+        label: '${widget.label} 줄이기',
         onPressed: widget.value > 1 ? () => _step(-1) : null,
       ),
       SizedBox(
@@ -438,7 +438,7 @@ class _ShelfCountSettingState extends State<ShelfCountSetting> {
       ),
       GlassIconButton(
         icon: CupertinoIcons.plus,
-        label: '增加${widget.label}',
+        label: '${widget.label} 늘리기',
         onPressed: widget.value < BookShelfPreferences.maximum
             ? () => _step(1)
             : null,

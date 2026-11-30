@@ -57,7 +57,7 @@ Map<String, String> buildSeedFiles(
   DateTime? now,
 }) {
   if (books.isEmpty) {
-    throw const FormatException('至少要选一本书');
+    throw const FormatException('책을 한 권 이상 선택해야 합니다');
   }
   final stamp = (now ?? DateTime.now()).millisecondsSinceEpoch;
   final used = <String>{};
@@ -67,7 +67,7 @@ Map<String, String> buildSeedFiles(
   for (var bookIndex = 0; bookIndex < books.length; bookIndex++) {
     final book = books[bookIndex];
     if (book.chapters.isEmpty) {
-      throw FormatException('《${book.title}》没有章节');
+      throw FormatException('《${book.title}》에 챕터가 없습니다');
     }
     final dirName = _uniqueDirName(book, used);
     final total = book.chapters.length;

@@ -21,7 +21,7 @@ class CommentImages extends StatelessWidget {
             width: imageUrls.length == 1 ? 144 : 96,
             height: imageUrls.length == 1 ? 180 : 96,
             child: ReaderIllustration(
-              image: ChapterImage(url: url, alt: '评论配图'),
+              image: ChapterImage(url: url, alt: '댓글 이미지'),
             ),
           ),
         ),

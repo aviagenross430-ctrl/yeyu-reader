@@ -44,18 +44,18 @@ class LocalBookPickerPlugin : FlutterPlugin, ActivityAware,
         onAttachedToActivity(binding)
 
     override fun onDetachedFromActivityForConfigChanges() {
-        cancelPending("设备配置变更，文件选择已取消")
+        cancelPending("기기 설정이 변경되어 파일 선택이 취소되었습니다")
         activityBinding?.removeActivityResultListener(this)
         activityBinding = null
     }
 
     override fun onDetachedFromActivity() {
-        cancelPending("应用窗口已关闭")
+        cancelPending("앱 창이 닫혔습니다")
         onDetachedFromActivityForConfigChanges()
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-        cancelPending("应用已关闭")
+        cancelPending("앱이 종료되었습니다")
         channel.setMethodCallHandler(null)
         ioExecutor.shutdownNow()
     }
@@ -66,12 +66,12 @@ class LocalBookPickerPlugin : FlutterPlugin, ActivityAware,
             return
         }
         if (pendingResult != null) {
-            result.error("PICKER_BUSY", "文件选择器正在使用", null)
+            result.error("PICKER_BUSY", "파일 선택기가 사용 중입니다", null)
             return
         }
         val activity = activityBinding?.activity
         if (activity == null) {
-            result.error("NO_ACTIVITY", "文件选择器尚未就绪", null)
+            result.error("NO_ACTIVITY", "파일 선택기가 아직 준비되지 않았습니다", null)
             return
         }
         pendingResult = result
@@ -88,7 +88,7 @@ class LocalBookPickerPlugin : FlutterPlugin, ActivityAware,
             activity.startActivityForResult(intent, REQUEST_CODE)
         } catch (error: Exception) {
             pendingResult = null
-            result.error("PICKER_UNAVAILABLE", error.message ?: "无法打开文件选择器", null)
+            result.error("PICKER_UNAVAILABLE", error.message ?: "파일 선택기를 열 수 없습니다", null)
         }
     }
 
@@ -109,7 +109,7 @@ class LocalBookPickerPlugin : FlutterPlugin, ActivityAware,
                 loaded.fold(
                     onSuccess = { result.success(it) },
                     onFailure = {
-                        result.error("BOOK_IMPORT_READ_FAILED", it.message ?: "读取书籍文件失败", null)
+                        result.error("BOOK_IMPORT_READ_FAILED", it.message ?: "책 파일 읽기에 실패했습니다", null)
                     },
                 )
             }
@@ -130,11 +130,11 @@ class LocalBookPickerPlugin : FlutterPlugin, ActivityAware,
                 val count = input.read(buffer)
                 if (count < 0) break
                 total += count
-                require(total <= MAX_FILE_BYTES) { "请选择小于 32 MB 的 TXT 或 EPUB 文件" }
+                require(total <= MAX_FILE_BYTES) { "32 MB 미만의 TXT 또는 EPUB 파일을 선택하세요" }
                 output.write(buffer, 0, count)
             }
             output.toByteArray()
-        } ?: error("无法读取所选文件")
+        } ?: error("선택한 파일을 읽을 수 없습니다")
         val text = if (name.lowercase().endsWith(".txt")) decodeText(bytes) else null
         return if (text != null) {
             mapOf("name" to name, "byteLength" to bytes.size, "text" to text)

@@ -254,7 +254,7 @@ class ReaderUnderlineStore {
       final box = await _box();
       if (box == null) {
         if (failWhenUnavailable) {
-          throw StateError('划线存储不可用');
+          throw StateError('밑줄 저장소를 사용할 수 없습니다');
         }
         return onUnavailable;
       }

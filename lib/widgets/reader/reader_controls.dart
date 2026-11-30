@@ -157,7 +157,7 @@ class ReaderControls extends StatelessWidget {
           children: [
             IconButton(
               key: const ValueKey('reader-previous-chapter'),
-              tooltip: '上一章',
+              tooltip: '이전 챕터',
               icon: const Icon(CupertinoIcons.backward_end),
               onPressed: onPrevious,
             ),
@@ -169,7 +169,7 @@ class ReaderControls extends StatelessWidget {
                 min: 0,
                 max: upper,
                 divisions: chapterCount > 1 ? chapterCount - 1 : null,
-                semanticFormatterCallback: (v) => '第 ${v.round() + 1} 章',
+                semanticFormatterCallback: (v) => '제 ${v.round() + 1} 장',
                 onChanged: chapterCount > 1 ? onSeek : null,
                 onChangeEnd: chapterCount > 1 ? onSeekEnd : null,
               ),
@@ -177,7 +177,7 @@ class ReaderControls extends StatelessWidget {
             const SizedBox(width: 4),
             IconButton(
               key: const ValueKey('reader-next-chapter'),
-              tooltip: '下一章',
+              tooltip: '다음 챕터',
               icon: const Icon(CupertinoIcons.forward_end),
               onPressed: onNext,
             ),
@@ -211,19 +211,19 @@ class ReaderControls extends StatelessWidget {
           _DockAction(
             key: const ValueKey('reader-catalogue-entry'),
             icon: CupertinoIcons.list_bullet,
-            label: '目录',
+            label: '목차',
             onPressed: onDirectory,
           ),
           _DockAction(
             key: const ValueKey('reader-night-entry'),
             icon: night ? CupertinoIcons.sun_max : CupertinoIcons.moon,
-            label: night ? '日间' : '夜间',
+            label: night ? '낮' : '밤',
             onPressed: onNight,
           ),
           _DockAction(
             key: const ValueKey('reader-settings'),
             icon: CupertinoIcons.textformat,
-            label: '设置',
+            label: '설정',
             onPressed: onAppearance,
           ),
         ],
@@ -308,7 +308,7 @@ class ReaderCacheButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton(
     key: const ValueKey('reader-cache'),
-    tooltip: '缓存',
+    tooltip: '캐시',
     icon: const Icon(CupertinoIcons.tray_arrow_down),
     onPressed: onTap,
   );

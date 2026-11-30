@@ -50,7 +50,7 @@ class DesktopAppFrame extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: IconButton(
                       key: const Key('desktop-settings'),
-                      tooltip: '设置',
+                      tooltip: '설정',
                       icon: const Icon(Icons.settings_outlined),
                       onPressed: () =>
                           DesktopPlatform.navigatorKey.currentState?.push(
@@ -76,7 +76,7 @@ class DesktopAppFrame extends StatelessWidget {
                   destinations: const [
                     NavigationRailDestination(
                       icon: Icon(Icons.home_outlined),
-                      label: Text('首页'),
+                      label: Text('홈'),
                     ),
                     NavigationRailDestination(
                       icon: Icon(Icons.movie_outlined),
@@ -84,17 +84,17 @@ class DesktopAppFrame extends StatelessWidget {
                     ),
                     NavigationRailDestination(
                       icon: Icon(Icons.local_library_outlined),
-                      label: Text('书架'),
+                      label: Text('책장'),
                     ),
                     // 手环传书挨着书架：与移动端底部 dock 同序
                     // （首页 / 短剧 / 书架 / 手环 / 我的）。
                     NavigationRailDestination(
                       icon: Icon(Icons.watch_outlined),
-                      label: Text('手环'),
+                      label: Text('밴드'),
                     ),
                     NavigationRailDestination(
                       icon: Icon(Icons.account_circle_outlined),
-                      label: Text('我的'),
+                      label: Text('내 정보'),
                     ),
                   ],
                 ),
@@ -120,7 +120,7 @@ class DesktopAppFrame extends StatelessWidget {
                       child: Row(
                         children: [
                           IconButton(
-                            tooltip: '返回',
+                            tooltip: '뒤로',
                             onPressed: () => DesktopPlatform
                                 .navigatorKey
                                 .currentState
@@ -129,7 +129,7 @@ class DesktopAppFrame extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           const Text(
-                            '页屿',
+                            '예위',
                             style: TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 17,
@@ -156,7 +156,7 @@ class DesktopAppFrame extends StatelessWidget {
                                               TextInputAction.search,
                                           decoration: InputDecoration(
                                             hintText:
-                                                '搜索小说、短剧、漫画、听书 / 作品 ID',
+                                                '소설, 숏드라마, 만화, 오디오북 / 작품 ID 검색',
                                             isDense: true,
                                             prefixIcon: const Icon(
                                               Icons.search,

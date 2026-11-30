@@ -154,7 +154,7 @@ Uint8List rsaSignSha256(RsaKeyPair key, List<int> data) {
   final t = <int>[..._sha256DigestInfo, ...digest];
   final k = key.byteLength;
   if (t.length + 11 > k) {
-    throw StateError('密钥太短，放不下 PKCS#1 填充');
+    throw StateError('키가 너무 짧아 PKCS#1 패딩을 넣을 수 없습니다');
   }
   final em = Uint8List(k);
   em[0] = 0x00;
@@ -229,7 +229,7 @@ RsaKeyPair decodePrivateKeyPem(String pem) {
   final root = parseDer(der);
   final items = root.children;
   if (items.length < 9) {
-    throw const FormatException('私钥格式不被支持（需要 PKCS#1）');
+    throw const FormatException('지원하지 않는 개인 키 형식입니다 (PKCS#1 필요)');
   }
   return RsaKeyPair(
     modulus: items[1].asInteger,

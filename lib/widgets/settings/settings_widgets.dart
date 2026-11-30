@@ -159,7 +159,7 @@ class SettingsRow extends StatelessWidget {
     final scheme = theme.colorScheme;
     final trailing = this.trailing ?? _defaultTrailing(scheme);
     return Semantics(
-      label: subtitle == null ? title : '$title，$subtitle',
+      label: subtitle == null ? title : '$title, $subtitle',
       child: ListTile(
         enabled: enabled,
         onTap: enabled ? onTap : null,
@@ -274,8 +274,8 @@ Future<bool> showSettingsConfirmDialog({
   required BuildContext context,
   required String title,
   String? message,
-  String confirmLabel = '确定',
-  String cancelLabel = '取消',
+  String confirmLabel = '확인',
+  String cancelLabel = '취소',
   bool destructive = false,
 }) async {
   final confirmed = await showDialog<bool>(

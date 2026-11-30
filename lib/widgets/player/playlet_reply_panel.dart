@@ -163,13 +163,13 @@ class _PlayletReplyPanelState extends State<PlayletReplyPanel> {
           children: [
             IconButton(
               key: const ValueKey('playlet-replies-back'),
-              tooltip: '返回剧评',
+              tooltip: '드라마 리뷰로 돌아가기',
               onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
             ),
             Expanded(
               child: Text(
-                _total > 0 ? '回复（$_total）' : '回复',
+                _total > 0 ? '답글 ($_total)' : '답글',
                 key: const ValueKey('playlet-replies-title'),
                 style: TextStyle(
                   fontSize: 16,
@@ -180,7 +180,7 @@ class _PlayletReplyPanelState extends State<PlayletReplyPanel> {
             ),
             if (!widget.embedded)
               IconButton(
-                tooltip: '关闭',
+                tooltip: '끄기',
                 key: const ValueKey('playlet-replies-close'),
                 onPressed: () => Navigator.pop(context),
                 icon: Icon(Icons.close_rounded, color: palette.muted),
@@ -250,16 +250,16 @@ class _PlayletReplyPanelState extends State<PlayletReplyPanel> {
           ? TextButton(
               key: const ValueKey('playlet-replies-retry'),
               onPressed: () => unawaited(_load()),
-              child: const Text('回复加载失败，点击重试'),
+              child: const Text('답글을 불러오지 못했습니다. 눌러서 다시 시도하세요'),
             )
           : _hasMore
           ? TextButton(
               key: const ValueKey('playlet-replies-more'),
               onPressed: () => unawaited(_load()),
-              child: const Text('加载更多回复'),
+              child: const Text('답글 더 불러오기'),
             )
           : _replies.isEmpty
-          ? Text('暂无回复', style: TextStyle(color: HomePalette.of(context).muted))
+          ? Text('답글이 없습니다', style: TextStyle(color: HomePalette.of(context).muted))
           : const SizedBox.shrink(),
     ),
   );

@@ -175,7 +175,7 @@ class _PlayletHotCommentBarState extends State<PlayletHotCommentBar>
             height: 16,
           ),
           const SizedBox(width: 2),
-          const Text('热评', style: TextStyle(fontSize: 14, color: Colors.white)),
+          const Text('인기 리뷰', style: TextStyle(fontSize: 14, color: Colors.white)),
           Container(
             width: 1,
             height: 14,
@@ -194,7 +194,7 @@ class _PlayletHotCommentBarState extends State<PlayletHotCommentBar>
           // （`InfoPanelHotCommentView.l2()` 的 withExpand 压缩）。
           if (showExpand) ...[
             const SizedBox(width: 6),
-            const Text('展开', style: TextStyle(fontSize: 14, color: Colors.white)),
+            const Text('펼치기', style: TextStyle(fontSize: 14, color: Colors.white)),
           ],
         ],
       ),
@@ -218,7 +218,7 @@ class _PlayletHotCommentBarState extends State<PlayletHotCommentBar>
     }
 
     const fixed = 16.0 + 2.0 + 13.0;
-    final reserved = fixed + measure('热评') + 6.0 + measure('展开');
+    final reserved = fixed + measure('인기 리뷰') + 6.0 + measure('펼치기');
     final painter = TextPainter(
       text: TextSpan(text: _label(comment), style: style),
       textDirection: TextDirection.ltr,

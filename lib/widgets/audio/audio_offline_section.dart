@@ -97,7 +97,7 @@ class _AudioOfflineSectionState extends State<AudioOfflineSection> {
         _error = null;
       });
     } catch (_) {
-      if (mounted) setState(() => _error = '无法读取离线音频记录');
+      if (mounted) setState(() => _error = '오프라인 오디오 기록을 읽을 수 없습니다');
     }
   }
 
@@ -130,9 +130,9 @@ class _AudioOfflineSectionState extends State<AudioOfflineSection> {
         chapters: pending,
       );
     } on ArgumentError catch (error) {
-      if (mounted) setState(() => _error = '无法下载：${error.message}');
+      if (mounted) setState(() => _error = '다운로드할 수 없습니다: ${error.message}');
     } on Exception catch (error) {
-      if (mounted) setState(() => _error = '无法下载：$error');
+      if (mounted) setState(() => _error = '다운로드할 수 없습니다: $error');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -144,17 +144,17 @@ class _AudioOfflineSectionState extends State<AudioOfflineSection> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('删除离线音频'),
-        content: Text('将删除本书当前音色已下载的 $count 章音频，章节正文缓存不受影响。'),
+        title: const Text('오프라인 오디오 삭제'),
+        content: Text('이 책의 현재 음색으로 다운로드한 $count 챕터 오디오가 삭제되며 챕터 본문 캐시에는 영향이 없습니다.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('取消'),
+            child: const Text('취소'),
           ),
           FilledButton(
             key: const Key('audio_offline_remove_confirm'),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('删除'),
+            child: const Text('삭제'),
           ),
         ],
       ),
@@ -164,7 +164,7 @@ class _AudioOfflineSectionState extends State<AudioOfflineSection> {
       await _store.removeBook(widget.bookId, toneId: widget.toneId);
       await _refresh();
     } on Exception catch (error) {
-      if (mounted) setState(() => _error = '删除失败：$error');
+      if (mounted) setState(() => _error = '삭제 실패: $error');
     }
   }
 
@@ -193,14 +193,14 @@ class _AudioOfflineSectionState extends State<AudioOfflineSection> {
     );
     final pending = _pending;
     final downloadedLabel = downloaded == 0
-        ? '尚未下载音频'
-        : '已下载 $downloaded / $total 章 · ${_formatBytes(_bytes)}';
+        ? '아직 오디오를 다운로드하지 않았습니다'
+        : '$downloaded / $total 챕터 다운로드됨 · ${_formatBytes(_bytes)}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         const Divider(height: 32),
-        Text('离线音频', style: theme.textTheme.titleMedium),
+        Text('오프라인 오디오', style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
         Text(
           downloadedLabel,
@@ -208,8 +208,8 @@ class _AudioOfflineSectionState extends State<AudioOfflineSection> {
         ),
         const SizedBox(height: 6),
         Text(
-          '下载当前音色的讲书音频后，断网也能继续听。音频以加密形态保存在本地，'
-          '正文缓存与音频缓存互不影响。',
+          '현재 음색의 낭독 오디오를 다운로드하면 오프라인에서도 계속 들을 수 있습니다. 오디오는 암호화된 형태로 로컬에 저장되며,'
+          '본문 캐시와 오디오 캐시는 서로 영향을 주지 않습니다.',
           style: theme.textTheme.bodySmall,
         ),
         const SizedBox(height: 12),
@@ -227,7 +227,7 @@ class _AudioOfflineSectionState extends State<AudioOfflineSection> {
                   }
                 },
                 icon: const Icon(Icons.pause_circle_outline),
-                label: const Text('暂停下载'),
+                label: const Text('다운로드 일시정지'),
               )
             else ...[
               FilledButton(
@@ -237,8 +237,8 @@ class _AudioOfflineSectionState extends State<AudioOfflineSection> {
                     : () => unawaited(_startDownload()),
                 child: Text(
                   pending.isEmpty
-                      ? '本音色已全部下载'
-                      : '下载剩余 ${pending.length} 章音频',
+                      ? '이 음색은 모두 다운로드되었습니다'
+                      : '남은 ${pending.length} 챕터 오디오 다운로드',
                 ),
               ),
               if (tasks.any(
@@ -249,26 +249,26 @@ class _AudioOfflineSectionState extends State<AudioOfflineSection> {
                 OutlinedButton(
                   key: const Key('audio_offline_resume'),
                   onPressed: _downloader.resumeAll,
-                  child: const Text('继续下载'),
+                  child: const Text('다운로드 계속'),
                 ),
             ],
             if (downloaded > 0)
               TextButton(
                 key: const Key('audio_offline_remove'),
                 onPressed: running ? null : () => unawaited(_removeAll()),
-                child: const Text('删除离线音频'),
+                child: const Text('오프라인 오디오 삭제'),
               ),
           ],
         ),
         if (running) ...[
           const SizedBox(height: 12),
-          Text('正在下载 ${total - pending.length} / $total 章'),
+          Text('다운로드 중 ${total - pending.length} / $total 챕터'),
         ],
         if (failed.error != null)
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text(
-              '${failed.title}：${failed.error}',
+              '${failed.title}: ${failed.error}',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),

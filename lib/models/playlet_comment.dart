@@ -108,9 +108,9 @@ class PlayletComment {
   // Note: 映射曾被写成 1/2 档，2026-09-27 主源码复核后翻正 —
   // 见 .agents/notes/implemented/bug-fix/2026-09-27-playlet-evidence-flips.md
   String get rolePrefix => switch (playletRoleType) {
-    0 => '主演说：',
-    1 => '演员说：',
-    _ => '热评：',
+    0 => '주연 한마디: ',
+    1 => '배우 한마디: ',
+    _ => '인기 리뷰: ',
   };
 
   String relativeTime({DateTime? now}) => BookComment(
@@ -228,11 +228,11 @@ class PlayletCommentPage {
   /// 官方空态：计数 >0 用「无相关剧评」，==0 用「期待你的第一条剧评」
   /// （`gx1/n0.java:698-708`）。
   String get emptyText =>
-      totalCount > 0 ? '无相关剧评' : '期待你的第一条剧评';
+      totalCount > 0 ? '관련 드라마 리뷰가 없습니다' : '첫 번째 드라마 리뷰를 기다리고 있어요';
 
   /// 官方入口计数：0 时「抢首评」/「评论」（`SeriesCommentView.java:182-188`）。
   static String entryLabel(int count) {
-    if (count <= 0) return '评论';
+    if (count <= 0) return '댓글';
     return formatCount(count);
   }
 
@@ -305,20 +305,20 @@ List<PlayletComment> hotOf(List<PlayletComment> comments) => [
 
 /// 官方分享面板里「复制链接」的固定文案（`LinkShareItem.java:68-72`，
 /// 字符串资源 0x7f061a1c）。
-const shareCopyLinkLabel = '复制链接';
+const shareCopyLinkLabel = '링크 복사';
 
 /// 复制成功的 Toast 在官方是**硬编码**串（`LinkShareItem.java:117-122`）。
-const shareCopiedToast = '链接已复制，快去分享吧';
+const shareCopiedToast = '링크가 복사되었습니다. 공유해 보세요';
 
 /// 官方没有可得分享数据时的兜底文案（`m0.java:2118`，0x7f060463）。
-const shareUnavailableToast = '网络错误，请重试';
+const shareUnavailableToast = '네트워크 오류입니다. 다시 시도하세요';
 
 /// 弹幕开关的官方 Toast（0x7f060bb1 / 0x7f060bb2）。
-const danmakuEnabledToast = '弹幕已开启';
-const danmakuDisabledToast = '弹幕已关闭，长按视频可开启';
+const danmakuEnabledToast = '탄막이 켜졌습니다';
+const danmakuDisabledToast = '탄막이 꺼졌습니다. 영상을 길게 누르면 켤 수 있습니다';
 
 /// 官方弹幕输入框占位（`VideoDanmakuSettingConfig` 默认提示语）。
-const danmakuHint = '发条友善的弹幕吧';
+const danmakuHint = '따뜻한 탄막을 남겨 보세요';
 
 String _string(dynamic value) => value == null ? '' : '$value'.trim();
 

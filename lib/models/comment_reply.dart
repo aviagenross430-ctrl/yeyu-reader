@@ -36,12 +36,12 @@ class CommentReply {
     final created = createdAt;
     if (created == null) return '';
     final seconds = (now ?? DateTime.now()).difference(created).inSeconds;
-    if (seconds < 60) return '刚刚';
-    if (seconds < 3600) return '${seconds ~/ 60}分钟前';
-    if (seconds < 86400) return '${seconds ~/ 3600}小时前';
-    if (seconds < 86400 * 30) return '${seconds ~/ 86400}天前';
-    if (seconds < 86400 * 365) return '${seconds ~/ (86400 * 30)}个月前';
-    return '${seconds ~/ (86400 * 365)}年前';
+    if (seconds < 60) return '방금';
+    if (seconds < 3600) return '${seconds ~/ 60}분 전';
+    if (seconds < 86400) return '${seconds ~/ 3600}시간 전';
+    if (seconds < 86400 * 30) return '${seconds ~/ 86400}일 전';
+    if (seconds < 86400 * 365) return '${seconds ~/ (86400 * 30)}개월 전';
+    return '${seconds ~/ (86400 * 365)}년 전';
   }
 
   static CommentReply? fromRaw(dynamic raw) {
@@ -91,7 +91,7 @@ class CommentReplyPage {
   bool get isEmpty => replies.isEmpty;
   bool get isNotEmpty => replies.isNotEmpty;
 
-  String get headerLabel => totalCount > 0 ? '共 $totalCount 条回复' : '回复';
+  String get headerLabel => totalCount > 0 ? '답글 총 $totalCount개' : '답글';
 
   static CommentReplyPage fromPayload(Map<String, dynamic> payload) {
     final code = payload['code'];

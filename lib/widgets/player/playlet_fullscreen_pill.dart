@@ -49,7 +49,7 @@ class PlayletFullscreenPill extends StatelessWidget {
         const SizedBox(width: 4),
         Flexible(
           child: Text(
-            fullScreen ? '退出全屏' : '全屏观看',
+            fullScreen ? '전체 화면 종료' : '전체 화면으로 보기',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),

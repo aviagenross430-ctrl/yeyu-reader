@@ -25,13 +25,13 @@ import 'package:flutter/services.dart';
 const shareTypeVideo = 7;
 
 /// 官方右栏分享项的计数为 0 时的文案（0x7f061a02 = `e3t`「分享」）。
-const shareEntryLabel = '分享';
+const shareEntryLabel = '공유';
 
 /// 官方 `SeriesPostShareItem.getTextStr()`（0x7f061a21「海报分享」）。
-const sharePosterLabel = '海报分享';
+const sharePosterLabel = '포스터 공유';
 
 /// 官方「系统分享」项。
-const shareSystemLabel = '系统分享';
+const shareSystemLabel = '시스템 공유';
 
 /// 分享数据：服务端的字段一个都不改名，缺字段就是空串。
 ///
@@ -93,8 +93,8 @@ class PlayletShareInfo {
 /// （`m0.java:1751-1753`，右书名号 U+300B）。
 String shareTitle(String seriesName) {
   final name = seriesName.trim();
-  if (name.isEmpty) return '跟我一起免费看';
-  return '跟我一起免费看《$name》';
+  if (name.isEmpty) return '함께 무료로 보기';
+  return '함께 《$name》 무료로 보기';
 }
 
 /// 写入剪贴板的内容：官方是 **title + 链接** 直接拼接

@@ -59,19 +59,19 @@ class DetailIdRow extends StatelessWidget {
           const SizedBox(width: 8),
           HomePressable(
             key: const Key('detail_id_copy'),
-            semanticLabel: '复制 ID',
+            semanticLabel: 'ID 복사',
             borderRadius: Md3Shape.extraSmallRadius,
             onTap: () async {
               final messenger = ScaffoldMessenger.maybeOf(context);
               await Clipboard.setData(ClipboardData(text: id));
               messenger?.showSnackBar(
                 const SnackBar(
-                  content: Text('已复制 ID'),
+                  content: Text('ID를 복사했습니다'),
                   duration: Duration(seconds: 2),
                 ),
               );
             },
-            child: Text('复制', style: mono),
+            child: Text('복사', style: mono),
           ),
         ],
       ),

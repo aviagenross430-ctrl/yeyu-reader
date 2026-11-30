@@ -181,7 +181,7 @@ class _ReaderVideoButtonState extends State<ReaderVideoButton>
     return Semantics(
       button: true,
       enabled: !widget.loading && widget.onTap != null,
-      label: widget.loading ? '正在打开改编剧' : '播放本书改编剧',
+      label: widget.loading ? '각색 드라마를 여는 중' : '이 책의 각색 드라마 재생',
       child: Material(
         color: preset.isEink ? Colors.white : background,
         shape: const StadiumBorder(),
@@ -216,7 +216,7 @@ class _ReaderVideoButtonState extends State<ReaderVideoButton>
               left: 14,
               right: 47,
               child: Text(
-                '播放本书改编剧',
+                '이 책의 각색 드라마 재생',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: Colors.white, fontSize: 13),
@@ -235,7 +235,7 @@ class _ReaderVideoButtonState extends State<ReaderVideoButton>
                       dimension: kReaderActionSize,
                       child: Center(
                         // 与「听」同一个上界：42 圆里字号 ≤ 42/√2 ≈ 29。
-                        child: Text('看', style: TextStyle(fontSize: 28)),
+                        child: Text('보', style: TextStyle(fontSize: 28)),
                       ),
                     )
                   : Image.asset(

@@ -66,15 +66,15 @@ class ReaderTypographySettings extends StatelessWidget {
   );
 
   Widget _weightRow() => ReaderSettingsRow(
-    label: '字重',
+    label: '글자 굵기',
     child: ReaderSettingsChipRow(
       children: [
         for (final entry in const {
-          300: '细',
-          400: '标准',
-          500: '适中',
-          600: '偏粗',
-          700: '粗',
+          300: '가늘게',
+          400: '표준',
+          500: '보통',
+          600: '조금 굵게',
+          700: '굵게',
         }.entries)
           ReaderSettingsChip(
             key: ValueKey('reader-font-weight-${entry.key}'),
@@ -88,12 +88,12 @@ class ReaderTypographySettings extends StatelessWidget {
   );
 
   Widget _lineHeightRow() => ReaderSettingsRow(
-    label: '行距',
+    label: '줄 간격',
     child: ReaderSettingsStepper(
       key: const ValueKey('reader-line-height'),
       value: value.lineHeight.toStringAsFixed(1),
-      decreaseTooltip: '减小行距',
-      increaseTooltip: '增大行距',
+      decreaseTooltip: '줄 간격 줄이기',
+      increaseTooltip: '줄 간격 늘리기',
       onDecrease: value.lineHeight > 1.2
           ? () => _step(
               current: value.lineHeight,
@@ -116,11 +116,11 @@ class ReaderTypographySettings extends StatelessWidget {
   );
 
   Widget _paragraphSpacingRow() => ReaderSettingsRow(
-    label: '段距',
+    label: '단락 간격',
     child: ReaderSettingsStepper(
       value: value.paragraphSpacing.round().toString(),
-      decreaseTooltip: '减小段距',
-      increaseTooltip: '增大段距',
+      decreaseTooltip: '단락 간격 줄이기',
+      increaseTooltip: '단락 간격 늘리기',
       onDecrease: value.paragraphSpacing > 0
           ? () => _step(
               current: value.paragraphSpacing,
@@ -143,11 +143,11 @@ class ReaderTypographySettings extends StatelessWidget {
   );
 
   Widget _horizontalPaddingRow() => ReaderSettingsRow(
-    label: '左右边距',
+    label: '좌우 여백',
     child: ReaderSettingsStepper(
       value: value.horizontalPadding.round().toString(),
-      decreaseTooltip: '减小左右边距',
-      increaseTooltip: '增大左右边距',
+      decreaseTooltip: '좌우 여백 줄이기',
+      increaseTooltip: '좌우 여백 늘리기',
       onDecrease: value.horizontalPadding > 8
           ? () => _step(
               current: value.horizontalPadding,
@@ -170,11 +170,11 @@ class ReaderTypographySettings extends StatelessWidget {
   );
 
   Widget _verticalPaddingRow() => ReaderSettingsRow(
-    label: '上下边距',
+    label: '상하 여백',
     child: ReaderSettingsStepper(
       value: value.verticalPadding.round().toString(),
-      decreaseTooltip: '减小上下边距',
-      increaseTooltip: '增大上下边距',
+      decreaseTooltip: '상하 여백 줄이기',
+      increaseTooltip: '상하 여백 늘리기',
       onDecrease: value.verticalPadding > 0
           ? () => _step(
               current: value.verticalPadding,
@@ -197,11 +197,11 @@ class ReaderTypographySettings extends StatelessWidget {
   );
 
   Widget _letterSpacingRow() => ReaderSettingsRow(
-    label: '字距',
+    label: '글자 간격',
     child: ReaderSettingsStepper(
       value: value.letterSpacing.toStringAsFixed(1),
-      decreaseTooltip: '减小字距',
-      increaseTooltip: '增大字距',
+      decreaseTooltip: '글자 간격 줄이기',
+      increaseTooltip: '글자 간격 늘리기',
       onDecrease: value.letterSpacing > -0.5
           ? () => _step(
               current: value.letterSpacing,
@@ -224,11 +224,11 @@ class ReaderTypographySettings extends StatelessWidget {
   );
 
   Widget _titleSizeRow() => ReaderSettingsRow(
-    label: '标题字号',
+    label: '제목 글자 크기',
     child: ReaderSettingsStepper(
       value: value.titleSize.round().toString(),
-      decreaseTooltip: '减小标题字号',
-      increaseTooltip: '增大标题字号',
+      decreaseTooltip: '제목 글자 크기 줄이기',
+      increaseTooltip: '제목 글자 크기 늘리기',
       onDecrease: value.titleSize > 16
           ? () => _step(
               current: value.titleSize,
@@ -251,13 +251,13 @@ class ReaderTypographySettings extends StatelessWidget {
   );
 
   Widget _titleAlignmentRow() => ReaderSettingsRow(
-    label: '标题对齐',
+    label: '제목 정렬',
     child: ReaderSettingsChipRow(
       children: [
         for (final alignment in ReaderTitleAlignment.values)
           ReaderSettingsChip(
             key: ValueKey('reader-title-alignment-${alignment.name}'),
-            label: alignment == ReaderTitleAlignment.start ? '居左' : '居中',
+            label: alignment == ReaderTitleAlignment.start ? '왼쪽 정렬' : '가운데 정렬',
             selected: value.titleAlignment == alignment,
             onTap: () =>
                 _apply((prefs) => prefs.copyWith(titleAlignment: alignment)),
@@ -273,7 +273,7 @@ class ReaderTypographySettings extends StatelessWidget {
         child: FilledButton.tonal(
           key: const ValueKey('reader-restore-defaults'),
           onPressed: _restoreDefaults,
-          child: const Text('恢复默认排版'),
+          child: const Text('기본 레이아웃으로 복원'),
         ),
       ),
     );

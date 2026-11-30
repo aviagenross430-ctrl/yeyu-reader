@@ -65,8 +65,8 @@ class _ReaderFontPickerSheetState extends State<_ReaderFontPickerSheet> {
       if (!mounted) return;
       setState(
         () => _error = error is PlatformException
-            ? error.message ?? '字体导入失败，请重新选择'
-            : '无法载入字体，请选择有效的 TTF、OTF 或 TTC 文件',
+            ? error.message ?? '글꼴 가져오기에 실패했습니다. 다시 선택하세요'
+            : '글꼴을 불러올 수 없습니다. 유효한 TTF, OTF 또는 TTC 파일을 선택하세요',
       );
     } finally {
       if (mounted) setState(() => _importing = false);
@@ -79,8 +79,8 @@ class _ReaderFontPickerSheetState extends State<_ReaderFontPickerSheet> {
     final hasCustom = widget.currentPath.isNotEmpty;
     return ReaderSettingsSheetFrame(
       preset: widget.preset,
-      title: '字体',
-      closeTooltip: '关闭字体设置',
+      title: '글꼴',
+      closeTooltip: '글꼴 설정 닫기',
       scrollKey: const ValueKey('reader-font-scroll'),
       maxHeightFactor: 0.5,
       children: [
@@ -92,13 +92,13 @@ class _ReaderFontPickerSheetState extends State<_ReaderFontPickerSheet> {
             children: [
               ReaderSettingsChip(
                 key: const ValueKey('reader-font-system'),
-                label: '系统字体',
+                label: '시스템 글꼴',
                 selected: !hasCustom,
                 onTap: () => Navigator.pop(context, (path: '', name: '')),
               ),
               ReaderSettingsChip(
                 key: const ValueKey('reader-font-import'),
-                label: '导入字体',
+                label: '글꼴 가져오기',
                 selected: hasCustom,
                 onTap: _importing ? null : _import,
               ),
@@ -109,7 +109,7 @@ class _ReaderFontPickerSheetState extends State<_ReaderFontPickerSheet> {
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
             child: Text(
-              '当前字体：${widget.currentName}',
+              '현재 글꼴: ${widget.currentName}',
               style: TextStyle(color: preset.mutedTextColor, fontSize: 12),
             ),
           ),

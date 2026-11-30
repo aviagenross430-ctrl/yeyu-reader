@@ -11,7 +11,7 @@ class HomeBackButton extends StatelessWidget {
   const HomeBackButton({
     super.key,
     this.onPressed,
-    this.tooltip = '返回',
+    this.tooltip = '뒤로',
     this.iconSize = 20,
     this.size = 36,
     this.color,

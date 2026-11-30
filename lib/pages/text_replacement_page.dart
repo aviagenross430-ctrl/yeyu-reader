@@ -113,7 +113,7 @@ class _TextReplacementPageState extends State<TextReplacementPage> {
     final snapshot = _store.snapshot;
     final full = snapshot.rules.length >= 50;
     return ArchiveFeaturePage(
-      title: '正文替换',
+      title: '본문 치환',
       code: 'SYSTEM / TEXT REPLACEMENT',
       child: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -133,8 +133,8 @@ class _TextReplacementPageState extends State<TextReplacementPage> {
                             SettingsToggleRow(
                               key: const ValueKey('replacement-enabled'),
                               icon: CupertinoIcons.textformat,
-                              title: '启用正文替换',
-                              description: '应用于所有小说，原始缓存保持不变',
+                              title: '본문 치환 사용',
+                              description: '모든 소설에 적용되며 원본 캐시는 그대로 유지됩니다',
                               value: snapshot.enabled,
                               onChanged: _saving
                                   ? null
@@ -147,8 +147,8 @@ class _TextReplacementPageState extends State<TextReplacementPage> {
                         ),
                         const SizedBox(height: 12),
                         const SettingsHint(
-                          '规则从上到下执行，仅匹配每段正文。系统朗读使用替换后的文字，'
-                          '真人音频保持原样。修改规则会停止当前系统朗读。',
+                          '규칙은 위에서 아래로 실행되며 각 본문 단락에만 일치시킵니다. 시스템 낭독은 치환된 글자를 사용하고,'
+                          '실제 사람 음성은 그대로입니다. 규칙을 수정하면 현재 시스템 낭독이 중지됩니다.',
                         ),
                         if (_store.warning case final warning?) ...[
                           const SizedBox(height: 8),
@@ -158,8 +158,8 @@ class _TextReplacementPageState extends State<TextReplacementPage> {
                         if (snapshot.rules.isEmpty)
                           const ContentNotice(
                             icon: CupertinoIcons.doc_text,
-                            title: '还没有替换规则',
-                            message: '点击下方「添加规则」新增一条。',
+                            title: '치환 규칙이 아직 없습니다',
+                            message: '아래 "규칙 추가"를 눌러 새로 만드세요.',
                           )
                         else
                           SettingsPanel(
@@ -184,7 +184,7 @@ class _TextReplacementPageState extends State<TextReplacementPage> {
                         child: GlassPillButton(
                           key: const ValueKey('replacement-add'),
                           icon: CupertinoIcons.add,
-                          label: '添加规则',
+                          label: '규칙 추가',
                           onPressed: _loading || _saving || full ? null : _edit,
                         ),
                       ),
@@ -218,8 +218,8 @@ class _TextReplacementPageState extends State<TextReplacementPage> {
                       ),
                       const SizedBox(height: 5),
                       AppText(
-                        '${rule.isRegex ? '正则' : '普通文本'} → '
-                        '${rule.replacement.isEmpty ? '（删除）' : rule.replacement}',
+                        '${rule.isRegex ? '정규식' : '일반 텍스트'} → '
+                        '${rule.replacement.isEmpty ? '(삭제)' : rule.replacement}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -233,7 +233,7 @@ class _TextReplacementPageState extends State<TextReplacementPage> {
                 ),
                 const SizedBox(width: 12),
                 Semantics(
-                  label: '第 ${i + 1} 条规则启用',
+                  label: '규칙 ${i + 1} 사용',
                   child: Switch(
                     value: rule.enabled,
                     onChanged: _saving
@@ -261,14 +261,14 @@ class _TextReplacementPageState extends State<TextReplacementPage> {
             GlassIconButton(
               key: ValueKey('replacement-up-$i'),
               icon: CupertinoIcons.chevron_up,
-              label: '上移',
+              label: '위로 이동',
               onPressed: _saving || i == 0 ? null : () => _move(i, -1),
             ),
             const SizedBox(width: 4),
             GlassIconButton(
               key: ValueKey('replacement-down-$i'),
               icon: CupertinoIcons.chevron_down,
-              label: '下移',
+              label: '아래로 이동',
               onPressed: _saving || i == _store.snapshot.rules.length - 1
                   ? null
                   : () => _move(i, 1),
@@ -277,7 +277,7 @@ class _TextReplacementPageState extends State<TextReplacementPage> {
             GlassIconButton(
               key: ValueKey('replacement-delete-$i'),
               icon: CupertinoIcons.trash,
-              label: '删除',
+              label: '삭제',
               onPressed: _saving
                   ? null
                   : () => _update([..._store.snapshot.rules]..removeAt(i)),
@@ -290,7 +290,7 @@ class _TextReplacementPageState extends State<TextReplacementPage> {
 }
 
 String _errorText(Object error) =>
-    error is FormatException ? error.message : '替换规则保存失败，请重试';
+    error is FormatException ? error.message : '치환 규칙 저장에 실패했습니다. 다시 시도하세요';
 
 class _RuleEditor extends StatefulWidget {
   const _RuleEditor({this.rule, required this.onSave});
@@ -383,7 +383,7 @@ class _RuleEditorState extends State<_RuleEditor> {
     shape: Md3Shape.dialogShape,
     backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
     surfaceTintColor: Colors.transparent,
-    title: Text(widget.rule == null ? '添加规则' : '编辑规则'),
+    title: Text(widget.rule == null ? '규칙 추가' : '규칙 편집'),
     content: SizedBox(
       width: 460,
       child: SingleChildScrollView(
@@ -396,7 +396,7 @@ class _RuleEditorState extends State<_RuleEditor> {
               controller: _pattern,
               enabled: !_busy,
               maxLength: 2048,
-              decoration: const InputDecoration(labelText: '匹配内容'),
+              decoration: const InputDecoration(labelText: '일치 내용'),
             ),
             TextField(
               key: const ValueKey('replacement-value'),
@@ -404,8 +404,8 @@ class _RuleEditorState extends State<_RuleEditor> {
               enabled: !_busy,
               maxLength: 2048,
               decoration: const InputDecoration(
-                labelText: '替换内容',
-                helperText: '留空表示删除匹配文字',
+                labelText: '치환 내용',
+                helperText: '비워 두면 일치한 글자를 삭제합니다',
               ),
             ),
             _regexToggle(context),
@@ -416,14 +416,14 @@ class _RuleEditorState extends State<_RuleEditor> {
               enabled: !_busy,
               maxLines: 3,
               maxLength: 10000,
-              decoration: const InputDecoration(labelText: '测试文本'),
+              decoration: const InputDecoration(labelText: '테스트 텍스트'),
             ),
             TextButton(
               onPressed: _busy ? null : () => _run(preview: true),
-              child: const Text('预览本条规则'),
+              child: const Text('이 규칙 미리보기'),
             ),
             if (_preview != null)
-              SelectableText(_preview!.isEmpty ? '（替换结果为空）' : _preview!),
+              SelectableText(_preview!.isEmpty ? '(치환 결과가 비어 있음)' : _preview!),
             if (_error != null)
               Text(
                 _error!,
@@ -440,11 +440,11 @@ class _RuleEditorState extends State<_RuleEditor> {
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('取消'),
+        child: const Text('취소'),
       ),
       FilledButton(
         onPressed: _busy ? null : () => _run(preview: false),
-        child: const Text('保存'),
+        child: const Text('저장'),
       ),
     ],
   );
@@ -453,7 +453,7 @@ class _RuleEditorState extends State<_RuleEditor> {
     children: [
       Expanded(
         child: Text(
-          '使用正则表达式',
+          '정규식 사용',
           style: TextStyle(
             fontSize: 15,
             color: Theme.of(context).colorScheme.onSurface,
@@ -461,7 +461,7 @@ class _RuleEditorState extends State<_RuleEditor> {
         ),
       ),
       Semantics(
-        label: '使用正则表达式',
+        label: '정규식 사용',
         child: Switch(
           value: _regex,
           onChanged: _busy ? null : (v) => setState(() => _regex = v),

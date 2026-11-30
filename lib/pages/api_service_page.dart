@@ -162,7 +162,7 @@ class _ApiServicePageState extends State<ApiServicePage> {
     }
     if (!mounted) return;
     setState(() {
-      _status = ok ? '运行中' : '已停止';
+      _status = ok ? '실행 중' : '중지됨';
       _devices = devices;
       _checking = false;
     });
@@ -185,18 +185,18 @@ class _ApiServicePageState extends State<ApiServicePage> {
         timeout: const Duration(seconds: 5),
       );
       ok = response.statusCode == 200;
-      result = ok ? '通了 · HTTP 200' : '返回 HTTP ${response.statusCode}';
+      result = ok ? '연결됨 · HTTP 200' : '응답 HTTP ${response.statusCode}';
       if (ok) {
         try {
           final decoded = jsonDecode(utf8.decode(response.body));
           if (decoded is Map && decoded['devices'] is num) {
             result =
-                '通了 · HTTP 200 · ${(decoded['devices'] as num).toInt()} 个设备';
+                '연결됨 · HTTP 200 · ${(decoded['devices'] as num).toInt()}대';
           }
         } catch (_) {}
       }
     } catch (error) {
-      result = '不通 · $error';
+      result = '연결 안 됨 · $error';
     }
     if (!mounted) return;
     setState(() {
@@ -212,11 +212,11 @@ class _ApiServicePageState extends State<ApiServicePage> {
     if (value) {
       final confirmed = await showSettingsConfirmDialog(
         context: context,
-        title: '开启局域网共享',
+        title: '로컬 네트워크 공유 켜기',
         message:
-            '同一网络下的其他设备将能访问这些接口，无需密码。\n\n'
-            '开启后本地服务会重启，正在进行的请求会中断一次。',
-        confirmLabel: '开启',
+            '같은 네트워크의 다른 기기가 이 인터페이스에 접근할 수 있으며 비밀번호가 필요 없습니다.\n\n'
+            '켜면 로컬 서비스가 다시 시작되며, 진행 중인 요청이 한 번 끊깁니다.',
+        confirmLabel: '켜기',
       );
       if (!confirmed) return;
     }
@@ -242,23 +242,23 @@ class _ApiServicePageState extends State<ApiServicePage> {
     if (value.isEmpty) return;
     await Clipboard.setData(ClipboardData(text: value));
     if (!mounted) return;
-    md3ShowSnackBar(context, '已复制$label');
+    md3ShowSnackBar(context, '$label 복사됨');
   }
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final healthy = _status == '运行中';
+    final healthy = _status == '실행 중';
     // 相对路径：根地址已经在上面的卡片里，这里再拼一遍只会让列表更难读。
     const endpoints = <(String, String, String)>[
-      ('搜索', '/api/v1/search/fanqie?query=', '替换为关键词'),
-      ('详情', '/api/v1/books/{book_id}', '书名、作者、简介、封面'),
-      ('目录', '/api/v1/books/{book_id}/directory', '章节列表'),
-      ('正文', '/api/v1/chapters/{item_id}', '章节正文与插图'),
+      ('검색', '/api/v1/search/fanqie?query=', '키워드로 바꾸세요'),
+      ('상세', '/api/v1/books/{book_id}', '제목, 저자, 소개, 표지'),
+      ('목차', '/api/v1/books/{book_id}/directory', '챕터 목록'),
+      ('본문', '/api/v1/chapters/{item_id}', '챕터 본문과 삽화'),
     ];
 
     return SettingsArchivePage(
-      title: '本地接口',
+      title: '로컬 인터페이스',
       code: 'SYSTEM / LOCAL API',
       child: Align(
         alignment: Alignment.topCenter,
@@ -286,7 +286,7 @@ class _ApiServicePageState extends State<ApiServicePage> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: AppText(
-                        _devices == null ? _status : '$_status · $_devices 个设备',
+                        _devices == null ? _status : '$_status · 기기 $_devices대',
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
@@ -308,7 +308,7 @@ class _ApiServicePageState extends State<ApiServicePage> {
                               size: 16,
                             ),
                           const SizedBox(width: 6),
-                          const AppText('自测'),
+                          const AppText('자체 테스트'),
                         ],
                       ),
                     ),
@@ -332,7 +332,7 @@ class _ApiServicePageState extends State<ApiServicePage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _addressRow(label: _lanShare ? '本机' : '地址', value: _base),
+                    _addressRow(label: _lanShare ? '이 기기' : '주소', value: _base),
                     const Divider(height: 22),
                     Row(
                       children: [
@@ -345,7 +345,7 @@ class _ApiServicePageState extends State<ApiServicePage> {
                         const SizedBox(width: 10),
                         const Expanded(
                           child: AppText(
-                            '局域网共享',
+                            '로컬 네트워크 공유',
                             style: TextStyle(fontWeight: FontWeight.w600),
                           ),
                         ),
@@ -357,7 +357,7 @@ class _ApiServicePageState extends State<ApiServicePage> {
                           )
                         else
                           Semantics(
-                            label: '局域网共享',
+                            label: '로컬 네트워크 공유',
                             child: Switch(
                               value: _lanShare,
                               // 确认框还开着时不能先显示「开」：只有真正
@@ -373,18 +373,18 @@ class _ApiServicePageState extends State<ApiServicePage> {
                       const SizedBox(height: 10),
                       if (_lanAddresses.isEmpty)
                         const SettingsHint(
-                          '未检测到局域网地址，请确认已连接 WiFi。',
+                          '로컬 네트워크 주소를 찾을 수 없습니다. WiFi 연결을 확인하세요.',
                           fontSize: 12,
                         )
                       else
                         for (final ip in _lanAddresses)
                           _addressRow(
-                            label: '局域网',
+                            label: '로컬 네트워크',
                             value: 'http://$ip:$_listenPort',
                           ),
                       const SizedBox(height: 4),
                       const SettingsHint(
-                        '无密码，同一网络下任何设备都能读取。公共 WiFi 建议关闭。',
+                        '비밀번호가 없어 같은 네트워크의 모든 기기가 읽을 수 있습니다. 공용 WiFi에서는 끄는 것이 좋습니다.',
                         fontSize: 12,
                       ),
                     ],
@@ -410,7 +410,7 @@ class _ApiServicePageState extends State<ApiServicePage> {
                         size: 15,
                       ),
                       const SizedBox(width: 6),
-                      AppText(_showEndpoints ? '隐藏接口' : '查看可用接口'),
+                      AppText(_showEndpoints ? '숨김 인터페이스' : '사용 가능한 인터페이스 보기'),
                     ],
                   ),
                 ),
@@ -430,7 +430,7 @@ class _ApiServicePageState extends State<ApiServicePage> {
                       ],
                       const SizedBox(height: 10),
                       const SettingsHint(
-                        '路径拼在上面的地址后面；{ } 内是变量，需替换成实际 ID。',
+                        '경로를 위 주소 뒤에 붙입니다. { } 안은 변수이며 실제 ID로 바꿔야 합니다.',
                         fontSize: 12,
                       ),
                     ],
@@ -447,7 +447,7 @@ class _ApiServicePageState extends State<ApiServicePage> {
                   ),
                   child: SettingsLinkRow(
                     icon: CupertinoIcons.doc_plaintext,
-                    title: '运行日志',
+                    title: '실행 로그',
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(builder: (_) => const LogViewerPage()),
@@ -466,7 +466,7 @@ class _ApiServicePageState extends State<ApiServicePage> {
   Widget _addressRow({required String label, required String value}) {
     final scheme = Theme.of(context).colorScheme;
     return JellyTapSurface(
-      onTap: value.isEmpty ? null : () => _copy('地址', value),
+      onTap: value.isEmpty ? null : () => _copy('주소', value),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
@@ -482,7 +482,7 @@ class _ApiServicePageState extends State<ApiServicePage> {
             ),
             Expanded(
               child: AppText(
-                value.isEmpty ? '等待服务启动' : value,
+                value.isEmpty ? '서비스 시작 대기 중' : value,
                 style: const TextStyle(fontFamily: 'monospace'),
               ),
             ),

@@ -16,7 +16,7 @@ Future<void> toggleShelf(BuildContext context, MediaItem item) async {
   if (!ShelfStore.instance.isReady) {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('本地书架暂不可用，请重试')),
+        const SnackBar(content: Text('로컬 책장을 사용할 수 없습니다. 다시 시도하세요')),
       );
     }
     return;
@@ -25,7 +25,7 @@ Future<void> toggleShelf(BuildContext context, MediaItem item) async {
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
-      content: Text(added ? '已加入书架' : '已移出书架'),
+      content: Text(added ? '책장에 추가했습니다' : '책장에서 제거했습니다'),
       duration: const Duration(seconds: 2),
     ),
   );

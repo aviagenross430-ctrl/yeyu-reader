@@ -244,7 +244,7 @@ extension _ReaderPageSelectionOverlay on _ReaderPageState {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '本章完',
+              '이번 챕터 끝',
               style: TextStyle(color: preset.mutedTextColor, fontSize: 13),
             ),
             const SizedBox(height: 20),
@@ -253,7 +253,7 @@ extension _ReaderPageSelectionOverlay on _ReaderPageState {
                 key: const ValueKey('reader-chapter-comments'),
                 onPressed: () =>
                     unawaited(_showIdeas(focusParaIndex: endBucket)),
-                child: Text('查看本章评论 · $commentCount'),
+                child: Text('챕터 댓글 보기 · $commentCount'),
               ),
           ],
         ),

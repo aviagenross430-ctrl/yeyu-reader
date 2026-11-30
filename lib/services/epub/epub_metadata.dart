@@ -2,7 +2,7 @@ import '../../models/book_detail.dart';
 import 'epub_document.dart';
 
 /// Upstream `creation_status` → the words the detail page shows.
-const _statusText = {0: '已完结', 1: '连载中', 4: '已断更'};
+const _statusText = {0: '완결', 1: '연재 중', 4: '已断更'};
 
 /// Builds the package metadata straight from the raw detail payload.
 ///

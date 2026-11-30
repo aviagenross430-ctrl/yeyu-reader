@@ -23,7 +23,7 @@ class ExportTarget {
 
 /// Thrown when the platform could not store the exported text.
 class ExportWriteException implements Exception {
-  const ExportWriteException([this.message = '写入失败']);
+  const ExportWriteException([this.message = '쓰기 실패']);
 
   final String message;
 
@@ -64,14 +64,14 @@ class PlatformTxtSink implements TxtSink {
         'text': text,
       });
     } on PlatformException catch (error) {
-      throw ExportWriteException(error.message ?? '写入失败');
+      throw ExportWriteException(error.message ?? '쓰기 실패');
     } on MissingPluginException {
       // Desktop and test hosts have no Android plugin: never report success.
-      throw const ExportWriteException('当前平台不支持导出到 Downloads');
+      throw const ExportWriteException('현재 플랫폼은 Downloads로 내보내기를 지원하지 않습니다');
     }
     final path = result?['path'];
     if (path is! String || path.isEmpty) {
-      throw const ExportWriteException('系统未返回导出路径');
+      throw const ExportWriteException('시스템이 내보내기 경로를 반환하지 않았습니다');
     }
     return ExportTarget(path: path, isPublic: result?['public'] == true);
   }
@@ -147,13 +147,13 @@ class BookTxtExport extends ValueNotifier<BookTxtExportState> {
       chapters = await directoryLoader(bookId).timeout(timeout);
     } catch (_) {
       if (_alive(job)) {
-        value = const BookTxtExportState(message: '导出失败：目录获取失败，请检查网络后重试');
+        value = const BookTxtExportState(message: '내보내기 실패: 폴더를 가져오지 못했습니다. 네트워크를 확인한 후 다시 시도하세요');
       }
       return;
     }
     if (!_alive(job)) return;
     if (chapters.isEmpty) {
-      value = const BookTxtExportState(message: '导出失败：这本书没有可导出的章节');
+      value = const BookTxtExportState(message: '내보내기 실패: 이 책에는 내보낼 챕터가 없습니다');
       return;
     }
 
@@ -195,7 +195,7 @@ class BookTxtExport extends ValueNotifier<BookTxtExportState> {
       );
     } catch (_) {
       if (_alive(job)) {
-        value = const BookTxtExportState(message: '导出失败：写入 Downloads 失败，请重试');
+        value = const BookTxtExportState(message: '내보내기 실패: Downloads에 쓰지 못했습니다. 다시 시도하세요');
       }
       return;
     }
@@ -218,7 +218,7 @@ class BookTxtExport extends ValueNotifier<BookTxtExportState> {
       completed: state.completed,
       total: state.total,
       failed: state.failed,
-      message: '已取消导出，未写入文件',
+      message: '내보내기가 취소되어 파일을 쓰지 않았습니다',
     );
   }
 
@@ -233,9 +233,9 @@ class BookTxtExport extends ValueNotifier<BookTxtExportState> {
 }
 
 String _report(String title, ExportTarget target, int completed, int failed) {
-  final where = target.isPublic ? target.path : '${target.path}（应用私有目录）';
-  final missing = failed == 0 ? '' : '，$failed 章取文失败，已保留标题';
-  return '已导出《$title》$completed 章$missing\n$where';
+  final where = target.isPublic ? target.path : '${target.path} (앱 전용 폴더)';
+  final missing = failed == 0 ? '' : ', $failed 챕터의 본문을 가져오지 못해 제목만 남겼습니다';
+  return '《$title》 $completed 챕터를 내보냈습니다$missing\n$where';
 }
 
 /// `<书名>.txt`, folded into a name a Downloads entry accepts: separators and

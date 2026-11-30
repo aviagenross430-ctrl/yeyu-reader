@@ -125,7 +125,7 @@ class _AudioRealExpandedTranscriptState
     if (_paragraphs.isEmpty) {
       return Center(
         child: Text(
-          '正文为空',
+          '본문이 비어 있습니다',
           key: const Key('audio_real_expanded_empty'),
           style: TextStyle(color: theme.muted, fontSize: 14),
         ),
@@ -323,7 +323,7 @@ class AudioRealFoldButton extends StatelessWidget {
     final theme = AudioPageThemeScope.of(context);
     return HomePressable(
       key: const Key('audio_real_fold'),
-      semanticLabel: '收起',
+      semanticLabel: '접기',
       onTap: onTap ?? () {},
       borderRadius: BorderRadius.circular(radius),
       child: Container(
@@ -337,7 +337,7 @@ class AudioRealFoldButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              '收起',
+              '접기',
               style: TextStyle(color: theme.ink, fontSize: fontSize),
             ),
             const SizedBox(width: 4),

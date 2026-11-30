@@ -29,11 +29,11 @@ class DetailChapterRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = HomePalette.of(context);
-    final label = current ? '读到这里' : (read ? '已读' : null);
+    final label = current ? '여기까지 읽음' : (read ? '읽음' : null);
     return Semantics(
       selected: current,
       child: HomePressable(
-        semanticLabel: '${chapter.title}${current ? '，上次阅读' : ''}',
+        semanticLabel: '${chapter.title}${current ? ', 마지막으로 읽음' : ''}',
         onTap: onTap,
         borderRadius: Md3Shape.extraSmallRadius,
         child: ExcludeSemantics(

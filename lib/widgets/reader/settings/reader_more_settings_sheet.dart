@@ -113,71 +113,71 @@ class _ReaderMoreSettingsSheetState
     final preset = _displayPreset;
     return ReaderSettingsSheetFrame(
       preset: preset,
-      title: '更多设置',
-      closeTooltip: '关闭更多设置',
+      title: '더보기 설정',
+      closeTooltip: '더보기 설정 닫기',
       scrollKey: const ValueKey('reader-more-settings-scroll'),
       maxHeightFactor: 0.75,
       onClose: flushPreferences,
       children: [
-        const ReaderSettingsSectionHeader(title: '排版'),
+        const ReaderSettingsSectionHeader(title: '레이아웃'),
         ReaderTypographySettings(
           value: value,
           onChanged: commitPreferences,
           backgroundLocked: widget.backgroundLocked,
         ),
         const ReaderSettingsDivider(),
-        const ReaderSettingsSectionHeader(title: '操作'),
-        ReaderSettingsNavRow(label: '点击区域', onTap: _editTapZones),
+        const ReaderSettingsSectionHeader(title: '조작'),
+        ReaderSettingsNavRow(label: '탭 영역', onTap: _editTapZones),
         ReaderSettingsSwitchRow(
-          label: '音量键翻页',
+          label: '볼륨 키로 페이지 넘김',
           value: value.volumeKeyTurn,
           onChanged: (on) =>
               _apply((current) => current.copyWith(volumeKeyTurn: on)),
         ),
         ReaderSettingsSwitchRow(
-          label: '连续阅读',
+          label: '연속 읽기',
           value: value.continuousReading,
           onChanged: (on) =>
               _apply((current) => current.copyWith(continuousReading: on)),
         ),
         _autoTurnSecondsRow(),
         ReaderSettingsSwitchRow(
-          label: '无动画翻页',
+          label: '애니메이션 없이 넘김',
           value: _noAnimation,
           onChanged: _setNoAnimation,
         ),
         const ReaderSettingsDivider(),
-        const ReaderSettingsSectionHeader(title: '显示'),
+        const ReaderSettingsSectionHeader(title: '표시'),
         _infoModeRow(),
         ReaderSettingsSwitchRow(
-          label: '系统状态栏',
+          label: '시스템 상태 표시줄',
           value: value.showSystemStatusBar,
           onChanged: (on) =>
               _apply((current) => current.copyWith(showSystemStatusBar: on)),
         ),
         ReaderSettingsSwitchRow(
-          label: '底部导航栏',
+          label: '하단 내비게이션 바',
           value: value.showSystemNavigationBar,
           onChanged: (on) => _apply(
             (current) => current.copyWith(showSystemNavigationBar: on),
           ),
         ),
         ReaderSettingsSwitchRow(
-          label: '段评气泡',
+          label: '단락 댓글 말풍선',
           value: value.showParagraphBubbles,
           onChanged: (on) =>
               _apply((current) => current.copyWith(showParagraphBubbles: on)),
         ),
         ReaderSettingsSwitchRow(
           key: const ValueKey('reader-dialogue-highlight'),
-          label: '正文对话高亮',
+          label: '본문 대화 강조',
           value: value.dialogueHighlight,
           onChanged: (on) =>
               _apply((current) => current.copyWith(dialogueHighlight: on)),
         ),
         if (value.dialogueHighlight) _dialogueStyleRow(),
         ReaderSettingsSwitchRow(
-          label: '屏幕常亮',
+          label: '화면 항상 켜기',
           value: value.keepScreenOn,
           onChanged: (on) =>
               _apply((current) => current.copyWith(keepScreenOn: on)),
@@ -190,7 +190,7 @@ class _ReaderMoreSettingsSheetState
         ..._videoSettings(),
         const ReaderSettingsDivider(),
         ReaderSettingsNavRow(
-          label: '正文替换',
+          label: '본문 치환',
           icon: LucideIcons.replace,
           onTap: () =>
               Navigator.pop(context, ReaderMoreSettingsResult.textReplacement),
@@ -200,16 +200,16 @@ class _ReaderMoreSettingsSheetState
   }
 
   Widget _dialogueStyleRow() => ReaderSettingsRow(
-    label: '对话样式',
+    label: '대화 스타일',
     child: ReaderSettingsChipRow(
       children: [
         for (final style in ReaderDialogueHighlightStyle.values)
           ReaderSettingsChip(
             key: ValueKey('reader-dialogue-style-${style.name}'),
             label: switch (style) {
-              ReaderDialogueHighlightStyle.automatic => '自动',
-              ReaderDialogueHighlightStyle.background => '背景',
-              ReaderDialogueHighlightStyle.underline => '下划线',
+              ReaderDialogueHighlightStyle.automatic => '자동',
+              ReaderDialogueHighlightStyle.background => '배경',
+              ReaderDialogueHighlightStyle.underline => '밑줄',
             },
             selected: value.dialogueHighlightStyle == style,
             onTap: () => _apply(
@@ -221,15 +221,15 @@ class _ReaderMoreSettingsSheetState
   );
 
   List<Widget> _videoSettings() => [
-    const ReaderSettingsSectionHeader(title: '改编剧'),
+    const ReaderSettingsSectionHeader(title: '각색 드라마'),
     ReaderSettingsSwitchRow(
-      label: '阅读器展示「看」悬浮球',
+      label: '읽기 화면에 "보기" 플로팅 버튼 표시',
       value: value.showVideoButton,
       onChanged: (on) =>
           _apply((current) => current.copyWith(showVideoButton: on)),
     ),
     ReaderSettingsSwitchRow(
-      label: '按阅读章节播放改编剧',
+      label: '읽는 챕터에 맞춰 각색 드라마 재생',
       value: value.videoChapterSync,
       onChanged: (on) =>
           _apply((current) => current.copyWith(videoChapterSync: on)),
@@ -242,19 +242,19 @@ class _ReaderMoreSettingsSheetState
       const ReaderSettingsSectionHeader(title: '听书'),
       if (widget.showListeningSource)
         ReaderSettingsNavRow(
-          label: '听书方式',
+          label: '오디오북 방식',
           icon: LucideIcons.headphones,
           onTap: () =>
               Navigator.pop(context, ReaderMoreSettingsResult.listeningSource),
         ),
       ReaderSettingsSwitchRow(
-        label: '跟随翻页',
+        label: '넘김 따라가기',
         value: value.listeningFollow,
         onChanged: (on) =>
             _apply((current) => current.copyWith(listeningFollow: on)),
       ),
       ReaderSettingsSwitchRow(
-        label: '朗读句高亮',
+        label: '낭독 문장 강조',
         value: value.narrationHighlight,
         onChanged: (on) =>
             _apply((current) => current.copyWith(narrationHighlight: on)),
@@ -263,8 +263,8 @@ class _ReaderMoreSettingsSheetState
       // 高亮色板：第一枚「自动」跟随当前背景派生（背景同色系深一档），
       // 后面是可选的固定色。关掉高亮时不必展示。
       if (value.narrationHighlight) ...[
-        ReaderSettingsRow(label: '高亮样式', child: _highlightStylePicker()),
-        ReaderSettingsRow(label: '高亮颜色', child: _highlightColorPicker()),
+        ReaderSettingsRow(label: '강조 스타일', child: _highlightStylePicker()),
+        ReaderSettingsRow(label: '강조 색상', child: _highlightColorPicker()),
       ],
     ],
   );
@@ -294,9 +294,9 @@ class _ReaderMoreSettingsSheetState
 
     return Wrap(
       children: [
-        chip(null, '自动'),
-        chip(ReaderPreferences.narrationHighlightStyleWash, '背景'),
-        chip(ReaderPreferences.narrationHighlightStyleUnderline, '下划线'),
+        chip(null, '자동'),
+        chip(ReaderPreferences.narrationHighlightStyleWash, '배경'),
+        chip(ReaderPreferences.narrationHighlightStyleUnderline, '밑줄'),
       ],
     );
   }
@@ -355,13 +355,13 @@ class _ReaderMoreSettingsSheetState
   }
 
   Widget _autoTurnSecondsRow() => ReaderSettingsRow(
-    label: '自动翻页',
+    label: '자동 넘김',
     child: ReaderSettingsChipRow(
       children: [
         for (final seconds in const [3, 5, 10, 20, 30])
           ReaderSettingsChip(
             key: ValueKey('reader-auto-turn-$seconds'),
-            label: '$seconds秒',
+            label: '$seconds초',
             selected: value.autoTurnSeconds == seconds,
             onTap: () =>
                 _apply((current) => current.copyWith(autoTurnSeconds: seconds)),
@@ -371,16 +371,16 @@ class _ReaderMoreSettingsSheetState
   );
 
   Widget _infoModeRow() => ReaderSettingsRow(
-    label: '阅读信息',
+    label: '읽기 정보',
     child: ReaderSettingsChipRow(
       children: [
         for (final mode in ReaderInfoMode.values)
           ReaderSettingsChip(
             key: ValueKey('reader-info-${mode.name}'),
             label: switch (mode) {
-              ReaderInfoMode.hidden => '关闭',
-              ReaderInfoMode.compact => '简洁',
-              ReaderInfoMode.detailed => '详细',
+              ReaderInfoMode.hidden => '끄기',
+              ReaderInfoMode.compact => '간단히',
+              ReaderInfoMode.detailed => '자세히',
             },
             selected: value.readingInfoMode == mode,
             onTap: () =>
@@ -391,14 +391,14 @@ class _ReaderMoreSettingsSheetState
   );
 
   Widget _einkRefreshRow() => ReaderSettingsRow(
-    label: '整屏刷新',
+    label: '전체 화면 새로고침',
     child: ReaderSettingsStepper(
       key: const ValueKey('einkRefreshInterval'),
       value: value.einkRefreshInterval == 0
-          ? '关闭'
-          : '${value.einkRefreshInterval} 页',
-      decreaseTooltip: '减小刷新间隔',
-      increaseTooltip: '增大刷新间隔',
+          ? '끄기'
+          : '${value.einkRefreshInterval}페이지',
+      decreaseTooltip: '새로고침 간격 줄이기',
+      increaseTooltip: '새로고침 간격 늘리기',
       onDecrease: value.einkRefreshInterval > 0
           ? () => _apply(
               (current) => current.copyWith(

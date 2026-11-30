@@ -59,7 +59,7 @@ Map<String, Object> desktopOpenFailure(int playerId, Object error) {
         'status=${failure?.httpStatus}',
   );
   return {
-    'message': '媒体加载失败，请检查网络或重试',
+    'message': '미디어를 불러오지 못했습니다. 네트워크를 확인하거나 다시 시도하세요',
     'errorCode': ?failure?.errorCode,
     'httpStatusCode': ?failure?.httpStatus,
   };

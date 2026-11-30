@@ -115,7 +115,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
       if (mounted && generation == _generation) {
         setState(() {
           _loading = false;
-          _error = '无法读取缓存';
+          _error = '캐시를 읽을 수 없습니다';
         });
       }
     }
@@ -142,11 +142,11 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
       md3ShowSnackBar(
         context,
         infos.isEmpty
-            ? '全部是最新，没有待补章节'
-            : '${infos.length} 本待补：$freshTotal 章更新，$gapTotal 章缺缓存',
+            ? '모두 최신 상태이며 보충할 챕터가 없습니다'
+            : '${infos.length}권 보충 필요: 업데이트 $freshTotal 챕터, 캐시 누락 $gapTotal 챕터',
       );
     } catch (_) {
-      if (mounted) md3ShowSnackBar(context, '更新检查失败，请联网后重试');
+      if (mounted) md3ShowSnackBar(context, '업데이트 확인에 실패했습니다. 인터넷에 연결한 후 다시 시도하세요');
     } finally {
       if (mounted) setState(() => _checkingUpdates = false);
     }
@@ -158,14 +158,14 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
     if (info == null || _updatingBookId != null) return;
     setState(() {
       _updatingBookId = book.id;
-      _updateHint = '准备下载…';
+      _updateHint = '다운로드 준비 중…';
     });
     try {
       await BookUpdateService().downloadPending(
         info,
         onProgress: (done, total) {
           if (!mounted) return;
-          setState(() => _updateHint = '下载中 $done/$total');
+          setState(() => _updateHint = '다운로드 중 $done/$total');
         },
       );
       if (!mounted) return;
@@ -175,14 +175,14 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
         _updateHint = null;
         _updates = Map.of(_updates)..remove(book.id);
       });
-      md3ShowSnackBar(context, '《${book.title}》已补齐 $count 章');
+      md3ShowSnackBar(context, '《${book.title}》 $count 챕터를 보충했습니다');
     } catch (_) {
       if (!mounted) return;
       setState(() {
         _updatingBookId = null;
         _updateHint = null;
       });
-      md3ShowSnackBar(context, '《${book.title}》下载失败，请重试');
+      md3ShowSnackBar(context, '《${book.title}》 다운로드에 실패했습니다. 다시 시도하세요');
     }
   }
 
@@ -201,9 +201,9 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
   Future<void> _clear([CachedBook? book]) async {
     final confirmed = await showSettingsConfirmDialog(
       context: context,
-      title: book == null ? '清空全部章节缓存' : '删除这本书的缓存',
-      message: '只清理缓存正文与目录，阅读历史和排版设置会保留。',
-      confirmLabel: '删除',
+      title: book == null ? '전체 챕터 캐시 비우기' : '이 책의 캐시 삭제',
+      message: '캐시된 본문과 목차만 정리하며, 읽기 기록과 레이아웃 설정은 유지됩니다.',
+      confirmLabel: '삭제',
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -211,7 +211,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
       await _store.clear(bookId: book?.id);
       } catch (_) {
         if (mounted) {
-          md3ShowSnackBar(context, '清理失败，请重试');
+          md3ShowSnackBar(context, '정리에 실패했습니다. 다시 시도하세요');
         }
       }
   }
@@ -223,9 +223,9 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
     if (ids.isEmpty) return;
     final confirmed = await showSettingsConfirmDialog(
       context: context,
-      title: '删除选中的 ${ids.length} 本缓存',
-      message: '只清理缓存正文与目录，阅读历史和排版设置会保留。',
-      confirmLabel: '删除',
+      title: '선택한 캐시 ${ids.length}권 삭제',
+      message: '캐시된 본문과 목차만 정리하며, 읽기 기록과 레이아웃 설정은 유지됩니다.',
+      confirmLabel: '삭제',
       destructive: true,
     );
     if (!confirmed || !mounted) return;
@@ -236,7 +236,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
       if (mounted) _exitSelect();
     } catch (_) {
       if (mounted) {
-        md3ShowSnackBar(context, '删除失败，请重试');
+        md3ShowSnackBar(context, '삭제에 실패했습니다. 다시 시도하세요');
         await _reload();
       }
     }
@@ -286,7 +286,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
       if (!opened && mounted) await _reload();
     } catch (_) {
       if (mounted) {
-        md3ShowSnackBar(context, '无法打开缓存，请重试');
+        md3ShowSnackBar(context, '캐시를 열 수 없습니다. 다시 시도하세요');
       }
     } finally {
       _openingBook = false;
@@ -394,8 +394,8 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
     final total = item.book.chapters.length;
     final missing = total - cachedCount;
     final chapters = missing > 0
-        ? '已缓存 $cachedCount/$total 章 · 缺 $missing 章'
-        : '全本 $cachedCount 章';
+        ? '$cachedCount/$total 챕터 캐시됨 · $missing 챕터 부족'
+        : '전체 $cachedCount 챕터';
     return '$chapters · ${formatCacheBytes(item.stats.byteCount)}';
   }
 
@@ -447,7 +447,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
                       if (_updates[bookId] case final info?) ...[
                         const SizedBox(height: 3),
                         AppText(
-                          '待补 ${info.badge}',
+                          '보충 필요 ${info.badge}',
                           key: Key('cached_book_update_badge_$bookId'),
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(
@@ -459,7 +459,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
                       if (_relativeTime(item.cachedAt) case final cached?) ...[
                         const SizedBox(height: 3),
                         AppText(
-                          '最近缓存 $cached',
+                          '최근 캐시 $cached',
                           style: Theme.of(context).textTheme.bodySmall
                               ?.copyWith(color: scheme.onSurfaceVariant),
                         ),
@@ -479,7 +479,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
                 if (epubProgress != null)
                   IconButton(
                     key: Key('cached_book_epub_$bookId'),
-                    tooltip: '取消 EPUB 导出',
+                    tooltip: 'EPUB 내보내기 취소',
                     onPressed: _cancelEpub,
                     icon: SizedBox.square(
                       dimension: 20,
@@ -494,7 +494,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
                 else
                   IconButton(
                     key: Key('cached_book_epub_$bookId'),
-                    tooltip: '导出 EPUB 到系统「下载」（含封面与完整元数据）',
+                    tooltip: 'EPUB을 시스템 "다운로드"로 내보내기 (표지와 전체 메타데이터 포함)',
                     onPressed: _export == null && _epubExport == null
                         ? () => _startEpub(item.book)
                         : null,
@@ -507,7 +507,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
                 if (progress != null)
                   IconButton(
                     key: Key('cached_book_export_$bookId'),
-                    tooltip: '取消导出',
+                    tooltip: '내보내기 취소',
                     onPressed: _cancelExport,
                     icon: SizedBox.square(
                       dimension: 20,
@@ -520,7 +520,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
                 else
                   IconButton(
                     key: Key('cached_book_export_$bookId'),
-                    tooltip: '导出 TXT 到系统「下载」',
+                    tooltip: 'TXT를 시스템 "다운로드"로 내보내기',
                     onPressed: _export == null && _epubExport == null
                         ? () => _startExport(item.book)
                         : null,
@@ -534,8 +534,8 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
                   IconButton(
                     key: Key('cached_book_update_$bookId'),
                     tooltip: _updatingBookId == bookId
-                        ? (_updateHint ?? '下载中')
-                        : '下载待补章节（更新 + 缺章）',
+                        ? (_updateHint ?? '다운로드 중')
+                        : '보충 필요 챕터 다운로드 (업데이트 + 누락 챕터)',
                     onPressed: _updatingBookId == null
                         ? () => _downloadUpdate(item.book)
                         : null,
@@ -551,7 +551,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
                           ),
                   ),
                 IconButton(
-                  tooltip: '删除《${item.book.title}》缓存',
+                  tooltip: '《${item.book.title}》 캐시 삭제',
                   onPressed: () => _clear(item.book),
                   icon: Icon(LucideIcons.trash, size: 20, color: deleteColor),
                 ),
@@ -565,8 +565,8 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
                   alignment: Alignment.centerLeft,
                   child: AppText(
                     epubProgress.total == 0
-                        ? '正在准备 EPUB…'
-                        : 'EPUB ${epubProgress.completed}/${epubProgress.total} 章',
+                        ? 'EPUB 준비 중…'
+                        : 'EPUB ${epubProgress.completed}/${epubProgress.total} 챕터',
                     key: Key('cached_book_epub_progress_$bookId'),
                     style: TextStyle(fontSize: 12, color: scheme.primary),
                   ),
@@ -579,8 +579,8 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
                   alignment: Alignment.centerLeft,
                   child: AppText(
                     progress.total == 0
-                        ? '导出中…'
-                        : '导出 ${progress.completed}/${progress.total} 章',
+                        ? '내보내는 중…'
+                        : '내보내기 ${progress.completed}/${progress.total} 챕터',
                     key: Key('cached_book_export_progress_$bookId'),
                     style: TextStyle(fontSize: 12, color: scheme.primary),
                   ),
@@ -603,7 +603,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
             alignment: Alignment.centerLeft,
             child: TextButton(
               onPressed: _reload,
-              child: const AppText('重试'),
+              child: const AppText('재시도'),
             ),
           ),
         ],
@@ -617,16 +617,16 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
       padding: featurePadding(context),
       children: [
         ArchiveSection(
-          title: '本地存储',
+          title: '로컬 저장소',
           code: 'ARCHIVE / LOCAL STORAGE',
           subtitle: _books.isEmpty
               ? ''
-              : '已缓存 ${_books.length} 本 · 共 $count 章 · '
+              : '${_books.length}권 캐시됨 · 총 $count 챕터 · '
                     '${formatCacheBytes(bytes)}',
         ),
         const SizedBox(height: 14),
         AppText(
-          '已缓存正文与插图可离线阅读。清理缓存不会移出书架，也不会删除阅读进度。',
+          '캐시된 본문과 삽화는 오프라인에서 읽을 수 있습니다. 캐시를 정리해도 책장에서 빠지거나 읽기 진행 기록이 삭제되지 않습니다.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -636,7 +636,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: AppText(
-              '暂无缓存章节',
+              '캐시된 챕터가 없습니다',
               style: Theme.of(context).textTheme.titleLarge,
             ),
           )
@@ -645,7 +645,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
         if (_books.isEmpty) ...[
           const SizedBox(height: 10),
           AppText(
-            '阅读小说后会自动保存，详情页「下载」会保存整本；下载的章节不会被自动清理。',
+            '소설을 읽으면 자동으로 저장되고, 상세 화면의 "다운로드"는 책 전체를 저장합니다. 다운로드한 챕터는 자동으로 정리되지 않습니다.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
@@ -659,32 +659,32 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return ArchiveFeaturePage(
-      title: '小说离线缓存',
+      title: '소설 오프라인 캐시',
       code: 'ARCHIVE / LOCAL STORAGE',
       actions: [
         if (_selecting) ...[
           IconButton(
             key: const Key('cached-books-select-all'),
-            tooltip: _allSelected ? '取消全选' : '全选',
+            tooltip: _allSelected ? '전체 선택 해제' : '전체 선택',
             icon: Icon(_allSelected ? Icons.deselect : Icons.select_all),
             onPressed: _books.isEmpty ? null : _toggleSelectAll,
           ),
           IconButton(
             key: const Key('cached-books-delete-selected'),
-            tooltip: '删除选中的缓存（${_selected.length}）',
+            tooltip: '선택한 캐시 삭제 (${_selected.length})',
             onPressed: _selected.isEmpty ? null : _deleteSelected,
             icon: Icon(Icons.delete, color: _deleteColor(context)),
           ),
           IconButton(
             key: const Key('cached-books-select-done'),
-            tooltip: '完成',
+            tooltip: '완료',
             icon: const Icon(Icons.check),
             onPressed: _exitSelect,
           ),
         ] else ...[
           IconButton(
             key: const Key('cached-books-check-updates'),
-            tooltip: '检查更新（对照网络目录补齐新章节）',
+            tooltip: '업데이트 확인 (온라인 목차와 대조해 새 챕터 보충)',
             icon: _checkingUpdates
                 ? const SizedBox.square(
                     dimension: 20,
@@ -696,13 +696,13 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
           if (_updates.isNotEmpty)
             IconButton(
               key: const Key('cached-books-update-all'),
-              tooltip: '下载全部待补章节（${_updates.length} 本）',
+              tooltip: '보충 필요 챕터 모두 다운로드 (${_updates.length}권)',
               onPressed: _updatingBookId == null ? _downloadAllUpdates : null,
               icon: const Icon(Icons.download_for_offline_outlined),
             ),
           IconButton(
             key: const Key('cached-books-select'),
-            tooltip: '多选删除',
+            tooltip: '여러 개 선택해 삭제',
             icon: const Icon(Icons.checklist),
             onPressed: _books.isEmpty
                 ? null
@@ -710,7 +710,7 @@ class _CachedBooksPageState extends State<CachedBooksPage> {
           ),
           IconButton(
             icon: const Icon(Icons.delete),
-            tooltip: '清空全部缓存',
+            tooltip: '전체 캐시 비우기',
             onPressed: _books.isEmpty ? null : () => _clear(),
           ),
         ],
@@ -725,9 +725,9 @@ String? _relativeTime(int? time) {
   if (time == null) return null;
   final date = DateTime.fromMillisecondsSinceEpoch(time);
   final difference = DateTime.now().difference(date);
-  if (difference.isNegative || difference.inMinutes < 1) return '刚刚';
-  if (difference.inHours < 1) return '${difference.inMinutes}分钟前';
-  if (difference.inDays < 1) return '${difference.inHours}小时前';
-  if (difference.inDays < 7) return '${difference.inDays}天前';
-  return '${date.month}月${date.day}日';
+  if (difference.isNegative || difference.inMinutes < 1) return '방금';
+  if (difference.inHours < 1) return '${difference.inMinutes}분 전';
+  if (difference.inDays < 1) return '${difference.inHours}시간 전';
+  if (difference.inDays < 7) return '${difference.inDays}일 전';
+  return '${date.month}월 ${date.day}일';
 }

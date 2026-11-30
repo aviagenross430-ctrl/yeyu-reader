@@ -283,8 +283,8 @@ abstract final class ReaderAudioBridge {
                         online: online,
                         notice: narrators.isEmpty && tones.relatedNovel == null
                             ? null
-                            : '真人讲书是另一本书的音频，切换后本页会停止跟随；'
-                                  '可在设置 → 更多设置 → 听书方式中从本页重新开始。',
+                            : '실제 사람 낭독은 다른 책의 오디오이며, 전환하면 이 페이지가 따라가지 않습니다.'
+                                  '설정 → 더보기 설정 → 오디오북 방식에서 이 페이지부터 다시 시작할 수 있습니다.',
                         onSelect: (option) {
                           if (selecting) return;
                           if (!_readerVoiceSessionCurrent(
@@ -324,16 +324,16 @@ abstract final class ReaderAudioBridge {
                                 final confirmed = await showDialog<bool>(
                                   context: sheetContext,
                                   builder: (dialogContext) => AlertDialog(
-                                    title: const Text('切换真人讲书？'),
+                                    title: const Text('실제 사람 낭독으로 전환할까요?'),
                                     content: const Text(
-                                      '这是另一本书的音频，切换后本页会停止跟随，'
-                                      '可在设置 → 更多设置 → 听书方式中从本页重新开始。',
+                                      '이것은 다른 책의 오디오이며, 전환하면 이 페이지가 따라가지 않습니다.'
+                                      '설정 → 더보기 설정 → 오디오북 방식에서 이 페이지부터 다시 시작할 수 있습니다.',
                                     ),
                                     actions: [
                                       TextButton(
                                         onPressed: () =>
                                             Navigator.pop(dialogContext, false),
-                                        child: const Text('取消'),
+                                        child: const Text('취소'),
                                       ),
                                       FilledButton(
                                         key: const Key(
@@ -341,7 +341,7 @@ abstract final class ReaderAudioBridge {
                                         ),
                                         onPressed: () =>
                                             Navigator.pop(dialogContext, true),
-                                        child: const Text('切换'),
+                                        child: const Text('전환'),
                                       ),
                                     ],
                                   ),
@@ -526,12 +526,12 @@ abstract final class ReaderAudioBridge {
       return expectedGeneration;
     }
     if (!session._selectableTone(option.id)) {
-      throw StateError('该音色当前不可用');
+      throw StateError('이 음색은 현재 사용할 수 없습니다');
     }
     final novel = session._extras.tones.relatedNovel;
     if (targetBookId != session._bookId) {
       if (novel == null || targetBookId != novel.id) {
-        throw StateError('该音色对应的原著当前不可用');
+        throw StateError('이 음색에 해당하는 원작을 현재 사용할 수 없습니다');
       }
       final expectedGeneration = session._generation + 2;
       await session._switchBookVersion(

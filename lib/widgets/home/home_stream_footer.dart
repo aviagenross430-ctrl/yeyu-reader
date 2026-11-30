@@ -55,7 +55,7 @@ class HomeStreamFooter extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Text(
-                  '已经到底了',
+                  '끝까지 왔습니다',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: color,
                   ),
@@ -76,7 +76,7 @@ class HomeStreamFooter extends StatelessWidget {
               ),
               child: Center(
                 child: Text(
-                  '加载失败，点击重试',
+                  '불러오기에 실패했습니다. 눌러서 다시 시도하세요',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: color,
                   ),
@@ -90,7 +90,7 @@ class HomeStreamFooter extends StatelessWidget {
           padding: EdgeInsets.only(top: 16, bottom: 24 + safeBottom),
           child: Center(
             child: Text(
-              '加载中...',
+              '불러오는 중...',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: color,
               ),

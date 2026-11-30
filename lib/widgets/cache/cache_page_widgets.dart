@@ -107,8 +107,8 @@ class CacheErrorState extends StatelessWidget {
   Widget build(BuildContext context) => HomeStateView(
     icon: Icons.cloud_off,
     title: message,
-    message: '请稍后重试',
-    actionLabel: '重试',
+    message: '잠시 후 다시 시도하세요',
+    actionLabel: '재시도',
     actionIcon: Icons.refresh,
     onAction: onRetry,
     scrollable: true,

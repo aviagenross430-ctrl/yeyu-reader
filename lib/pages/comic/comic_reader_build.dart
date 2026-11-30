@@ -37,7 +37,7 @@ extension _ComicReaderBuild on _ComicReaderPageState {
                       final inShelfNow = inShelf(_shelfEntry);
                       return ComicChromeButton(
                         key: const Key('comic_reader_shelf_button'),
-                        tooltip: inShelfNow ? '已在书架' : '加入书架',
+                        tooltip: inShelfNow ? '책장에 있음' : '책장에 추가',
                         icon: inShelfNow
                             ? LucideIcons.bookmark_check
                             : LucideIcons.bookmark_plus,
@@ -96,9 +96,9 @@ extension _ComicReaderBuild on _ComicReaderPageState {
 
   Widget _errorView({required bool canRetry}) => HomeStateView(
     icon: canRetry ? LucideIcons.circle_alert : LucideIcons.inbox,
-    title: canRetry ? '加载失败' : '暂无内容',
+    title: canRetry ? '불러오기 실패' : '콘텐츠가 없습니다',
     message: _error,
-    actionLabel: canRetry ? '重新加载本章' : null,
+    actionLabel: canRetry ? '이 챕터 다시 불러오기' : null,
     actionIcon: canRetry ? LucideIcons.rotate_ccw : null,
     onAction: canRetry ? _reloadChapter : null,
     padding: const EdgeInsets.all(24),

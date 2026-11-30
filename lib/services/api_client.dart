@@ -159,7 +159,7 @@ class ApiClient {
     Future<T> Function() body,
   ) {
     if (request.isCancelled) {
-      return Future<T>.error(BackendRequestAborted('请求已取消'));
+      return Future<T>.error(BackendRequestAborted('요청이 취소되었습니다'));
     }
     return runZoned(body, zoneValues: {_requestZoneKey: request});
   }
@@ -275,7 +275,7 @@ class ApiClient {
         final remaining = effectiveTimeout - watch.elapsed;
         // FRB uses integer milliseconds; zero there means no deadline.
         if (remaining.inMilliseconds <= 0) {
-          throw BackendRequestAborted('请求超时', timedOut: true);
+          throw BackendRequestAborted('요청 시간이 초과되었습니다', timedOut: true);
         }
         final response = await _transport.send(
           method,
@@ -446,7 +446,7 @@ class ApiClient {
   Future<MediaItem?> lookupMediaById(String input) async {
     final id = input.trim();
     if (!isValidMediaId(id)) {
-      throw const ApiException('作品 ID 需为 1 至 20 位数字，且不能全为 0');
+      throw const ApiException('작품 ID는 1~20자리 숫자여야 하며 모두 0일 수 없습니다');
     }
     Exception? failure;
     StackTrace? failureStack;
@@ -907,7 +907,7 @@ class ApiClient {
         }
       }
       if (version.isEmpty) {
-        throw const ApiException('章节信息暂时无法加载');
+        throw const ApiException('챕터 정보를 지금은 불러올 수 없습니다');
       }
     }
     final response = await _get(
@@ -1334,14 +1334,14 @@ class ApiClient {
   void _checkWrite(http.Response response) {
     final status = response.statusCode;
     if (status != 200) {
-      throw ApiException('写入失败', statusCode: status);
+      throw ApiException('쓰기 실패', statusCode: status);
     }
     final payload = jsonDecode(utf8.decode(response.bodyBytes));
     if (payload is! Map) return;
     final code = payload['code'];
     if (code == null || code == 0 || code == 200) return;
     throw ApiException(
-      '${payload['message'] ?? '写入失败'}',
+      '${payload['message'] ?? '쓰기 실패'}',
       statusCode: status,
       upstreamCode: code is int ? code : int.tryParse('$code'),
     );
@@ -1408,7 +1408,7 @@ class ApiClient {
         () => SeriesDetail.fromPayload(_decodeEnvelope(status, bytes)),
       );
       if (strict && detail.isEmpty) {
-        throw const ApiException('剧集详情暂时无法加载');
+        throw const ApiException('회차 상세를 지금은 불러올 수 없습니다');
       }
       return detail;
     } on Exception {
@@ -1487,13 +1487,13 @@ class ApiClient {
         if (data is! Map ||
             data['content_decrypted'] != true ||
             data['content'] is! String) {
-          throw const ApiException('图文正文尚未解密');
+          throw const ApiException('이미지 본문이 아직 복호화되지 않았습니다');
         }
         final content = parseChapterContent(
           data['content'] as String,
           baseUrl: baseUrl,
         );
-        if (content.isEmpty) throw const ApiException('正文为空');
+        if (content.isEmpty) throw const ApiException('본문이 비어 있습니다');
         return content;
       });
     } on Exception {
@@ -1510,7 +1510,7 @@ class ApiClient {
             ? remaining
             : const Duration(seconds: 5),
       );
-      if (text.trim().isEmpty) throw const ApiException('正文为空');
+      if (text.trim().isEmpty) throw const ApiException('본문이 비어 있습니다');
       return ChapterContent.fromPlainText(text);
     }
   }
@@ -1826,7 +1826,7 @@ Map<String, dynamic> _decodeEnvelope(int statusCode, List<int> bodyBytes) {
     );
   }
   final decoded = jsonDecode(utf8.decode(bodyBytes));
-  if (decoded is! Map) throw ApiException('响应格式错误');
+  if (decoded is! Map) throw ApiException('응답 형식이 잘못되었습니다');
   final payload = Map<String, dynamic>.from(decoded);
   // The web bridge uses code=200; REST upstream-compatible endpoints use
   // code=0. Both are successful envelopes.
@@ -1842,12 +1842,12 @@ Map<String, dynamic> _decodeEnvelope(int statusCode, List<int> bodyBytes) {
       !isUnavailableCode(payload['code']) &&
       !isUnavailableIdeaCode(payload['code'])) {
     throw ApiException(
-      '${payload['message'] ?? '请求失败'}',
+      '${payload['message'] ?? '요청 실패'}',
       upstreamCode: payload['code'] is int ? payload['code'] as int : null,
     );
   }
   if (payload['success'] == false) {
-    throw ApiException('${payload['error'] ?? payload['message'] ?? '请求失败'}');
+    throw ApiException('${payload['error'] ?? payload['message'] ?? '요청 실패'}');
   }
   return payload;
 }

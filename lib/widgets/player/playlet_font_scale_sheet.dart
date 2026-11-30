@@ -43,7 +43,7 @@ class _PlayletFontScaleSidePanelState extends State<PlayletFontScaleSidePanel> {
         key: const ValueKey('player-font-scale-panel'),
         children: [
           PlayerSidePanelHeader(
-            title: '字体大小',
+            title: '글자 크기',
             onClose:
                 widget.onBack ??
                 () => Navigator.pop(context, PlayerSidePanelRoute.more),
@@ -96,7 +96,7 @@ class _PlayletFontScaleSidePanelState extends State<PlayletFontScaleSidePanel> {
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                '播放页文字大小预览',
+                '재생 화면 글자 크기 미리보기',
                 key: const ValueKey('player-font-scale-preview'),
                 textScaler: TextScaler.linear(ShortSeriesFontScale.scale),
                 style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -150,7 +150,7 @@ Future<void> showPlayletFontScaleSheet(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                '字体大小',
+                '글자 크기',
                 style: Theme.of(sheetContext)
                     .textTheme
                     .titleLarge
@@ -177,7 +177,7 @@ Future<void> showPlayletFontScaleSheet(
               const SizedBox(height: 14),
               // 预览行按选中档即时缩放（官方样张语义）。
               Text(
-                '播放页文字大小预览',
+                '재생 화면 글자 크기 미리보기',
                 key: const ValueKey('player-font-scale-preview'),
                 textScaler: TextScaler.linear(ShortSeriesFontScale.scale),
                 style: Theme.of(sheetContext)

@@ -1149,7 +1149,7 @@ class _DramaPageState extends ConsumerState<DramaPage>
   /// 清晰度切换（官方 `bgw`）：Toast 立即出，不等换流完成。
   void _switchFeedQuality(EpisodeVariant variant) {
     if (!mounted) return;
-    PlayerToast.show(context, '清晰度已成功切换至${variant.name}');
+    PlayerToast.show(context, '화질이 ${variant.name}(으)로 변경되었습니다');
     unawaited(_inline.switchVariant(variant));
   }
 
@@ -1184,7 +1184,7 @@ class _DramaPageState extends ConsumerState<DramaPage>
           setState(() => _feedDanmakuSettings = settings);
           unawaited(DanmakuSettings.save(settings));
         },
-        onReset: () => PlayerToast.show(context, '设置成功'),
+        onReset: () => PlayerToast.show(context, '설정 완료'),
       );
       final themed = Theme(data: panelTheme, child: panel);
       if (!landscape) return themed;
@@ -1584,7 +1584,7 @@ class _DramaPageState extends ConsumerState<DramaPage>
                   onSelect: _selectChannel,
                   onSearch: _openSearch,
                   // 占位文案跟着频道语境走：漫剧频道搜漫剧，其余搜短剧。
-                  hint: _current.kind == 'manju' ? '请输入漫剧名或主演名' : '请输入短剧名或主演名',
+                  hint: _current.kind == 'manju' ? '만화극 이름이나 주연 이름을 입력하세요' : '숏드라마 이름이나 주연 이름을 입력하세요',
                   // 官方浅色页（看剧/漫剧）的顶栏换浅肤：深色字 + 浅灰搜索框。
                   light: lightPage,
                 ),
@@ -1706,9 +1706,9 @@ class _DramaPageState extends ConsumerState<DramaPage>
     } else if (seen && snapshot.isFeed) {
       body = _previewFeedPoster(snapshot.items.first);
     } else if (channel.isFeed && channel.playsInline) {
-      body = const _FeedMessage(message: '正在刷新内容', showSpinner: true);
+      body = const _FeedMessage(message: '콘텐츠 새로고침 중', showSpinner: true);
     } else {
-      body = const _GridMessage(message: '正在刷新内容', showSpinner: true);
+      body = const _GridMessage(message: '콘텐츠 새로고침 중', showSpinner: true);
     }
     // 预览只是「下一页长这样」的预告，不接任何手势：它在当前内容下面，
     // 真接了点击会在拖动过程中误进播放页。
@@ -1784,16 +1784,16 @@ class _DramaPageState extends ConsumerState<DramaPage>
     if (state.error != null) {
       return _FeedMessage(
         key: const Key('drama_error'),
-        message: '网络异常，请稍后再试',
-        actionLabel: '点击重试',
+        message: '네트워크 이상입니다. 잠시 후 다시 시도하세요',
+        actionLabel: '눌러서 다시 시도',
         onAction: _refresh,
       );
     }
     if (items.isEmpty) {
       if (state.isLoading || state.hasMore) {
-        return const _GridMessage(message: '正在刷新内容', showSpinner: true);
+        return const _GridMessage(message: '콘텐츠 새로고침 중', showSpinner: true);
       }
-      return _GridMessage(key: Key('$gridKey.empty'), message: '暂无内容');
+      return _GridMessage(key: Key('$gridKey.empty'), message: '콘텐츠가 없습니다');
     }
     final wide = isWindowsDesktop || MediaQuery.sizeOf(context).width >= 840;
     if (wide) {
@@ -1872,20 +1872,20 @@ class _DramaPageState extends ConsumerState<DramaPage>
     if (state.error != null) {
       return _FeedMessage(
         key: const Key('drama_error'),
-        message: '网络异常，请稍后再试',
-        actionLabel: '点击重试',
+        message: '네트워크 이상입니다. 잠시 후 다시 시도하세요',
+        actionLabel: '눌러서 다시 시도',
         onAction: _refresh,
       );
     }
     if (items.isEmpty) {
       if (state.isLoading || state.hasMore) {
-        return const _FeedMessage(message: '正在刷新内容', showSpinner: true);
+        return const _FeedMessage(message: '콘텐츠 새로고침 중', showSpinner: true);
       }
       // Official single-column feed logs + hides loading on an empty list
       // (`SeriesBookMallTabFragment`); it has no dedicated empty card. The
       // copy `@string/d0n` still exists as a shared empty string, so the
       // page shows that and nothing else.
-      return const _FeedMessage(key: Key('drama_empty'), message: '暂无符合条件的短剧');
+      return const _FeedMessage(key: Key('drama_empty'), message: '조건에 맞는 숏드라마가 없습니다');
     }
 
     return NotificationListener<ScrollNotification>(
@@ -2055,7 +2055,7 @@ class _DramaPageState extends ConsumerState<DramaPage>
                   shortSeries: true,
                   onSelectEpisode: (index) =>
                       _inline.activate(item, startEpisodeIndex: index),
-                  onError: (_) => _inline.error.value = '播放失败，请重试',
+                  onError: (_) => _inline.error.value = '재생에 실패했습니다. 다시 시도하세요',
                   onOpenSeriesDetail: () => _openSeriesDetail(item),
                   onComments: () =>
                       PlayletCommentPanel.show(context, seriesId: item.id),
@@ -2104,7 +2104,7 @@ class _DramaPageState extends ConsumerState<DramaPage>
                             ? () => _desktopNextDrama(items, -1)
                             : null,
                         icon: const Icon(Icons.keyboard_arrow_up),
-                        label: const Text('上一条（Page Up）'),
+                        label: const Text('이전 (Page Up)'),
                       ),
                       const SizedBox(width: 24),
                       Text(
@@ -2117,7 +2117,7 @@ class _DramaPageState extends ConsumerState<DramaPage>
                             ? () => _desktopNextDrama(items, 1)
                             : null,
                         icon: const Icon(Icons.keyboard_arrow_down),
-                        label: const Text('下一条（Page Down）'),
+                        label: const Text('다음 (Page Down)'),
                       ),
                     ],
                   ),
@@ -2178,7 +2178,7 @@ class _DramaPageState extends ConsumerState<DramaPage>
         ];
       }
       final eps = volumes.expand((volume) => volume).toList(growable: false);
-      if (eps.isEmpty) throw const ApiException('剧集列表暂时无法加载');
+      if (eps.isEmpty) throw const ApiException('회차 목록을 지금은 불러올 수 없습니다');
       final saved = await PlayerHistory(
         widget.historyStore ?? LibraryStore.instance,
       ).load(contentId);
@@ -2298,7 +2298,7 @@ class _DramaPageState extends ConsumerState<DramaPage>
           kind: entry.kind,
           author: '',
           badge: '',
-          ep: entry.episodeCount > 0 ? '共 ${entry.episodeCount} 集' : '',
+          ep: entry.episodeCount > 0 ? '총 ${entry.episodeCount}회' : '',
         ),
       ),
     );
@@ -2475,7 +2475,7 @@ class _TopBarState extends State<_TopBar> {
                 if (isWindowsDesktop) ...[
                   IconButton(
                     key: const Key('drama_strip_search_button'),
-                    tooltip: '搜索短剧',
+                    tooltip: '숏드라마 검색',
                     onPressed: widget.onSearch,
                     iconSize: 20,
                     // 浅色页取 onSurface；视频流压在黑底上仍用白色遮罩字。
@@ -2502,7 +2502,7 @@ class _TopBarState extends State<_TopBar> {
     final foreground = light ? scheme.onSurfaceVariant : Colors.white70;
     return Semantics(
       button: true,
-      label: '搜索短剧',
+      label: '숏드라마 검색',
       child: Material(
         color: fill,
         shape: StadiumBorder(side: BorderSide(color: border)),
@@ -2859,7 +2859,7 @@ class _DramaFeedCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      '视频加载中，请稍后',
+                      '영상을 불러오는 중입니다. 잠시만 기다려 주세요',
                       style: Theme.of(
                         context,
                       ).textTheme.labelLarge?.copyWith(color: Colors.white70),
@@ -3122,12 +3122,12 @@ class _MuteHintState extends State<_MuteHint> {
         final scheme = Theme.of(context).colorScheme;
         return Semantics(
           button: true,
-          label: '取消静音',
+          label: '음소거 해제',
           child: GestureDetector(
             key: const Key('drama_mute_hint'),
             onTap: () {
               unawaited(widget.playback.toggleMute());
-              PlayerToast.show(context, '已开启声音');
+              PlayerToast.show(context, '소리가 켜졌습니다');
             },
             behavior: HitTestBehavior.opaque,
             // 竖向补 6dp，让 36dp 的视觉高度拿到 48dp 触区。
@@ -3155,7 +3155,7 @@ class _MuteHintState extends State<_MuteHint> {
                     if (_expanded) const SizedBox(width: 6),
                     if (_expanded)
                       Text(
-                        '取消静音',
+                        '음소거 해제',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: Theme.of(context).textTheme.labelLarge?.copyWith(
@@ -3211,7 +3211,7 @@ class _RateHint extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  '2倍速快进中',
+                  '2배속 빨리 감기 중',
                   maxLines: 1,
                   style: Theme.of(context).textTheme.titleSmall?.copyWith(
                     color: scheme.onInverseSurface,
@@ -3607,7 +3607,7 @@ class _InfoPanelState extends State<_InfoPanel> {
               children: [
                 Flexible(
                   child: Text(
-                    '第1集丨${item.intro}',
+                    '제1회 | ${item.intro}',
                     maxLines: _expanded ? 20 : 2,
                     overflow: TextOverflow.ellipsis,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
@@ -3619,7 +3619,7 @@ class _InfoPanelState extends State<_InfoPanel> {
                 if (!_expanded) ...[
                   const SizedBox(width: 8),
                   Text(
-                    '展开',
+                    '펼치기',
                     style: Theme.of(
                       context,
                     ).textTheme.labelLarge?.copyWith(color: Colors.white),
@@ -3638,7 +3638,7 @@ class _InfoPanelState extends State<_InfoPanel> {
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
-                  '作者声明：内容由AI生成',
+                  '작가 안내: AI가 생성한 콘텐츠입니다',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.labelSmall?.copyWith(
@@ -3666,7 +3666,7 @@ class _EpisodePill extends StatelessWidget {
     final count = int.tryParse(item.ep) ?? 0;
     // `nk3.c.d()`：episodeCnt > 1 → `@string/e7v`=「观看全集·%s集」，
     // 否则 `@string/e7w`=「观看全片」。
-    final label = count > 1 ? '观看全集·$count集' : '观看全片';
+    final label = count > 1 ? '전체 회차 보기 · $count회' : '전체 영상 보기';
     return GestureDetector(
       key: const Key('drama_episode_pill'),
       onTap: onTap,
@@ -3907,7 +3907,7 @@ class _SwipeUpHint extends StatelessWidget {
               ),
               const SizedBox(width: 4),
               Text(
-                '上滑查看更多视频',
+                '위로 밀어 더 많은 영상 보기',
                 textAlign: TextAlign.center,
                 style: Theme.of(
                   context,
@@ -4084,7 +4084,7 @@ class _InlineVideoError extends StatelessWidget {
                       side: const BorderSide(color: Colors.white38),
                       minimumSize: const Size(88, Md3Dimens.minTouchTarget),
                     ),
-                    child: const Text('点击重试'),
+                    child: const Text('눌러서 다시 시도'),
                   ),
                 ],
               ),
@@ -4355,7 +4355,7 @@ class _BrowseCard extends StatelessWidget {
   String? get _subtitle {
     final cats = item.categories.take(2).join('·');
     final ep = item.ep.trim();
-    final epText = RegExp(r'^\d+$').hasMatch(ep) ? '$ep集' : ep;
+    final epText = RegExp(r'^\d+$').hasMatch(ep) ? '$ep회' : ep;
     final parts = [if (cats.isNotEmpty) cats, if (epText.isNotEmpty) epText];
     if (parts.isEmpty) return null;
     return parts.join('·');
@@ -4441,7 +4441,7 @@ class _HistoryEmpty extends StatelessWidget {
     super.key,
     required this.message,
     this.onFind,
-    this.buttonLabel = '找视频',
+    this.buttonLabel = '영상 찾기',
   });
 
   @override
@@ -4504,7 +4504,7 @@ class _ListEndFooter extends StatelessWidget {
     child: Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 24),
       child: Text(
-        '已显示全部内容',
+        '모든 콘텐츠를 표시했습니다',
         style: Theme.of(
           context,
         ).textTheme.bodySmall?.copyWith(color: HomePalette.of(context).muted),
@@ -4575,7 +4575,7 @@ class _LocalListState extends State<_LocalList> {
   /// 官方 `Ee()`（编辑头标题）在 DynamicComicContentTypeCompatConfig（线上开）
   /// 下的取值：全部→视频、短剧、漫剧、其他视频。
   String get _filterTitle => switch (_filter) {
-    'other' => '其他视频',
+    'other' => '다른 영상',
     'manju' => '漫剧',
     'video' => '短剧',
     _ => '视频',
@@ -4618,9 +4618,9 @@ class _LocalListState extends State<_LocalList> {
           final empty = _HistoryEmpty(
             key: Key('drama_${widget.channel.label}_empty'),
             // 官方空态：最近「暂无浏览历史」；收藏 = 「暂无」+f()+「内容」。
-            message: fromShelf ? '暂无收藏内容' : '暂无浏览历史',
+            message: fromShelf ? '즐겨찾기한 콘텐츠가 없습니다' : '시청 기록이 없습니다',
             onFind: widget.onFind,
-            buttonLabel: fromShelf ? '找视频' : '找短剧',
+            buttonLabel: fromShelf ? '영상 찾기' : '숏드라마 찾기',
           );
           // 桌面端跟看剧/漫剧同口径铺列（[dramaDesktopColumns]，行距也放到
           // 16）；手机保持官方的双列 8dp。原先这里恒写 2 列，桌面上两列会被
@@ -4752,7 +4752,7 @@ class _LocalListState extends State<_LocalList> {
                   const SizedBox(width: 6),
                   _filterChip('manju', '漫剧'),
                   const SizedBox(width: 6),
-                  _filterChip('other', '其他视频'),
+                  _filterChip('other', '다른 영상'),
                 ],
               ),
             ),
@@ -4763,7 +4763,7 @@ class _LocalListState extends State<_LocalList> {
               key: const Key('drama_recent_edit'),
               onPressed: () => _setEditing(true),
               style: TextButton.styleFrom(foregroundColor: palette.ink),
-              child: const Text('编辑'),
+              child: const Text('편집'),
             ),
         ],
       ),
@@ -4799,12 +4799,12 @@ class _LocalListState extends State<_LocalList> {
                         ..addAll(filtered.map(_keyOf));
                     }
                   }),
-                  child: Text(allSelected ? '取消全选' : '全选'),
+                  child: Text(allSelected ? '전체 선택 해제' : '전체 선택'),
                 ),
                 const Spacer(),
                 TextButton(
                   onPressed: () => _setEditing(false),
-                  child: const Text('完成'),
+                  child: const Text('완료'),
                 ),
               ],
             ),
@@ -4823,7 +4823,7 @@ class _LocalListState extends State<_LocalList> {
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Text(
-                        '已选择 ${_selected.length} 个$_selectionSuffix',
+                        '$_selectionSuffix ${_selected.length}개 선택됨',
                         style: Theme.of(
                           context,
                         ).textTheme.bodySmall?.copyWith(color: palette.muted),
@@ -4863,7 +4863,7 @@ class _LocalListState extends State<_LocalList> {
               if (!fromShelfEdit) ...[
                 _barAction(
                   key: const Key('drama_recent_follow'),
-                  label: _filter == 'manju' ? '追漫' : '追剧',
+                  label: _filter == 'manju' ? '만화 팔로우' : '드라마 팔로우',
                   color: palette.ink,
                   enabled: enabled,
                   onTap: enabled
@@ -4876,7 +4876,7 @@ class _LocalListState extends State<_LocalList> {
                 key: Key(
                   fromShelfEdit ? 'drama_shelf_delete' : 'drama_recent_delete',
                 ),
-                label: '删除',
+                label: '삭제',
                 // 官方删除红；墨水屏退化为纯黑。
                 color: palette.eink ? palette.ink : palette.scheme.error,
                 enabled: enabled,
@@ -4921,7 +4921,7 @@ class _LocalListState extends State<_LocalList> {
           item,
     ];
     if (targets.isEmpty) {
-      md3ShowSnackBar(context, '视频已加入追剧');
+      md3ShowSnackBar(context, '영상이 시청 목록에 추가되었습니다');
       return;
     }
     for (final item in targets) {
@@ -4930,7 +4930,7 @@ class _LocalListState extends State<_LocalList> {
     if (!mounted) return;
     md3ShowSnackBar(
       context,
-      _filter == 'manju' ? '追漫后可在书架找到该漫剧' : '追剧后可在书架找到该短剧',
+      _filter == 'manju' ? '만화를 팔로우하면 책장에서 이 만화극을 찾을 수 있습니다' : '드라마를 팔로우하면 책장에서 이 숏드라마를 찾을 수 있습니다',
     );
     Timer(Md3Motion.medium2, () {
       if (mounted) _setEditing(false);
@@ -4953,11 +4953,11 @@ class _LocalListState extends State<_LocalList> {
           final scheme = Theme.of(dialogContext).colorScheme;
           return AlertDialog(
             shape: Md3Shape.dialogShape,
-            title: const Text('确定删除浏览历史吗？'),
+            title: const Text('시청 기록을 삭제할까요?'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('取消'),
+                child: const Text('취소'),
               ),
               // 破坏性动作：error 容器色 + FilledButton 层级。
               FilledButton(
@@ -4967,7 +4967,7 @@ class _LocalListState extends State<_LocalList> {
                   backgroundColor: scheme.errorContainer,
                   foregroundColor: scheme.onErrorContainer,
                 ),
-                child: const Text('确认'),
+                child: const Text('확인'),
               ),
             ],
           );
@@ -4998,7 +4998,7 @@ class _LocalListState extends State<_LocalList> {
       );
     }
     if (!mounted) return;
-    md3ShowSnackBar(context, removed > 0 ? '删除成功' : '删除失败');
+    md3ShowSnackBar(context, removed > 0 ? '삭제 완료' : '삭제 실패');
     // 官方删除两条路径都在 500ms 后退编辑（`ThreadUtils.postInForeground(500)`）。
     Timer(Md3Motion.long2, () {
       if (mounted) _setEditing(false);
@@ -5042,7 +5042,7 @@ class _LocalListState extends State<_LocalList> {
     for (final entry in entries)
       MediaItem(
         id: historyContentId(entry),
-        title: entry['title']?.toString() ?? '未知作品',
+        title: entry['title']?.toString() ?? '알 수 없는 작품',
         cover: entry['cover']?.toString() ?? '',
         author: entry['author']?.toString() ?? '',
         badge: '',
@@ -5064,7 +5064,7 @@ class _LocalListState extends State<_LocalList> {
     for (final entry in _historyEntries()) {
       if (historyContentId(entry) != item.id) continue;
       final index = entry['episode'];
-      if (index is num) return '已看到第${index.toInt() + 1}集';
+      if (index is num) return '${index.toInt() + 1}회까지 시청함';
       return null;
     }
     return null;
@@ -5090,7 +5090,7 @@ class _LocalListState extends State<_LocalList> {
       break;
     }
     if (total == null && !hasSeen) return null;
-    if (total == null) return '$seen集';
-    return '$seen集/$total集';
+    if (total == null) return '$seen회';
+    return '$seen회/$total회';
   }
 }

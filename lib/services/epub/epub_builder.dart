@@ -42,10 +42,10 @@ EpubPackage buildEpubPackage({
   DateTime? modifiedAt,
 }) {
   if (chapters.isEmpty) {
-    throw ArgumentError.value(chapters, 'chapters', 'EPUB 至少需要一个章节');
+    throw ArgumentError.value(chapters, 'chapters', 'EPUB에는 챕터가 하나 이상 필요합니다');
   }
   if (meta.title.trim().isEmpty) {
-    throw ArgumentError.value(meta.title, 'meta.title', 'EPUB 需要书名');
+    throw ArgumentError.value(meta.title, 'meta.title', 'EPUB에는 책 제목이 필요합니다');
   }
 
   final uuid = 'urn:uuid:${uuid5(_namespaceUrl, 'fanqie:${meta.bookId.isEmpty ? meta.title : meta.bookId}')}';

@@ -79,7 +79,7 @@ class SeriesDetailBookSection extends StatelessWidget {
                       borderRadius: BorderRadius.circular(Md3Shape.full),
                     ),
                     child: Text(
-                      '立即阅读',
+                      '바로 읽기',
                       style: TextStyle(fontSize: 12, color: palette.ink),
                     ),
                   ),
@@ -116,8 +116,8 @@ class SeriesDetailBookSection extends StatelessWidget {
   /// `creation_status`：书籍语义 0=完结、1=连载；外加字数。
   String _meta() {
     final status = switch (book.status.trim()) {
-      '0' => '完结',
-      '1' => '连载',
+      '0' => '완결',
+      '1' => '연재',
       final other => other,
     };
     final words = formatWordCount(book.wordCount);

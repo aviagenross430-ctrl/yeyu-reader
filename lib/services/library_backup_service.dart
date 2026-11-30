@@ -15,7 +15,7 @@ class LibraryBackupService {
     final library = LibraryStore.instance;
     final shelfStore = ShelfStore.instance;
     if (!library.isInitialized || !shelfStore.isReady) {
-      throw StateError('本机数据尚未初始化');
+      throw StateError('이 기기의 데이터가 아직 초기화되지 않았습니다');
     }
     final snapshot = await library.backupSnapshot();
     final shelf = shelfStore.records();
@@ -59,13 +59,13 @@ class LibraryBackupService {
   Future<({int shelf, int history, int episodes, int groups, int assignments})>
   restore(LibraryBackup backup) async {
     if (!LibraryStore.instance.isInitialized || !ShelfStore.instance.isReady) {
-      throw StateError('本机数据尚未初始化');
+      throw StateError('이 기기의 데이터가 아직 초기화되지 않았습니다');
     }
     final groupStore = ShelfGroupStore.instance;
     // A backup that carries groups cannot be restored into a store that is
     // not ready; refuse before any write so a retry stays idempotent.
     if (backup.groups.isNotEmpty && !groupStore.isReady) {
-      throw StateError('本地分类尚未初始化');
+      throw StateError('로컬 분류가 아직 초기화되지 않았습니다');
     }
     // Every record was validated by LibraryBackup before any write. Groups go
     // first (so assignment capacity is known), then shelf, then history; all

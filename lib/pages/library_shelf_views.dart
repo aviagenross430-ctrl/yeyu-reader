@@ -114,7 +114,7 @@ mixin _LibraryShelfViews on _LibraryShelfChrome {
         );
       }
       return ShelfFilteredEmptyState(
-        text: '没有符合筛选的书籍',
+        text: '필터에 맞는 책이 없습니다',
         onClearFilters: _clearFilters,
       );
     }
@@ -127,23 +127,23 @@ mixin _LibraryShelfViews on _LibraryShelfChrome {
       if (_collection.isEmpty || onlyTypeFilter) {
         return ShelfCollectionEmptyState(
           text: switch (_collectionFilter) {
-            'video' => '暂无短剧',
-            'manju' => '暂无漫剧',
-            _ => '暂无收藏内容',
+            'video' => '숏드라마가 없습니다',
+            'manju' => '만화극이 없습니다',
+            _ => '즐겨찾기한 콘텐츠가 없습니다',
           },
           onFindDrama: widget.onFindDrama,
         );
       }
       return ShelfFilteredEmptyState(
-        text: '没有符合筛选的收藏',
+        text: '필터에 맞는 즐겨찾기가 없습니다',
         onClearFilters: _clearFilters,
       );
     }
     if (_browseHistory.isEmpty) {
-      return const ShelfEmptyHint(text: '未找到相关内容');
+      return const ShelfEmptyHint(text: '관련 내용을 찾을 수 없습니다');
     }
     return ShelfFilteredEmptyState(
-      text: '没有符合筛选的记录',
+      text: '필터에 맞는 기록이 없습니다',
       onClearFilters: _clearFilters,
     );
   }

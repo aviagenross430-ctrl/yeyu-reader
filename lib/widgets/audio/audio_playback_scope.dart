@@ -17,7 +17,7 @@ class AudioPlaybackScope extends StatefulWidget {
 
   static Future<void> startSystemTts(BuildContext context, SystemTtsBook book) {
     final owner = context.findAncestorStateOfType<_AudioPlaybackScopeState>();
-    if (owner == null) throw StateError('当前阅读入口不支持持续朗读');
+    if (owner == null) throw StateError('현재 읽기 진입점은 연속 낭독을 지원하지 않습니다');
     return owner.startSystemTts(book);
   }
 

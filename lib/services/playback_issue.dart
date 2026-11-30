@@ -9,13 +9,13 @@ import 'native_player.dart';
 /// User-facing explanations only. Raw exceptions can contain signed video URLs
 /// or backend response bodies and must never become the on-screen message.
 enum PlaybackIssue {
-  network('网络连接异常', '请检查 Wi-Fi 或移动网络，连接正常后重试。'),
-  timeout('加载超时', '网络或视频响应较慢，请稍后重试。'),
-  unavailable('视频暂时无法播放', '播放地址可能已失效，可以重试获取新地址，或切换其他剧集。'),
-  service('播放服务暂时不可用', '请稍后重试，或先观看其他剧集。'),
-  decoding('视频解析失败', '视频格式可能不受支持，可以重试或切换其他剧集。'),
-  unknown('播放失败', '请重试，或切换其他剧集。'),
-  empty('暂无可播放剧集', '返回后试试其他作品。');
+  network('네트워크 연결 이상', 'Wi-Fi 또는 모바일 네트워크를 확인하고 연결이 정상일 때 다시 시도하세요.'),
+  timeout('불러오기 시간 초과', '네트워크나 영상 응답이 느립니다. 잠시 후 다시 시도하세요.'),
+  unavailable('영상을 지금은 재생할 수 없습니다', '재생 주소가 만료되었을 수 있습니다. 다시 시도해 새 주소를 받거나 다른 회차로 바꾸세요.'),
+  service('재생 서비스를 지금은 사용할 수 없습니다', '잠시 후 다시 시도하거나 먼저 다른 회차를 보세요.'),
+  decoding('영상 분석에 실패했습니다', '영상 형식이 지원되지 않을 수 있습니다. 다시 시도하거나 다른 회차로 바꾸세요.'),
+  unknown('재생 실패', '다시 시도하거나 다른 회차로 바꾸세요.'),
+  empty('재생할 수 있는 회차가 없습니다', '돌아가서 다른 작품을 시도해 보세요.');
 
   final String title;
   final String message;

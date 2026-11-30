@@ -65,7 +65,7 @@ class FanqieAccountPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
             "cancelLogin" -> { finish(null); result.success(null) }
             "clearSession" -> {
                 if (pending != null || clearing) {
-                    result.error("LOGIN_BUSY", "登录窗口正在处理", null)
+                    result.error("LOGIN_BUSY", "로그인 창을 처리 중입니다", null)
                     return
                 }
                 clearing = true
@@ -83,8 +83,8 @@ class FanqieAccountPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
     @SuppressLint("SetJavaScriptEnabled")
     private fun showLogin(result: MethodChannel.Result, preferredDark: Boolean?, eink: Boolean) {
         val activity = binding?.activity
-        if (activity == null) { result.error("NO_ACTIVITY", "应用窗口不可用", null); return }
-        if (pending != null || clearing) { result.error("LOGIN_BUSY", "登录窗口正在处理", null); return }
+        if (activity == null) { result.error("NO_ACTIVITY", "앱 창을 사용할 수 없습니다", null); return }
+        if (pending != null || clearing) { result.error("LOGIN_BUSY", "로그인 창을 처리 중입니다", null); return }
         pending = result
         fun dp(value: Int) = (value * activity.resources.displayMetrics.density).toInt()
         val systemDark = activity.resources.configuration.uiMode and
@@ -109,16 +109,16 @@ class FanqieAccountPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
             minWidth = dp(48); minimumHeight = dp(48)
             setOnClickListener { action() }
         }
-        toolbar.addView(textButton("返回") { finish(null) })
+        toolbar.addView(textButton("뒤로") { finish(null) })
         toolbar.addView(TextView(activity).apply {
-            text = "番茄官方登录"; textSize = 17f; setTextColor(ink)
+            text = "Fanqie 공식 로그인"; textSize = 17f; setTextColor(ink)
             setTypeface(typeface, Typeface.BOLD); gravity = Gravity.CENTER
         }, LinearLayout.LayoutParams(0, dp(48), 1f))
-        toolbar.addView(textButton("适应全页") { fitViewport(force = true) })
+        toolbar.addView(textButton("페이지에 맞춤") { fitViewport(force = true) })
         layout.addView(toolbar)
         val hint = TextView(activity).apply {
-            text = if (sessionCookie() != null) "已保留上次登录，可直接读取书架。验证时会自动缩放。"
-                else "登录状态会在本机保留。验证时自动缩放，也可双指放大。"
+            text = if (sessionCookie() != null) "이전 로그인이 유지되어 있어 바로 책장을 읽을 수 있습니다. 인증할 때 자동으로 확대/축소됩니다."
+                else "로그인 상태는 이 기기에 유지됩니다. 인증할 때 자동으로 확대/축소되며 두 손가락으로 확대할 수도 있습니다."
             setTextColor(muted); textSize = 12f
             setPadding(dp(16), dp(4), dp(16), dp(12))
         }
@@ -155,7 +155,7 @@ class FanqieAccountPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
                 }
                 override fun onReceivedSslError(view: WebView, handler: SslErrorHandler, error: SslError) {
                     handler.cancel(); progress.visibility = View.GONE
-                    hint.text = "官方页面安全连接失败，请返回后重试。"
+                    hint.text = "공식 페이지의 보안 연결에 실패했습니다. 돌아가서 다시 시도하세요."
                 }
             }
         }
@@ -170,17 +170,17 @@ class FanqieAccountPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCa
             setPadding(dp(16), dp(8), dp(16), dp(12))
         }
         footer.addView(Button(activity).apply {
-            text = "完成登录，读取书架"; isAllCaps = false; textSize = 15f
+            text = "로그인 완료, 책장 읽기"; isAllCaps = false; textSize = 15f
             setTextColor(Color.WHITE); minimumHeight = dp(50)
             background = GradientDrawable().apply { setColor(accent); cornerRadius = dp(14).toFloat() }
             setOnClickListener {
                 val cookie = sessionCookie()
                 if (cookie != null) finish(cookie)
-                else hint.text = "请先完成手机号登录和验证，再点击下方按钮。"
+                else hint.text = "먼저 휴대폰 번호 로그인과 인증을 마친 뒤 아래 버튼을 누르세요."
             }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         footer.addView(TextView(activity).apply {
-            text = "登录与人机验证请在官方页面内完成"; textSize = 11f
+            text = "로그인과 인간 인증은 공식 페이지 안에서 완료하세요"; textSize = 11f
             setTextColor(muted); gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0)
         })
         layout.addView(footer)

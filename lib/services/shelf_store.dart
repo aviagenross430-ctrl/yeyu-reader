@@ -157,7 +157,7 @@ class ShelfStore {
   /// shelf action cannot slip between the check and Hive's in-memory update.
   Future<int> mergeBackup(Iterable<ShelfRecord> records) async {
     final box = _openBox;
-    if (box == null) throw StateError('书架尚未初始化');
+    if (box == null) throw StateError('책장이 아직 초기화되지 않았습니다');
     final missing = {
       for (final record in records)
         if (!box.containsKey(keyOf(record.item)))
@@ -182,7 +182,7 @@ class ShelfStore {
   /// preserving the user's local shelf ordering and collection membership.
   Future<int> mergeFanqie(Iterable<ShelfRecord> records) async {
     final box = _openBox;
-    if (box == null) throw StateError('书架尚未初始化');
+    if (box == null) throw StateError('책장이 아직 초기화되지 않았습니다');
     var changed = 0;
     try {
       for (final record in records) {
@@ -250,7 +250,7 @@ class ShelfStore {
         : _sourceFromStorageKey(storageKey);
     return MediaItem(
       id: id,
-      title: title.isEmpty ? '未知作品' : title,
+      title: title.isEmpty ? '알 수 없는 작품' : title,
       cover: raw['cover']?.toString() ?? '',
       author: raw['author']?.toString() ?? '',
       badge: raw['badge']?.toString() ?? '',

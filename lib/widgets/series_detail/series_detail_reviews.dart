@@ -42,7 +42,7 @@ class SeriesDetailReviews extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SeriesSectionHeader(
-            title: total > 0 ? '剧评 · ${formatCounter('$total')}' : '剧评',
+            title: total > 0 ? '드라마 리뷰 · ${formatCounter('$total')}' : '드라마 리뷰',
             action: comments.isEmpty
                 ? null
                 : HomeBlockMore(
@@ -60,13 +60,13 @@ class SeriesDetailReviews extends StatelessWidget {
   Widget _body(HomePalette palette) {
     if (loading) return const SeriesDetailSkeleton();
     if (failed) {
-      return SeriesRetryInline(message: '剧评加载失败', onRetry: onRetry);
+      return SeriesRetryInline(message: '드라마 리뷰를 불러오지 못했습니다', onRetry: onRetry);
     }
     if (comments.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Text(
-          '暂无剧评',
+          '드라마 리뷰가 없습니다',
           key: const ValueKey('series-detail-comments-empty'),
           style: TextStyle(fontSize: 13, color: palette.muted),
         ),
@@ -159,10 +159,10 @@ String relativeTime(DateTime? time) {
   if (time == null) return '';
   final local = time.toLocal();
   final diff = DateTime.now().difference(local);
-  if (diff.inMinutes < 1) return '刚刚';
-  if (diff.inHours < 1) return '${diff.inMinutes} 分钟前';
-  if (diff.inDays < 1) return '${diff.inHours} 小时前';
-  if (diff.inDays < 30) return '${diff.inDays} 天前';
+  if (diff.inMinutes < 1) return '방금';
+  if (diff.inHours < 1) return '${diff.inMinutes}분 전';
+  if (diff.inDays < 1) return '${diff.inHours}시간 전';
+  if (diff.inDays < 30) return '${diff.inDays}일 전';
   String two(int value) => value.toString().padLeft(2, '0');
   return '${local.year}-${two(local.month)}-${two(local.day)}';
 }

@@ -176,28 +176,28 @@ class _DetailPageState extends State<DetailPage> {
   bool get _isBook => widget.item.kind == 'book';
   String get _contentId => widget.item.seriesId ?? widget.item.id;
   String get _chapterUnit => _isVideo
-      ? '集'
+      ? '회'
       : _isManga
       ? '话'
-      : '章';
+      : '장';
 
   /// Archives header title per content kind; upstream's novel-only `图书详情`.
   String get _pageTitle => switch (widget.item.kind) {
-    'video' => '短剧详情',
-    'manju' => '漫剧详情',
-    'audio' => '听书详情',
-    'manga' => '漫画详情',
-    _ => '图书详情',
+    'video' => '숏드라마 상세',
+    'manju' => '만화극 상세',
+    'audio' => '오디오북 상세',
+    'manga' => '만화 상세',
+    _ => '도서 상세',
   };
 
   /// Source label on the identity block: the fqapp catalogue is 番茄's, and
   /// short dramas/manju/comics are not "小说".
-  String get _sourceLabel => '番茄${kindLabels[widget.item.kind] ?? '小说'}';
+  String get _sourceLabel => 'Fanqie ${kindLabels[widget.item.kind] ?? '소설'}';
 
   String get _readLabel => switch (widget.item.kind) {
-    'video' || 'manju' => _resumeIndex == null ? '开始观看' : '继续观看',
-    'audio' => _resumeIndex == null ? '开始收听' : '继续收听',
-    _ => _resumeIndex == null ? '开始阅读' : '继续阅读',
+    'video' || 'manju' => _resumeIndex == null ? '시청 시작' : '이어서 시청',
+    'audio' => _resumeIndex == null ? '듣기 시작' : '이어서 듣기',
+    _ => _resumeIndex == null ? '읽기 시작' : '이어서 읽기',
   };
 
   /// The primary pill names what it will open, e.g. `继续阅读 · 第205章`;
@@ -233,7 +233,7 @@ class _DetailPageState extends State<DetailPage> {
     if (!ShelfStore.instance.isReady) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('本地书架暂不可用，请重试')));
+      ).showSnackBar(const SnackBar(content: Text('로컬 책장을 사용할 수 없습니다. 다시 시도하세요')));
       return;
     }
     final detail = _bookDetail;
@@ -260,7 +260,7 @@ class _DetailPageState extends State<DetailPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(added ? '已加入书架' : '已移出书架'),
+        content: Text(added ? '책장에 추가했습니다' : '책장에서 제거했습니다'),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -440,7 +440,7 @@ class _DetailPageState extends State<DetailPage> {
       });
     } else {
       setState(() {
-        _reviewsError = userFacingError(extras.error ?? '书评加载失败');
+        _reviewsError = userFacingError(extras.error ?? '서평을 불러오지 못했습니다');
       });
     }
   }
@@ -575,7 +575,7 @@ class _DetailPageState extends State<DetailPage> {
   Widget _archiveHeader(BuildContext context) => SliverAppBar.medium(
     pinned: true,
     leading: IconButton(
-      tooltip: '返回',
+      tooltip: '뒤로',
       onPressed: () => Navigator.maybePop(context),
       icon: const Icon(CupertinoIcons.back),
     ),
@@ -596,14 +596,14 @@ class _DetailPageState extends State<DetailPage> {
       if (_isBook)
         IconButton(
           key: const Key('detail_action_send_to_band'),
-          tooltip: '传到手环',
+          tooltip: '밴드로 전송',
           onPressed: _allChapters.isEmpty ? null : _sendToBand,
           icon: const Icon(Icons.watch_outlined),
         ),
       if (_isBook)
         IconButton(
           key: const Key('detail_action_下载'),
-          tooltip: '缓存图书',
+          tooltip: '도서 캐시',
           onPressed: _showDownloadSheet,
           icon: Icon(
             _downloadProgress == null
@@ -631,7 +631,7 @@ class _DetailPageState extends State<DetailPage> {
     ],
   );
 
-  String get _shelfLabel => _inShelf ? '移出书架' : '加入书架';
+  String get _shelfLabel => _inShelf ? '책장에서 제거' : '책장에 추가';
 
   /// Phone body: upstream `DetailPage.build` — one scroll view with the
   /// identity block, sections and the inline catalogue, plus the bottom dock.
@@ -763,8 +763,8 @@ class _DetailPageState extends State<DetailPage> {
           const SizedBox(height: 28),
           _stateCard(
             icon: LucideIcons.file_question_mark,
-            title: '暂不支持此内容类型',
-            message: '可以返回继续发现其他故事。',
+            title: '이 콘텐츠 유형은 아직 지원되지 않습니다',
+            message: '돌아가서 다른 이야기를 계속 찾아보세요.',
           ),
         ] else if (_loading) ...[
           const SizedBox(height: 28),
@@ -773,12 +773,12 @@ class _DetailPageState extends State<DetailPage> {
             width: double.infinity,
             child: LoadingSkeleton(
               layout: SkeletonLayout.detail,
-              label: '正在加载书籍与目录',
+              label: '책과 목차를 불러오는 중',
             ),
           ),
           const SizedBox(height: 18),
           AppText(
-            '正在加载书籍与目录',
+            '책과 목차를 불러오는 중',
             style: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
           ),
         ] else ...[
@@ -825,7 +825,7 @@ class _DetailPageState extends State<DetailPage> {
           if (_directoryError != null)
             DetailInlineError(message: _directoryError!, onRetry: _load)
           else if (_allChapters.isEmpty)
-            AppText('暂无章节', style: TextStyle(color: scheme.onSurfaceVariant)),
+            AppText('챕터가 없습니다', style: TextStyle(color: scheme.onSurfaceVariant)),
         ],
       ],
     );
@@ -834,7 +834,7 @@ class _DetailPageState extends State<DetailPage> {
   /// `5 卷 · 146 章` — the one place the catalogue count appears.
   String get _directoryCountLabel {
     final volumes = _volumes.where((volume) => volume.title.isNotEmpty).length;
-    return '${volumes > 0 ? '$volumes 卷 · ' : ''}${_allChapters.length} $_chapterUnit';
+    return '${volumes > 0 ? '$volumes권 · ' : ''}${_allChapters.length} $_chapterUnit';
   }
 
   /// fqapp keeps its readout (`23 / 146` + `已读 16% · 3 天前`) beside the
@@ -850,8 +850,8 @@ class _DetailPageState extends State<DetailPage> {
       total: _allChapters.length,
       percent: percent,
       label: time == null || time.isEmpty
-          ? '已读 $percent%'
-          : '已读 $percent% · $time',
+          ? '$percent% 읽음'
+          : '$percent% 읽음 · $time',
     );
   }
 
@@ -930,7 +930,7 @@ class _DetailPageState extends State<DetailPage> {
             ),
             icon: Icon(homeKindIcon(widget.item.kind), size: 18),
             label: Text(
-              _opening ? '正在打开…' : _readBarLabel,
+              _opening ? '여는 중…' : _readBarLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -965,7 +965,7 @@ class _DetailPageState extends State<DetailPage> {
                       minimumSize: const Size.fromHeight(44),
                     ),
                     icon: const Icon(LucideIcons.download, size: 16),
-                    label: Text(_downloadProgress == null ? '下载' : '下载中'),
+                    label: Text(_downloadProgress == null ? '다운로드' : '다운로드 중'),
                   ),
                 ),
               ],
@@ -1001,8 +1001,8 @@ class _DetailPageState extends State<DetailPage> {
     Widget content() => !_supported
         ? _stateCard(
             icon: LucideIcons.file_question_mark,
-            title: '暂不支持此内容类型',
-            message: '可以返回继续发现其他故事。',
+            title: '이 콘텐츠 유형은 아직 지원되지 않습니다',
+            message: '돌아가서 다른 이야기를 계속 찾아보세요.',
           )
         : _loading
         ? _loadingView(palette)
@@ -1124,11 +1124,11 @@ class _DetailPageState extends State<DetailPage> {
     if (time == null) return null;
     final date = DateTime.fromMillisecondsSinceEpoch(time);
     final diff = DateTime.now().difference(date);
-    if (diff.isNegative || diff.inMinutes < 1) return '刚刚';
-    if (diff.inHours < 1) return '${diff.inMinutes} 分钟前';
-    if (diff.inDays < 1) return '${diff.inHours} 小时前';
-    if (diff.inDays < 7) return '${diff.inDays} 天前';
-    return '${date.month}月${date.day}日';
+    if (diff.isNegative || diff.inMinutes < 1) return '방금';
+    if (diff.inHours < 1) return '${diff.inMinutes}분 전';
+    if (diff.inDays < 1) return '${diff.inHours}시간 전';
+    if (diff.inDays < 7) return '${diff.inDays}일 전';
+    return '${date.month}월 ${date.day}일';
   }
 
   Widget _introSection(HomePalette palette, {bool desktop = false}) {
@@ -1136,7 +1136,7 @@ class _DetailPageState extends State<DetailPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (_detailError != null) ...[
-          const DetailSectionHeader(title: '简介'),
+          const DetailSectionHeader(title: '소개'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: homeGutter),
             child: DetailInlineError(message: _detailError!, onRetry: _load),
@@ -1159,8 +1159,8 @@ class _DetailPageState extends State<DetailPage> {
   /// `完结 共820章 · 全部 ›` — the one place the chapter count appears.
   String get _directoryTrailing {
     final status = _bookDetail?.statusLabel ?? '';
-    final count = '共${_allChapters.length}$_chapterUnit';
-    return '${status.isEmpty ? '' : '$status '}$count · 全部';
+    final count = '총 ${_allChapters.length}$_chapterUnit';
+    return '${status.isEmpty ? '' : '$status '}$count · 전체';
   }
 
   /// The newest chapter for the hero's `更新至 …` line: the payload's own
@@ -1184,9 +1184,9 @@ class _DetailPageState extends State<DetailPage> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!flush)
-            const DetailSectionHeader(title: '书评')
+            const DetailSectionHeader(title: '서평')
           else
-            ArchiveSection(title: '书评', code: '03 / REVIEWS', subtitle: ''),
+            ArchiveSection(title: '서평', code: '03 / REVIEWS', subtitle: ''),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: flush ? 0 : homeGutter),
             child: DetailInlineError(
@@ -1237,7 +1237,7 @@ class _DetailPageState extends State<DetailPage> {
   }
 
   Widget _desktopSectionTabs(HomePalette palette) {
-    const labels = ['简介', '目录', '评论'];
+    const labels = ['소개', '목차', '댓글'];
     return Row(
       children: [
         for (var i = 0; i < labels.length; i++)
@@ -1282,7 +1282,7 @@ class _DetailPageState extends State<DetailPage> {
   Widget _emptyReviews(HomePalette palette) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 24),
     child: Text(
-      '还没有读者评论',
+      '아직 독자 댓글이 없습니다',
       style: TextStyle(color: palette.muted, fontSize: 13),
     ),
   );
@@ -1294,7 +1294,7 @@ class _DetailPageState extends State<DetailPage> {
       Padding(
         padding: const EdgeInsets.fromLTRB(homeGutter, 18, homeGutter, 24),
         child: Text(
-          '正在加载书籍与目录',
+          '책과 목차를 불러오는 중',
           style: TextStyle(color: palette.muted, fontSize: 13),
         ),
       ),
@@ -1443,7 +1443,7 @@ class _DetailPageState extends State<DetailPage> {
     final cache = widget.chapterCache ?? ChapterCacheStore.instance;
     unawaited(
       _startWholeBookDownload(cache).catchError((Object _) {
-        if (mounted) _snack('缓存未能开始，请重试');
+        if (mounted) _snack('캐시를 시작하지 못했습니다. 다시 시도하세요');
       }),
     );
   }
@@ -1469,7 +1469,7 @@ class _DetailPageState extends State<DetailPage> {
       }
     }
     if (startIndex < 0) {
-      _snack('已全部缓存');
+      _snack('모두 캐시됨');
       return;
     }
     final count = _allChapters.length - startIndex;
@@ -1513,12 +1513,12 @@ class _DetailPageState extends State<DetailPage> {
               DetailSheetOption(
                 key: const Key('detail_download_all'),
                 icon: LucideIcons.download,
-                title: '整本下载',
+                title: '전체 다운로드',
                 subtitle: progress != null
-                    ? '下载中 ${progress.completed}/${progress.total}'
+                    ? '다운로드 중 ${progress.completed}/${progress.total}'
                     : (_allChapters.isEmpty
-                          ? '目录加载中'
-                          : '缓存全部 ${_allChapters.length}$_chapterUnit'),
+                          ? '목차 불러오는 중'
+                          : '전체 캐시 ${_allChapters.length}$_chapterUnit'),
                 enabled: _allChapters.isNotEmpty,
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -1528,8 +1528,8 @@ class _DetailPageState extends State<DetailPage> {
               DetailSheetOption(
                 key: const Key('detail_download_cached'),
                 icon: LucideIcons.book_open,
-                title: '离线缓存',
-                subtitle: cached ? '用本地整本缓存直接阅读' : '暂无本地缓存',
+                title: '오프라인 캐시',
+                subtitle: cached ? '로컬 전체 캐시로 바로 읽기' : '로컬 캐시가 없습니다',
                 enabled: cached,
                 onTap: () {
                   Navigator.pop(sheetContext);
@@ -1680,8 +1680,8 @@ class _DetailPageState extends State<DetailPage> {
           (index) => _cachedChapterIds.contains(_allChapters[index].itemId),
         )
         .length;
-    if (count == 0) return '未缓存';
-    return count == list.length ? '已缓存' : '已缓存 $count / ${list.length}';
+    if (count == 0) return '캐시 안 됨';
+    return count == list.length ? '캐시됨' : '캐시됨 $count / ${list.length}';
   }
 
   /// Flips the inline catalogue and persists the choice, like upstream's
@@ -1700,7 +1700,7 @@ class _DetailPageState extends State<DetailPage> {
     if (!saved) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('目录顺序保存失败，请重试'),
+          content: Text('목차 순서 저장에 실패했습니다. 다시 시도하세요'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -1735,7 +1735,7 @@ class _DetailPageState extends State<DetailPage> {
           saved?['chapterId'] != null &&
           restored == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('导入的章节暂不在当前目录中，请在目录中选择可阅读章节')),
+          const SnackBar(content: Text('가져온 챕터가 현재 목차에 없습니다. 목차에서 읽을 수 있는 챕터를 선택하세요')),
         );
         return;
       }
@@ -1855,7 +1855,7 @@ class _DetailPageState extends State<DetailPage> {
     if (!opened && mounted) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('缓存已失效，请联网后重试')));
+      ).showSnackBar(const SnackBar(content: Text('캐시가 만료되었습니다. 인터넷에 연결한 후 다시 시도하세요')));
     }
   }
 }

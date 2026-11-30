@@ -51,11 +51,11 @@ class _SeriesDetailIntroSectionState extends State<SeriesDetailIntroSection> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const SeriesSectionHeader(title: '简介'),
+          const SeriesSectionHeader(title: '소개'),
           if (widget.loading)
             const SeriesDetailSkeleton()
           else if (widget.failed)
-            SeriesRetryInline(message: '详情加载失败', onRetry: widget.onRetry)
+            SeriesRetryInline(message: '상세 정보를 불러오지 못했습니다', onRetry: widget.onRetry)
           else ...[
             if (hasIntro) _intro(palette),
             if (hasCast) ...[const SizedBox(height: 10), _castRow(palette)],

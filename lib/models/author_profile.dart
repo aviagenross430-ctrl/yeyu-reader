@@ -35,9 +35,9 @@ class AuthorWork {
   bool get finished => creationStatus == 0;
 
   String get statusLabel => switch (creationStatus) {
-    0 => '完结',
-    1 => '连载中',
-    4 => '停更',
+    0 => '완결',
+    1 => '연재 중',
+    4 => '휴재',
     _ => '',
   };
 
@@ -110,10 +110,10 @@ class AuthorProfile {
   String get followerLabel {
     if (followerCount <= 0) return '';
     final formatted = formatCounter('$followerCount');
-    return formatted.isEmpty || formatted == '0' ? '' : '$formatted粉丝';
+    return formatted.isEmpty || formatted == '0' ? '' : '$formatted명 팔로워';
   }
 
-  String get workCountLabel => workCount > 0 ? '$workCount 部作品' : '';
+  String get workCountLabel => workCount > 0 ? '작품 $workCount개' : '';
 
   /// Reads the profile payload. Accepts the `{code, data}` envelope; a business
   /// error yields [empty].

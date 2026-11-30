@@ -90,15 +90,15 @@ class BandBookLink {
     try {
       final result = await _methods.invokeMapMethod<String, dynamic>('connect');
       final id = result?['id'] as String? ?? '';
-      final name = result?['name'] as String? ?? '手环';
+      final name = result?['name'] as String? ?? '밴드';
       if (id.isEmpty) {
-        throw const BandBookException('未能读取手环信息，请重试');
+        throw const BandBookException('밴드 정보를 읽지 못했습니다. 다시 시도하세요');
       }
       return BandDevice(id: id, name: name);
     } on PlatformException catch (error) {
-      throw BandBookException(error.message ?? '连接手环失败');
+      throw BandBookException(error.message ?? '밴드 연결에 실패했습니다');
     } on MissingPluginException {
-      throw const BandBookException('当前平台不支持手环传书（仅 Android）');
+      throw const BandBookException('현재 플랫폼은 밴드 책 전송을 지원하지 않습니다 (Android만 지원)');
     }
   }
 
@@ -117,9 +117,9 @@ class BandBookLink {
     try {
       await _methods.invokeMethod<void>('send', {'message': jsonEncode(message)});
     } on PlatformException catch (error) {
-      throw BandBookException(error.message ?? '消息发送失败');
+      throw BandBookException(error.message ?? '메시지 전송에 실패했습니다');
     } on MissingPluginException {
-      throw const BandBookException('当前平台不支持手环传书（仅 Android）');
+      throw const BandBookException('현재 플랫폼은 밴드 책 전송을 지원하지 않습니다 (Android만 지원)');
     }
   }
 

@@ -124,7 +124,7 @@ class RpkZip {
     var p = cdOffset;
     for (var i = 0; i < count; i++) {
       if (view.getUint32(p, Endian.little) != _cdSignature) {
-        throw const FormatException('中央目录记录损坏');
+        throw const FormatException('중앙 디렉터리 레코드가 손상되었습니다');
       }
       final verMade = view.getUint16(p + 4, Endian.little);
       final verNeed = view.getUint16(p + 6, Endian.little);
@@ -173,7 +173,7 @@ class RpkZip {
       p += 46 + nameLen + extraLen + commentLength;
     }
     if (p - cdOffset != cdSize) {
-      throw const FormatException('中央目录长度与外层记录不一致');
+      throw const FormatException('중앙 디렉터리 길이가 외부 레코드와 일치하지 않습니다');
     }
     return RpkZip(bytes, entries, comment, eocd);
   }
@@ -185,14 +185,14 @@ class RpkZip {
       if (view.getUint32(off, Endian.little) == _eocdSignature) return off;
       off--;
     }
-    throw const FormatException('不是有效的 zip/rpk：找不到 EOCD');
+    throw const FormatException('유효한 zip/rpk가 아닙니다: EOCD를 찾을 수 없습니다');
   }
 
   /// 原样的 local header（含文件名与 extra）。
   Uint8List rawLocalHeader(RpkEntry e) {
     final view = ByteData.sublistView(bytes);
     if (view.getUint32(e.lfhOffset, Endian.little) != _lfhSignature) {
-      throw FormatException('local header 损坏: ${e.name}');
+      throw FormatException('local header 손상: ${e.name}');
     }
     final nameLen = view.getUint16(e.lfhOffset + 26, Endian.little);
     final extraLen = view.getUint16(e.lfhOffset + 28, Endian.little);
@@ -204,7 +204,7 @@ class RpkZip {
   Uint8List rawCompressed(RpkEntry e) {
     final view = ByteData.sublistView(bytes);
     if (view.getUint32(e.lfhOffset, Endian.little) != _lfhSignature) {
-      throw FormatException('local header 损坏: ${e.name}');
+      throw FormatException('local header 손상: ${e.name}');
     }
     final nameLen = view.getUint16(e.lfhOffset + 26, Endian.little);
     final extraLen = view.getUint16(e.lfhOffset + 28, Endian.little);

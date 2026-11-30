@@ -92,7 +92,7 @@ class AudioRealBookRow extends StatelessWidget {
               const SizedBox(width: 12),
               HomePressable(
                 key: const Key('audio_real_swap'),
-                semanticLabel: '书籍简介',
+                semanticLabel: '책 소개',
                 onTap: onSwap!,
                 borderRadius: Md3Shape.extraSmallRadius,
                 child: Container(
@@ -148,14 +148,14 @@ class AudioRealListenAlong extends StatelessWidget {
         0,
       ),
       child: Semantics(
-        label: '边听边读',
+        label: '들으면서 읽기',
         button: true,
         enabled: onTap != null,
         excludeSemantics: true,
         onTap: onTap,
         child: HomePressable(
           key: const Key('audio_real_read_along'),
-          semanticLabel: '边听边读',
+          semanticLabel: '들으면서 읽기',
           onTap: onTap ?? () {},
           borderRadius: Md3Shape.smallRadius,
           child: Container(
@@ -168,7 +168,7 @@ class AudioRealListenAlong extends StatelessWidget {
             child: Row(
               children: [
                 Text(
-                  '边听边读',
+                  '들으면서 읽기',
                   style: TextStyle(
                     color: onTap == null ? theme.muted : theme.ink,
                     fontSize: titleFontSize,
@@ -274,7 +274,7 @@ class AudioRealSubtitle extends StatelessWidget {
                         // 整块有 24dp 渐隐，状态文案避开它。
                         padding: const EdgeInsets.only(top: fadeExtent),
                         child: Text(
-                          '本章暂无同步字幕',
+                          '이 챕터에는 동기화된 자막이 없습니다',
                           key: const Key('audio_real_subtitle_status'),
                           style: TextStyle(color: theme.ink, fontSize: 16),
                         ),
@@ -337,14 +337,14 @@ class _AudioRealExpandTag extends StatelessWidget {
     final theme = AudioPageThemeScope.of(context);
     return HomePressable(
       key: const Key('audio_real_subtitle_expand'),
-      semanticLabel: '展开全文',
+      semanticLabel: '전체 펼치기',
       onTap: onTap ?? () {},
       borderRadius: Md3Shape.extraSmallRadius,
       child: CustomPaint(
         painter: _CornerBracketPainter(color: theme.ink.withValues(alpha: 0.7)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-          child: Text('展开', style: TextStyle(color: theme.ink, fontSize: 12)),
+          child: Text('펼치기', style: TextStyle(color: theme.ink, fontSize: 12)),
         ),
       ),
     );

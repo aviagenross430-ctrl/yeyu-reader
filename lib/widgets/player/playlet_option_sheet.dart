@@ -22,7 +22,7 @@ Future<double?> showPlayletRateSheet(
   dark: dark,
   child: PlayletOptionSheet<double>(
     sheetKey: 'player-rate-sheet',
-    title: '倍速',
+    title: '배속',
     dark: dark,
     isSelected: (value) => value == rate,
     options: [
@@ -46,7 +46,7 @@ Future<EpisodeVariant?> showPlayletQualitySheet(
   dark: dark,
   child: PlayletOptionSheet<EpisodeVariant>(
     sheetKey: 'player-quality-sheet',
-    title: '清晰度',
+    title: '화질',
     dark: dark,
     isSelected: (variant) => variant.url == currentUrl,
     options: [

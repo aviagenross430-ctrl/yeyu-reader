@@ -72,7 +72,7 @@ class _AuthorPageState extends State<AuthorPage> {
       setState(() {
         _profile = profile;
         _loading = false;
-        _error = profile.isEmpty ? '作者信息不可用' : null;
+        _error = profile.isEmpty ? '작가 정보를 사용할 수 없습니다' : null;
       });
     } catch (error) {
       if (!mounted || generation != _generation) return;
@@ -88,7 +88,7 @@ class _AuthorPageState extends State<AuthorPage> {
 
   @override
   Widget build(BuildContext context) => ArchiveFeaturePage(
-    title: '作者作品',
+    title: '작가의 작품',
     code: 'AUTHOR / WORKS',
     child: Builder(builder: _body),
   );
@@ -114,11 +114,11 @@ class _AuthorPageState extends State<AuthorPage> {
               width: double.infinity,
               child: LoadingSkeleton(
                 layout: SkeletonLayout.detail,
-                label: '正在加载作者',
+                label: '작가를 불러오는 중',
               ),
             ),
             SizedBox(height: 18),
-            AppText('正在加载作者信息'),
+            AppText('작가 정보를 불러오는 중'),
           ],
         ),
       );
@@ -130,12 +130,12 @@ class _AuthorPageState extends State<AuthorPage> {
         padding: padding,
         child: ContentNotice(
           icon: CupertinoIcons.person_crop_circle,
-          title: '作者信息不可用',
+          title: '작가 정보를 사용할 수 없습니다',
           message: error,
           secondaryAction: TextButton(
             key: const Key('author_retry'),
             onPressed: _load,
-            child: const AppText('重试'),
+            child: const AppText('재시도'),
           ),
         ),
       );
@@ -156,7 +156,7 @@ class _AuthorPageState extends State<AuthorPage> {
               child: ContentNotice(
                 key: const Key('author_empty'),
                 icon: CupertinoIcons.book,
-                title: '暂无可展示的作品',
+                title: '표시할 작품이 없습니다',
               ),
             ),
           )
@@ -165,9 +165,9 @@ class _AuthorPageState extends State<AuthorPage> {
             padding: padding.copyWith(top: 28, bottom: 10),
             sliver: SliverToBoxAdapter(
               child: ArchiveSection(
-                title: '全部作品',
+                title: '전체 작품',
                 code: '02 / ARCHIVE INDEX',
-                subtitle: '${works.length} 部作品',
+                subtitle: '작품 ${works.length}개',
               ),
             ),
           ),
@@ -193,7 +193,7 @@ class _AuthorPageState extends State<AuthorPage> {
       if (profile.followerLabel.isNotEmpty) profile.followerLabel,
       if (profile.workCountLabel.isNotEmpty) profile.workCountLabel,
       if (profile.works.isNotEmpty && profile.workCount == 0)
-        '${profile.works.length} 部作品',
+        '작품 ${profile.works.length}개',
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

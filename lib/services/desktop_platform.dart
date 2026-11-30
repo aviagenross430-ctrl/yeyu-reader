@@ -90,7 +90,7 @@ class DesktopPlatform with WindowListener {
           min(440, available.height),
         ),
         center: true,
-        title: '页屿',
+        title: '예위',
       ),
       () async {
         await windowManager.show();
@@ -261,7 +261,7 @@ class DesktopPlatform with WindowListener {
           return null;
         }
         if (host == null) {
-          throw PlatformException(code: 'player_closed', message: '播放器已关闭');
+          throw PlatformException(code: 'player_closed', message: '플레이어가 종료되었습니다');
         }
         await host.command(method, args);
         return null;
@@ -277,7 +277,7 @@ class DesktopPlatform with WindowListener {
             ['txt'],
           );
           if (path == null) {
-            throw PlatformException(code: 'cancelled', message: '已取消保存');
+            throw PlatformException(code: 'cancelled', message: '저장이 취소되었습니다');
           }
           return {'path': path, 'public': true};
         }
@@ -289,7 +289,7 @@ class DesktopPlatform with WindowListener {
         if (method == 'login') {
           final context = navigatorKey.currentContext;
           if (context == null) {
-            throw PlatformException(code: 'not_ready', message: '窗口尚未就绪');
+            throw PlatformException(code: 'not_ready', message: '창이 아직 준비되지 않았습니다');
           }
           return DesktopLogin.open(context);
         }
@@ -318,7 +318,7 @@ class DesktopPlatform with WindowListener {
         return {
           'defaultEngine': 'windows',
           'engines': [
-            {'package': 'windows', 'label': 'Windows 默认语音'},
+            {'package': 'windows', 'label': 'Windows 기본 음성'},
             if (voices is List)
               for (final voice in voices)
                 if (voice is Map && voice['name'] is String)
@@ -354,7 +354,7 @@ class DesktopPlatform with WindowListener {
         if (result == 0) {
           throw PlatformException(
             code: 'tts_failed',
-            message: 'Windows 语音不可用，请安装中文语音',
+            message: 'Windows 음성을 사용할 수 없습니다. 중국어 음성을 설치하세요',
           );
         }
         return null;
@@ -400,12 +400,12 @@ class DesktopPlatform with WindowListener {
       case 'pickFont':
         final file = await openFile(
           acceptedTypeGroups: [
-            const XTypeGroup(label: '字体', extensions: ['ttf', 'otf', 'ttc']),
+            const XTypeGroup(label: '글꼴', extensions: ['ttf', 'otf', 'ttc']),
           ],
         );
         if (file == null) return null;
         if (await file.length() > 32 * 1024 * 1024) {
-          throw PlatformException(code: 'file_size', message: '字体不能超过 32 MB');
+          throw PlatformException(code: 'file_size', message: '글꼴은 32 MB를 넘을 수 없습니다');
         }
         final root = await getApplicationSupportDirectory();
         final fonts = await Directory(
@@ -447,7 +447,7 @@ class DesktopPlatform with WindowListener {
   ) async {
     final location = await getSaveLocation(
       suggestedName: _safeName(name),
-      acceptedTypeGroups: [XTypeGroup(label: '文件', extensions: extensions)],
+      acceptedTypeGroups: [XTypeGroup(label: '파일', extensions: extensions)],
     );
     if (location == null) return null;
     await XFile.fromData(bytes, name: name).saveTo(location.path);
@@ -471,12 +471,12 @@ class DesktopPlatform with WindowListener {
       case 'openBackup':
         final selected = await openFile(
           acceptedTypeGroups: [
-            const XTypeGroup(label: '备份文件', extensions: ['json']),
+            const XTypeGroup(label: '백업 파일', extensions: ['json']),
           ],
         );
         if (selected == null) return null;
         if (await selected.length() > 128 * 1024 * 1024) {
-          throw PlatformException(code: 'file_size', message: '备份文件过大');
+          throw PlatformException(code: 'file_size', message: '백업 파일이 너무 큽니다');
         }
         return selected.readAsBytes();
       case 'storeFanqieCapture':
@@ -505,7 +505,7 @@ class DesktopPlatform with WindowListener {
       case 'readFanqieCapturePart':
         final name = args['name'] as String;
         if (!_validPart(name)) {
-          throw PlatformException(code: 'invalid_part', message: '分卷名称无效');
+          throw PlatformException(code: 'invalid_part', message: '분할 파일 이름이 유효하지 않습니다');
         }
         final root = await _captureDirectory();
         final file = File('${root.path}/$name');
@@ -538,7 +538,7 @@ class DesktopPlatform with WindowListener {
     );
     if (file == null) return null;
     if (await file.length() > 32 * 1024 * 1024) {
-      throw PlatformException(code: 'file_size', message: '书籍不能超过 32 MB');
+      throw PlatformException(code: 'file_size', message: '책은 32 MB를 넘을 수 없습니다');
     }
     final bytes = await file.readAsBytes();
     return {
@@ -581,10 +581,10 @@ String decodeDesktopText(Uint8List bytes) {
     Pointer<Uint16> output = nullptr;
     try {
       final length = convert(54936, 0, input, bytes.length, nullptr, 0);
-      if (length == 0) throw const FormatException('无法识别 TXT 编码');
+      if (length == 0) throw const FormatException('TXT 인코딩을 인식할 수 없습니다');
       output = calloc<Uint16>(length);
       if (convert(54936, 0, input, bytes.length, output, length) == 0) {
-        throw const FormatException('无法读取 TXT');
+        throw const FormatException('TXT를 읽을 수 없습니다');
       }
       return String.fromCharCodes(output.asTypedList(length));
     } finally {
@@ -613,7 +613,7 @@ class _DesktopPlayer {
       player.stream.width.listen((_) => _size()),
       player.stream.height.listen((_) => _size()),
       player.stream.error.listen(
-        (_) => event('error', {'message': '媒体播放失败，请重试或切换清晰度'}),
+        (_) => event('error', {'message': '미디어 재생에 실패했습니다. 다시 시도하거나 화질을 바꾸세요'}),
       ),
     ]);
     unawaited(
@@ -651,7 +651,7 @@ class _DesktopPlayer {
       emit({'playerId': id, 'type': 'created', 'value': id});
       _size();
     } catch (error) {
-      if (!ready.isCompleted) ready.completeError(StateError('无法打开媒体'));
+      if (!ready.isCompleted) ready.completeError(StateError('미디어를 열 수 없습니다'));
       final value = desktopOpenFailure(id, error);
       if (!disposed) {
         emit({'playerId': id, 'type': 'error', 'value': value});

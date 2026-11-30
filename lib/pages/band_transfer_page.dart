@@ -98,7 +98,7 @@ class BandTransferSession extends ChangeNotifier {
     _total = books.length;
     results.clear();
     currentTitle = null;
-    phaseLabel = '连接手环';
+    phaseLabel = '밴드 연결';
     notifyListeners();
 
     final transfer = BandBookTransfer.shared;
@@ -108,7 +108,7 @@ class BandTransferSession extends ChangeNotifier {
         await transfer.connect(reuse: true);
       }
       if (!transfer.state.connected) {
-        final error = transfer.state.error ?? '手环未连接';
+        final error = transfer.state.error ?? '밴드가 연결되지 않았습니다';
         for (final book in books) {
           results.add(
             BandTransferResult(
@@ -126,13 +126,13 @@ class BandTransferSession extends ChangeNotifier {
             BandTransferResult(
               title: book.title,
               outcome: BandTransferOutcome.skipped,
-              message: '已取消',
+              message: '취소됨',
             ),
           );
           continue;
         }
         currentTitle = book.title;
-        phaseLabel = '准备';
+        phaseLabel = '준비';
         notifyListeners();
         results.add(await _runOne(book, options, remote));
         notifyListeners();
@@ -164,7 +164,7 @@ class BandTransferSession extends ChangeNotifier {
     // 「有更新先下载再传」：网络目录比本地新时先补到手机，手环才能拿到
     // 新章节。检测失败（离线 / 非缓存书）不阻塞，用手上章节继续。
     if (options.updateFirst) {
-      phaseLabel = '检查更新';
+      phaseLabel = '업데이트 확인';
       notifyListeners();
       try {
         final info = await BookUpdateService().check(
@@ -172,7 +172,7 @@ class BandTransferSession extends ChangeNotifier {
           title: current.title,
         );
         if (info.hasPending) {
-          phaseLabel = '下载更新 ${info.pending.length} 章';
+          phaseLabel = '${info.pending.length}개 챕터 업데이트 다운로드';
           notifyListeners();
           await BookUpdateService().downloadPending(info);
           final books = await BandBookCatalog().load();
@@ -188,11 +188,11 @@ class BandTransferSession extends ChangeNotifier {
       return BandTransferResult(
         title: current.title,
         outcome: BandTransferOutcome.skipped,
-        message: '已取消',
+        message: '취소됨',
       );
     }
 
-    phaseLabel = '查询手环进度';
+    phaseLabel = '밴드 진행 상황 조회';
     notifyListeners();
     final status = await remote.status(current.title);
     final missing = status.missingFrom(current.chapters.length);
@@ -205,7 +205,7 @@ class BandTransferSession extends ChangeNotifier {
           return BandTransferResult(
             title: current.title,
             outcome: BandTransferOutcome.skipped,
-            message: '手环上已是最新',
+            message: '밴드에 이미 최신 상태입니다',
           );
         }
         chapters = missing;
@@ -216,7 +216,7 @@ class BandTransferSession extends ChangeNotifier {
           return BandTransferResult(
             title: current.title,
             outcome: BandTransferOutcome.skipped,
-            message: '手环上已是最新',
+            message: '밴드에 이미 최신 상태입니다',
           );
         } else {
           chapters = missing;
@@ -227,11 +227,11 @@ class BandTransferSession extends ChangeNotifier {
       return BandTransferResult(
         title: current.title,
         outcome: BandTransferOutcome.skipped,
-        message: '已取消',
+        message: '취소됨',
       );
     }
 
-    phaseLabel = '传输';
+    phaseLabel = '전송';
     notifyListeners();
     final ok = await transfer.sendBook(
       title: current.title,
@@ -247,20 +247,20 @@ class BandTransferSession extends ChangeNotifier {
       return BandTransferResult(
         title: current.title,
         outcome: BandTransferOutcome.success,
-        message: chapters == null ? '整本已送达' : '已补 ${chapters.length} 章',
+        message: chapters == null ? '전체 전송 완료' : '${chapters.length} 챕터 보충됨',
       );
     }
     if (_cancelRequested) {
       return BandTransferResult(
         title: current.title,
         outcome: BandTransferOutcome.skipped,
-        message: '已取消',
+        message: '취소됨',
       );
     }
     return BandTransferResult(
       title: current.title,
       outcome: BandTransferOutcome.failed,
-      message: transfer.state.error ?? '传输失败',
+      message: transfer.state.error ?? '전송 실패',
     );
   }
 }
@@ -442,14 +442,14 @@ class _BandTransferPageState extends State<BandTransferPage> {
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('传书传输'),
+            title: const Text('책 전송'),
             actions: [
               if (_selected.isNotEmpty)
                 Center(
                   child: Padding(
                     padding: const EdgeInsets.only(right: Md3Dimens.compactMargin),
                     child: Text(
-                      '已选 ${_selected.length} 本',
+                      '${_selected.length}권 선택됨',
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.primary,
                       ),
@@ -472,17 +472,17 @@ class _BandTransferPageState extends State<BandTransferPage> {
                     const SizedBox(height: Md3Dimens.gutter * 2),
                     md3SectionHeader(
                       context,
-                      '选择书目',
+                      '도서 선택',
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           TextButton(
                             onPressed: _books.isEmpty ? null : _selectAll,
-                            child: const Text('全选'),
+                            child: const Text('전체 선택'),
                           ),
                           TextButton(
                             onPressed: _books.isEmpty ? null : _invertSelection,
-                            child: const Text('反选'),
+                            child: const Text('선택 반전'),
                           ),
                         ],
                       ),
@@ -490,7 +490,7 @@ class _BandTransferPageState extends State<BandTransferPage> {
                     const SizedBox(height: Md3Dimens.gutter),
                     if (_books.isEmpty)
                       const _EmptyHint(
-                        text: '还没有可传的书。\n先在小说的详情页下载章节，或导入本地 TXT / EPUB。',
+                        text: '전송할 수 있는 책이 아직 없습니다.\n먼저 소설 상세 화면에서 챕터를 다운로드하거나 로컬 TXT / EPUB을 가져오세요.',
                       )
                     else
                       for (final entry in _books)
@@ -506,16 +506,16 @@ class _BandTransferPageState extends State<BandTransferPage> {
                           ),
                         ),
                     const SizedBox(height: Md3Dimens.gutter),
-                    md3SectionHeader(context, '传输进度'),
+                    md3SectionHeader(context, '전송 진행률'),
                     const SizedBox(height: Md3Dimens.gutter),
                     _buildProgress(context),
                     if (session.results.isNotEmpty) ...[
                       const SizedBox(height: Md3Dimens.gutter * 2),
                       md3SectionHeader(
                         context,
-                        '传输结果',
+                        '전송 결과',
                         trailing: Text(
-                          '${session.results.length} 本',
+                          '${session.results.length}권',
                           style: theme.textTheme.labelMedium?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                           ),
@@ -548,7 +548,7 @@ class _BandTransferPageState extends State<BandTransferPage> {
                 children: [
                   Expanded(
                     child: Text(
-                      _selected.isEmpty ? '未选择书目' : '已选 ${_selected.length} 本',
+                      _selected.isEmpty ? '선택된 도서 없음' : '${_selected.length}권 선택됨',
                       style: theme.textTheme.labelLarge?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -567,10 +567,10 @@ class _BandTransferPageState extends State<BandTransferPage> {
                         : const Icon(Icons.send),
                     label: Text(
                       session.running
-                          ? '取消传输'
+                          ? '전송 취소'
                           : busy
-                          ? '传输中'
-                          : '开始传输',
+                          ? '전송 중'
+                          : '전송 시작',
                     ),
                   ),
                 ],
@@ -592,16 +592,16 @@ class _BandTransferPageState extends State<BandTransferPage> {
             value: _autoRetry,
             onChanged: _setAutoRetry,
             secondary: const Icon(Icons.restart_alt),
-            title: const Text('自动重试断线续传'),
-            subtitle: const Text('连接中断后自动重连，从断点接着传'),
+            title: const Text('끊김 시 자동 재시도 및 이어 전송'),
+            subtitle: const Text('연결이 끊기면 자동으로 다시 연결해 중단된 지점부터 이어서 전송합니다'),
           ),
           const Divider(height: 1),
           SwitchListTile(
             value: _updateFirst,
             onChanged: _setUpdateFirst,
             secondary: const Icon(Icons.download_for_offline_outlined),
-            title: const Text('有更新先下载再传'),
-            subtitle: const Text('传书前先把网络新章节补到手机'),
+            title: const Text('업데이트가 있으면 먼저 다운로드 후 전송'),
+            subtitle: const Text('책을 전송하기 전에 온라인의 새 챕터를 휴대폰에 먼저 받아 둡니다'),
           ),
           const Divider(height: 1),
           Padding(
@@ -614,16 +614,16 @@ class _BandTransferPageState extends State<BandTransferPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('传书范围', style: theme.textTheme.titleSmall),
+                Text('전송 범위', style: theme.textTheme.titleSmall),
                 const SizedBox(height: Md3Dimens.gutter),
                 SegmentedButton<BandPushMode>(
                   segments: const [
-                    ButtonSegment(value: BandPushMode.auto, label: Text('自动')),
+                    ButtonSegment(value: BandPushMode.auto, label: Text('자동')),
                     ButtonSegment(
                       value: BandPushMode.increment,
-                      label: Text('仅增量'),
+                      label: Text('증분만'),
                     ),
-                    ButtonSegment(value: BandPushMode.full, label: Text('整本')),
+                    ButtonSegment(value: BandPushMode.full, label: Text('전체')),
                   ],
                   selected: {_mode},
                   onSelectionChanged: (selection) =>
@@ -633,10 +633,10 @@ class _BandTransferPageState extends State<BandTransferPage> {
                 Text(
                   switch (_mode) {
                     BandPushMode.auto =>
-                      '自动：手环上没传过就整本传，传过就只补缺的章节。',
+                      '자동: 밴드에 전송한 적이 없으면 전체를, 있으면 없는 챕터만 보충합니다.',
                     BandPushMode.increment =>
-                      '仅增量：只传手环缺失的章节，不重传已有章节。',
-                    BandPushMode.full => '整本：忽略手环状态，整本重传全部章节。',
+                      '증분만: 밴드에 없는 챕터만 전송하고 이미 있는 챕터는 다시 보내지 않습니다.',
+                    BandPushMode.full => '전체: 밴드 상태를 무시하고 모든 챕터를 다시 전송합니다.',
                   },
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -661,14 +661,14 @@ class _BandTransferPageState extends State<BandTransferPage> {
     final String title;
     if (busy) {
       title = state.label.isEmpty
-          ? (session.currentTitle ?? '传输中')
+          ? (session.currentTitle ?? '전송 중')
           : state.label;
     } else if (session.running) {
       title = session.currentTitle == null
           ? session.phaseLabel
           : '${session.currentTitle} · ${session.phaseLabel}';
     } else {
-      title = '传输队列';
+      title = '전송 대기열';
     }
 
     return Card.filled(
@@ -705,7 +705,7 @@ class _BandTransferPageState extends State<BandTransferPage> {
                 if (session.running || busy)
                   TextButton(
                     onPressed: _cancelTransfer,
-                    child: const Text('取消'),
+                    child: const Text('취소'),
                   ),
               ],
             ),
@@ -728,8 +728,8 @@ class _BandTransferPageState extends State<BandTransferPage> {
                 children: [
                   Text(
                     session.running
-                        ? '队列 ${session.results.length}/${session.total} 本'
-                        : '第 ${state.sentChapters}/${state.totalChapters} 章',
+                        ? '대기열 ${session.results.length}/${session.total}권'
+                        : '제 ${state.sentChapters}/${state.totalChapters} 장',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSecondaryContainer,
                     ),
@@ -743,7 +743,7 @@ class _BandTransferPageState extends State<BandTransferPage> {
                     ),
                     const SizedBox(width: 2),
                     Text(
-                      '边下边传',
+                      '받으면서 전송',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSecondaryContainer,
                       ),
@@ -760,7 +760,7 @@ class _BandTransferPageState extends State<BandTransferPage> {
                   if (state.retries > 0) ...[
                     const SizedBox(width: 8),
                     Text(
-                      '重试 ${state.retries}',
+                      '재시도 ${state.retries}',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.error,
                       ),
@@ -771,8 +771,8 @@ class _BandTransferPageState extends State<BandTransferPage> {
             ] else ...[
               const SizedBox(height: 8),
               Text(
-                '选择书目后点「开始传输」，按列表顺序逐本推到手环。\n'
-                '传输中可以离开本页，队列会继续跑。',
+                '도서를 선택하고 "전송 시작"을 누르면 목록 순서대로 한 권씩 밴드로 보냅니다.\n'
+                '전송 중에 이 화면을 나가도 대기열은 계속 진행됩니다.',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
                   height: 1.6,
@@ -813,8 +813,8 @@ class _BookSelectTile extends StatelessWidget {
         subtitle: Text(
           [
             entry.sourceLabel,
-            '$total 章',
-            if (synced != null) '已同步 $synced/$total',
+            '$total 챕터',
+            if (synced != null) '동기화됨 $synced/$total',
           ].join(' · '),
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
@@ -838,17 +838,17 @@ class _ResultTile extends StatelessWidget {
       BandTransferOutcome.success => (
         Icons.check_circle_outline,
         scheme.primary,
-        '成功',
+        '성공',
       ),
       BandTransferOutcome.failed => (
         Icons.error_outline,
         scheme.error,
-        '失败',
+        '실패',
       ),
       BandTransferOutcome.skipped => (
         Icons.skip_next_outlined,
         scheme.onSurfaceVariant,
-        '跳过',
+        '건너뜀',
       ),
     };
     return ListTile(

@@ -90,7 +90,7 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
       _busy = true;
       _error = null;
       _artifact = null;
-      _stage = _rename ? '准备签名密钥' : '读取安装包';
+      _stage = _rename ? '서명 키 준비' : '설치 패키지 읽기';
     });
     try {
       final artifact = _rename
@@ -136,14 +136,14 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
     if (artifact == null) return;
     final ok = await _service.shareFile(artifact);
     if (!mounted) return;
-    if (!ok) _toast('没有找到能接收安装包的应用');
+    if (!ok) _toast('설치 패키지를 받을 수 있는 앱이 없습니다');
   }
 
   String _targetMessage(ExportTarget target) {
     if (!target.isPublic) {
-      return '系统版本较旧，已存到应用目录：${target.path}';
+      return '시스템 버전이 낮아 앱 폴더에 저장했습니다: ${target.path}';
     }
-    return '已保存到下载目录：${target.path}';
+    return '다운로드 폴더에 저장했습니다: ${target.path}';
   }
 
   void _toast(String message) {
@@ -159,10 +159,10 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
     final manifest = _manifest;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('手环安装包工具'),
+        title: const Text('밴드 설치 패키지 도구'),
         actions: <Widget>[
           IconButton(
-            tooltip: '内置书安装包',
+            tooltip: '내장 도서 설치 패키지',
             icon: const Icon(Icons.library_add_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const BandSeedPage()),
@@ -190,8 +190,8 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
                     )
                   : Icon(_rename ? Icons.auto_fix_high : Icons.inventory_2_outlined),
               label: Text(_busy
-                  ? (_stage ?? '处理中')
-                  : (_rename ? '生成共存版安装包' : '准备原包')),
+                  ? (_stage ?? '처리 중')
+                  : (_rename ? '공존 버전 설치 패키지 만들기' : '원본 패키지 준비')),
             ),
           ],
           if (_error != null) ...<Widget>[
@@ -216,18 +216,18 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('两个版本可以同时装', style: theme.textTheme.titleMedium),
+            Text('두 버전을 동시에 설치할 수 있습니다', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
-              '手环按「包名 + 签名」区分快应用，同名只能装一个。'
-              '改掉包名并重新签名后，这个包不会顶掉手环上已有的页屿，'
-              '两边数据各自独立。',
+              '밴드는 "패키지명 + 서명"으로 퀵앱을 구분하므로 같은 이름은 하나만 설치할 수 있습니다.'
+              '패키지명을 바꾸고 다시 서명하면 이 패키지가 밴드에 이미 있는 예위를 덮어쓰지 않으며,'
+              '두 쪽의 데이터는 각자 독립됩니다.',
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 8),
             Text(
-              '签名用本机生成的密钥，首次使用需要等几秒。'
-              '改包名的版本与手机端不再互认，传书、唤起都要用原包名那份。',
+              '서명은 이 기기에서 생성한 키를 사용하며, 처음에는 몇 초 기다려야 합니다.'
+              '패키지명을 바꾼 버전은 휴대폰 앱과 서로 인식하지 않으므로, 책 전송과 실행에는 원래 패키지명 쪽을 써야 합니다.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -246,15 +246,15 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
         children: <Widget>[
           ListTile(
             leading: const Icon(Icons.folder_zip_outlined),
-            title: Text(source?.name ?? '还没有选择安装包'),
+            title: Text(source?.name ?? '설치 패키지를 아직 선택하지 않았습니다'),
             subtitle: Text(
               source == null
-                  ? '选择手环端 rpk（官方包或内置书版本都可以）'
+                  ? '밴드용 rpk 선택 (공식 패키지나 내장 도서 버전 모두 가능)'
                   : _formatSize(source.bytes.length),
             ),
             trailing: TextButton(
               onPressed: _busy ? null : _pick,
-              child: Text(source == null ? '选择' : '重选'),
+              child: Text(source == null ? '선택' : '다시 선택'),
             ),
           ),
           if (manifest != null)
@@ -262,14 +262,14 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
               child: Column(
                 children: <Widget>[
-                  _row(theme, '应用名', manifest.name),
-                  _row(theme, '原包名', manifest.package),
+                  _row(theme, '앱 이름', manifest.name),
+                  _row(theme, '원본 패키지명', manifest.package),
                   _row(
                     theme,
-                    '版本',
-                    '${manifest.versionName}（${manifest.versionCode}）',
+                    '버전',
+                    '${manifest.versionName} (${manifest.versionCode})',
                   ),
-                  _row(theme, '页面', '${manifest.pageCount} 个'),
+                  _row(theme, '페이지', '${manifest.pageCount}개'),
                 ],
               ),
             ),
@@ -289,8 +289,8 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
             onChanged: _busy
                 ? null
                 : (value) => setState(() => _rename = value),
-            title: const Text('改包名，实现共存'),
-            subtitle: const Text('关闭后直接使用原包，不重签名'),
+            title: const Text('패키지명 변경으로 공존'),
+            subtitle: const Text('끄면 원본 패키지를 그대로 사용하며 다시 서명하지 않습니다'),
           ),
           if (_rename)
             Padding(
@@ -304,12 +304,12 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
                   FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9_.]')),
                 ],
                 decoration: InputDecoration(
-                  labelText: '新包名',
-                  helperText: '只能包含字母、数字、下划线，用点分段',
+                  labelText: '새 패키지명',
+                  helperText: '영문, 숫자, 밑줄만 사용할 수 있고 점으로 구분합니다',
                   errorText: _packageError,
                   suffixIcon: _packageEdited
                       ? IconButton(
-                          tooltip: '恢复默认',
+                          tooltip: '기본값 복원',
                           icon: const Icon(Icons.restart_alt),
                           onPressed: _busy
                               ? null
@@ -339,20 +339,20 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('已生成', style: theme.textTheme.titleMedium),
+            Text('생성됨', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(artifact.fileName, style: theme.textTheme.bodyMedium),
             const SizedBox(height: 4),
             Text(
               artifact.renamed
                   ? '${artifact.oldPackage} → ${artifact.newPackage}'
-                  : '包名未改动：${artifact.newPackage}',
+                  : '패키지명이 변경되지 않았습니다: ${artifact.newPackage}',
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 4),
             Text(
               artifact.renamed
-                  ? '${artifact.fileCount} 个文件 · ${_formatSize(artifact.sizeBytes)}'
+                  ? '파일 ${artifact.fileCount}개 · ${_formatSize(artifact.sizeBytes)}'
                   : _formatSize(artifact.sizeBytes),
               style: theme.textTheme.bodySmall,
             ),
@@ -363,7 +363,7 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
                   child: FilledButton.tonalIcon(
                     onPressed: _save,
                     icon: const Icon(Icons.download_outlined),
-                    label: const Text('存到下载'),
+                    label: const Text('다운로드에 저장'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -371,7 +371,7 @@ class _BandRpkToolPageState extends State<BandRpkToolPage> {
                   child: FilledButton.icon(
                     onPressed: _share,
                     icon: const Icon(Icons.ios_share),
-                    label: const Text('分享'),
+                    label: const Text('공유'),
                   ),
                 ),
               ],

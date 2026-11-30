@@ -161,7 +161,7 @@ class _ComicReaderPageState extends State<ComicReaderPage>
     _scroll.addListener(_onScroll);
     if (widget.chapters.isEmpty) {
       _loading = false;
-      _error = '暂无可阅读章节';
+      _error = '읽을 수 있는 챕터가 없습니다';
     } else {
       unawaited(_rememberCatalogue());
       unawaited(_loadChapter());

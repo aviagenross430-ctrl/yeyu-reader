@@ -109,7 +109,7 @@ class _PlayletMorePanelState extends State<PlayletMorePanel> {
                     // 倍速入口行（官方行序倍速在最前）：只在宿主没有底栏
                     // 当前档可点时出现（feed 长按面板）。
                     if (widget.onOpenRate != null)
-                      _actionRow('rate', '倍速', 'rate', () {
+                      _actionRow('rate', '배속', 'rate', () {
                         Navigator.pop(context);
                         widget.onOpenRate!();
                       }, value: widget.rateLabel),
@@ -117,7 +117,7 @@ class _PlayletMorePanelState extends State<PlayletMorePanel> {
                     if (widget.onToggleClearScreen != null)
                       _actionRow(
                         'clear',
-                        widget.clearScreen ? '退出清屏' : '清屏播放',
+                        widget.clearScreen ? '화면 정리 종료' : '화면 정리 재생',
                         widget.clearScreen ? 'clear_exit' : 'clear',
                         () {
                           widget.onToggleClearScreen!();
@@ -125,24 +125,24 @@ class _PlayletMorePanelState extends State<PlayletMorePanel> {
                         },
                       ),
                     if (widget.onOpenQuality != null)
-                      _actionRow('quality', '清晰度', null, () {
+                      _actionRow('quality', '화질', null, () {
                         Navigator.pop(context);
                         widget.onOpenQuality!();
                       }, value: widget.qualityLabel),
                     // V2 的 options 在 actions 上方；保留 o() 中撑满、
                     // 静音、弹幕的相对顺序，省略用户排除及未接入的项目。
                     if (widget.onFillScreenChanged != null)
-                      _switchRow('fill', '画面撑满', _fillScreen, () {
+                      _switchRow('fill', '화면 가득 채우기', _fillScreen, () {
                         setState(() => _fillScreen = !_fillScreen);
                         widget.onFillScreenChanged!(_fillScreen);
                       }),
                     if (widget.onDefaultMuteChanged != null)
-                      _switchRow('mute', '默认静音', _defaultMute, () {
+                      _switchRow('mute', '기본 음소거', _defaultMute, () {
                         setState(() => _defaultMute = !_defaultMute);
                         widget.onDefaultMuteChanged!(_defaultMute);
                       }),
                     if (widget.onToggleDanmaku != null)
-                      _switchRow('danmaku', '弹幕', _danmakuEnabled, () {
+                      _switchRow('danmaku', '탄막', _danmakuEnabled, () {
                         setState(() => _danmakuEnabled = !_danmakuEnabled);
                         widget.onToggleDanmaku!();
                       }),
@@ -151,7 +151,7 @@ class _PlayletMorePanelState extends State<PlayletMorePanel> {
                     if (widget.onOpenDanmakuSettings != null)
                       _actionRow(
                         'danmaku_settings',
-                        '弹幕设置',
+                        '탄막 설정',
                         'danmaku_settings',
                         widget.onOpenDanmakuSettings!,
                       ),
@@ -167,7 +167,7 @@ class _PlayletMorePanelState extends State<PlayletMorePanel> {
                           alignment: Alignment.center,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           width: double.infinity,
-                          child: const Text('取消', style: _labelStyle),
+                          child: const Text('취소', style: _labelStyle),
                         ),
                       ),
                     ),

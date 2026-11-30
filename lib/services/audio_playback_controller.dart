@@ -31,7 +31,7 @@ class _AudioPlaybackController extends ChangeNotifier
   static bool isSupportedRate(double rate) =>
       rate.isFinite && rate >= minRate && rate <= maxRate;
 
-  static const _defaultVoice = AudioVoice(id: '0', label: '默认音色');
+  static const _defaultVoice = AudioVoice(id: '0', label: '기본 음색');
 
   late String _bookId;
   late String _title;
@@ -1089,9 +1089,9 @@ class _AudioPlaybackController extends ChangeNotifier
       _error =
           audioPlayErrorMessage(error, switchedTone: _toneSwitchedForChapter) ??
           (error is TimeoutException
-              ? '加载超时，请检查网络后重试。'
+              ? '불러오기 시간이 초과되었습니다. 네트워크를 확인한 후 다시 시도하세요.'
               // 官方 `f4` = 「播放出错，请稍后重试」。
-              : '播放出错，请稍后重试');
+              : '재생 중 오류가 발생했습니다. 잠시 후 다시 시도하세요');
     });
     _publishMoreState();
   }
@@ -1354,7 +1354,7 @@ class _AudioPlaybackController extends ChangeNotifier
         targetId,
       ).timeout(const Duration(seconds: 20));
       if (!_current(generation)) return;
-      if (chapters.isEmpty) throw const FormatException('所选声音版本暂无目录');
+      if (chapters.isEmpty) throw const FormatException('선택한 음성 버전에는 아직 목차가 없습니다');
       final start = _chapters.isEmpty ? 0 : _narratorChapterIndex(chapters);
       await _persistProgress();
       if (!_current(generation)) return;

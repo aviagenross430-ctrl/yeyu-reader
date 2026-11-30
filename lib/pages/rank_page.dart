@@ -101,7 +101,7 @@ class _RankPageState extends State<RankPage> {
       if (snapshot == null) {
         setState(() {
           _loading = false;
-          _error = '排行榜暂时不可用';
+          _error = '랭킹을 지금은 사용할 수 없습니다';
         });
         return;
       }
@@ -255,7 +255,7 @@ class _RankPageState extends State<RankPage> {
         backgroundColor: palette.canvas,
         leading: const HomeBackButton(),
         title: Text(
-          '排行榜',
+          '랭킹',
           style: Theme.of(
             context,
           ).textTheme.titleLarge?.copyWith(color: palette.ink),
@@ -298,7 +298,7 @@ class _RankPageState extends State<RankPage> {
             key: ValueKey('rank_category_${category.id}'),
             label: category.name,
             selected: index == _categoryIndex,
-            semanticLabel: '筛选${category.name}',
+            semanticLabel: '${category.name} 필터',
             onTap: () => _selectCategory(index),
           ),
         );
@@ -316,7 +316,7 @@ class _RankPageState extends State<RankPage> {
         key: const Key('rank_retry'),
         icon: LucideIcons.cloud_off,
         title: _error!,
-        actionLabel: '重试',
+        actionLabel: '재시도',
         // Re-runs the whole bootstrap: when the catalogue itself failed
         // there is no rank to reload, so a page-only retry would no-op.
         onAction: () => unawaited(_bootstrap()),
@@ -326,9 +326,9 @@ class _RankPageState extends State<RankPage> {
       return RankStateView(
         key: const Key('rank_empty'),
         icon: LucideIcons.trophy,
-        title: '该榜单暂无内容',
-        message: '换个榜单或分类看看',
-        actionLabel: '刷新',
+        title: '이 랭킹에는 내용이 없습니다',
+        message: '다른 랭킹이나 분류를 살펴보세요',
+        actionLabel: '새로고침',
         onAction: () => unawaited(_loadFirst(++_generation)),
       );
     }
@@ -402,7 +402,7 @@ class _RankRow extends StatelessWidget {
     final top = entry.position <= 3;
     return HomePressable(
       key: ValueKey('rank_entry_${entry.id}'),
-      semanticLabel: '第${entry.position}名 ${entry.title}',
+      semanticLabel: '${entry.position}위 ${entry.title}',
       onTap: onTap,
       borderRadius: Md3Shape.mediumRadius,
       child: Padding(

@@ -129,9 +129,9 @@ class ShelfTokens {
 /// order the 更多 menu lists them in, so [BookshelfLayout.values] can be used
 /// directly for both the preference index and the menu.
 enum BookshelfLayout {
-  grid('切换为宫格', 'grid', Icons.grid_view),
-  doubleColumn('切换为双列', 'double', Icons.view_column),
-  list('切换为列表', 'list', Icons.view_list);
+  grid('격자 보기로 전환', 'grid', Icons.grid_view),
+  doubleColumn('2열 보기로 전환', 'double', Icons.view_column),
+  list('목록 보기로 전환', 'list', Icons.view_list);
 
   const BookshelfLayout(this.menuLabel, this.segmentKey, this.menuIcon);
 

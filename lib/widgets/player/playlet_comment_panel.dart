@@ -116,7 +116,7 @@ class _PlayletCommentPanelState extends State<PlayletCommentPanel> {
   /// 服务端标签接在其后（`gx1/n0.java:871-902`）。
   static const _fixedFilters = <_FilterOption>[
     _FilterOption(label: '全部', sort: UgcSort.smartHot),
-    _FilterOption(label: '最新', sort: UgcSort.timeDesc),
+    _FilterOption(label: '최신', sort: UgcSort.timeDesc),
   ];
 
   int _sort = UgcSort.smartHot;
@@ -346,7 +346,7 @@ class _PlayletCommentPanelState extends State<PlayletCommentPanel> {
           const Spacer(),
           IconButton(
             key: const ValueKey('playlet-comment-close'),
-            tooltip: '关闭',
+            tooltip: '끄기',
             onPressed: () => Navigator.maybePop(context),
             icon: Icon(LucideIcons.x, size: 20, color: palette.muted),
           ),
@@ -410,12 +410,12 @@ class _PlayletCommentPanelState extends State<PlayletCommentPanel> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('评论加载失败', style: TextStyle(color: palette.muted)),
+            Text('댓글을 불러오지 못했습니다', style: TextStyle(color: palette.muted)),
             const SizedBox(height: 8),
             OutlinedButton(
               key: const ValueKey('playlet-comment-retry'),
               onPressed: () => unawaited(_load(reset: true)),
-              child: const Text('重试'),
+              child: const Text('재시도'),
             ),
           ],
         ),
@@ -449,7 +449,7 @@ class _PlayletCommentPanelState extends State<PlayletCommentPanel> {
                   : TextButton(
                       key: const ValueKey('playlet-comment-more'),
                       onPressed: () => unawaited(_load(reset: false)),
-                      child: Text(_error == null ? '加载更多' : '加载失败，点击重试'),
+                      child: Text(_error == null ? '더 불러오기' : '불러오기에 실패했습니다. 눌러서 다시 시도하세요'),
                     ),
             ),
           );

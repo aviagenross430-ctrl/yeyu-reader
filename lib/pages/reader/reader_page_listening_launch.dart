@@ -85,7 +85,7 @@ extension _ReaderPageListeningLaunch on _ReaderPageState {
       final replacement = _replacement;
       if (replacement == null ||
           replacement.snapshotRevision != snapshot.revision) {
-        _showMessage('正文替换正在更新，请稍后重试');
+        _showMessage('본문 치환을 업데이트하는 중입니다. 잠시 후 다시 시도하세요');
         return;
       }
       final content = _chapterContent;
@@ -167,11 +167,11 @@ extension _ReaderPageListeningLaunch on _ReaderPageState {
     final paragraphAnchored = textId != null;
     if (_openingListening) return;
     if (_readerAudioUnavailable) {
-      _showMessage('本书暂无可用听书资源，可在设置 → 更多设置 → 听书方式中选择系统朗读');
+      _showMessage('이 책에는 사용할 수 있는 오디오북 자료가 없습니다. 설정 → 더보기 설정 → 오디오북 방식에서 시스템 낭독을 선택할 수 있습니다');
       return;
     }
     _setState(() => _openingListening = true);
-    _showMessage('正在开始播放…');
+    _showMessage('재생을 시작하는 중…');
     final chapter = _chapter;
     final chapterIndex = _index;
     try {
@@ -186,7 +186,7 @@ extension _ReaderPageListeningLaunch on _ReaderPageState {
       ({int? paraIndex, int ordinal})? paragraph;
       if (startMs == null && paragraphAnchored) {
         if (!_chapterContent.timelineChecked) {
-          _showMessage('正在获取本段音频…');
+          _showMessage('이 구간 오디오를 가져오는 중…');
           await _refreshCachedChapter(
             chapter,
           ).timeout(const Duration(seconds: 12), onTimeout: () {});
@@ -230,7 +230,7 @@ extension _ReaderPageListeningLaunch on _ReaderPageState {
         }
         if (!mounted) return;
         if (!jumped) {
-          _showMessage('当前音频没有这一章，继续播放原进度');
+          _showMessage('현재 오디오에 이 챕터가 없어 기존 진행 상태로 계속 재생합니다');
         }
         if (!openPage) {
           return;
@@ -284,12 +284,12 @@ extension _ReaderPageListeningLaunch on _ReaderPageState {
         request,
       );
       if (!accepted && mounted) {
-        _showMessage('无法开始播放，请检查网络');
+        _showMessage('재생을 시작할 수 없습니다. 네트워크를 확인하세요');
       } else if (accepted && mounted) {
-        _showMessage('已提交播放请求，可从底部胶囊查看状态');
+        _showMessage('재생 요청을 보냈습니다. 하단 캡슐에서 상태를 확인할 수 있습니다');
       }
     } catch (_) {
-      if (mounted) _showMessage('无法开始播放，请检查网络后重试');
+      if (mounted) _showMessage('재생을 시작할 수 없습니다. 네트워크를 확인한 후 다시 시도하세요');
     } finally {
       if (mounted) _setState(() => _openingListening = false);
     }
@@ -409,29 +409,29 @@ class _ListeningSourceSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ReaderSettingsSheetFrame(
     preset: preset,
-    title: '听书方式',
-    closeTooltip: '关闭',
+    title: '오디오북 방식',
+    closeTooltip: '끄기',
     scrollKey: const ValueKey('reader-listening-source-scroll'),
     children: [
       _row(
         context,
         icon: LucideIcons.headphones,
-        title: '智能朗读',
-        subtitle: '作品自带朗读音频，音色可换，需要联网',
+        title: '스마트 낭독',
+        subtitle: '작품에 포함된 낭독 오디오이며 음색을 바꿀 수 있고 인터넷이 필요합니다',
         value: 0,
       ),
       _row(
         context,
         icon: LucideIcons.locate_fixed,
-        title: '从本页播放',
-        subtitle: '从当前页第一段开始听',
+        title: '이 페이지부터 재생',
+        subtitle: '현재 페이지의 첫 단락부터 듣기',
         value: 1,
       ),
       _row(
         context,
         icon: LucideIcons.mic,
-        title: '系统朗读',
-        subtitle: '手机已装的 TTS 引擎，离线可用，音色由系统决定',
+        title: '시스템 낭독',
+        subtitle: '휴대폰에 설치된 TTS 엔진을 사용하며 오프라인에서 사용할 수 있고 음색은 시스템이 결정합니다',
         value: 2,
       ),
     ],

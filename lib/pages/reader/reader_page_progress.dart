@@ -217,7 +217,7 @@ extension _ReaderPageProgress on _ReaderPageState {
     if (!_progressReady || _changingChapter || _loading) return;
     if (direction < 0) {
       if (_index == 0) {
-        _showMessage('已是第一页');
+        _showMessage('첫 페이지입니다');
       } else {
         await _prev(startAtEnd: true);
       }
@@ -351,7 +351,7 @@ extension _ReaderPageProgress on _ReaderPageState {
   Future<void> _next() async {
     if (_changingChapter) return;
     if (_index >= widget.chapters.length - 1) {
-      _showMessage('已是最后一章');
+      _showMessage('마지막 챕터입니다');
       return;
     }
     // 同 [_prev]：主动翻到下一章也要退出跟随。

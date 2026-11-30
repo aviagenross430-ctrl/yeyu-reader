@@ -33,7 +33,7 @@ class AudioSkipPointsRows extends StatelessWidget {
           palette: palette,
           key: const Key('audio_skip_intro'),
           icon: LucideIcons.skip_forward,
-          title: '跳过片头',
+          title: '오프닝 건너뛰기',
           seconds: points.introSeconds,
           onPicked: (value) => onChanged(
             AudioSkipPoints(introSeconds: value, outroSeconds: points.outroSeconds),
@@ -44,7 +44,7 @@ class AudioSkipPointsRows extends StatelessWidget {
           palette: palette,
           key: const Key('audio_skip_outro'),
           icon: LucideIcons.skip_back,
-          title: '跳过片尾',
+          title: '엔딩 건너뛰기',
           seconds: points.outroSeconds,
           onPicked: (value) => onChanged(
             AudioSkipPoints(introSeconds: points.introSeconds, outroSeconds: value),
@@ -84,14 +84,14 @@ class AudioSkipPointsRows extends StatelessWidget {
         ),
       ),
       subtitle: Text(
-        seconds == 0 ? '不跳过' : '开章跳 $seconds 秒',
+        seconds == 0 ? '건너뛰지 않음' : '시작 $seconds초 건너뛰기',
         style: TextStyle(fontSize: 12.5, color: palette.muted),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            seconds == 0 ? '关闭' : '$seconds 秒',
+            seconds == 0 ? '끄기' : '$seconds초',
             style: TextStyle(fontSize: 13, color: palette.muted),
           ),
           const SizedBox(width: 2),
@@ -118,7 +118,7 @@ class AudioSkipPointsRows extends StatelessWidget {
             ListTile(title: Text(title)),
             for (final value in options)
               ListTile(
-                title: Text(value == 0 ? '关闭（不跳过）' : '$value 秒'),
+                title: Text(value == 0 ? '끄기 (건너뛰지 않음)' : '$value초'),
                 trailing: value == current
                     ? Icon(LucideIcons.check,
                         color: Theme.of(context).colorScheme.primary)

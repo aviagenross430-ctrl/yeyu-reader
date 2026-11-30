@@ -269,7 +269,7 @@ extension _ReaderPageSelection on _ReaderPageState {
             text: layout.textInRange(selection.start, selection.end),
           ),
         );
-        if (mounted) _showMessage('已复制');
+        if (mounted) _showMessage('복사했습니다');
       case ReaderParagraphAction.listen:
         final block = layout.blockAtOffset(selection.start);
         final textId = block?.textId;
@@ -337,7 +337,7 @@ extension _ReaderPageSelection on _ReaderPageState {
         }
       }
     } catch (_) {
-      if (mounted) _showMessage(add ? '划线保存失败，请重试' : '删除划线失败，请重试');
+      if (mounted) _showMessage(add ? '밑줄 저장에 실패했습니다. 다시 시도하세요' : '밑줄 삭제에 실패했습니다. 다시 시도하세요');
       return;
     }
     // The await can span a chapter switch; appending a record that belongs to
@@ -360,7 +360,7 @@ extension _ReaderPageSelection on _ReaderPageState {
             .toList();
       }
     });
-    _showMessage(add ? '已划线' : '已删除划线');
+    _showMessage(add ? '밑줄을 그었습니다' : '밑줄을 삭제했습니다');
   }
 
   Future<void> _toggleUnderline(
@@ -402,7 +402,7 @@ extension _ReaderPageSelection on _ReaderPageState {
         );
       }
     } catch (_) {
-      if (mounted) _showMessage(add ? '划线保存失败，请重试' : '取消划线失败，请重试');
+      if (mounted) _showMessage(add ? '밑줄 저장에 실패했습니다. 다시 시도하세요' : '밑줄 취소에 실패했습니다. 다시 시도하세요');
       return;
     }
     // The await can span a chapter switch; the ids belong to the chapter the
@@ -422,7 +422,7 @@ extension _ReaderPageSelection on _ReaderPageState {
       _underlines = next;
       ++_underlineRevision;
     });
-    _showMessage(add ? '已划线' : '已取消划线');
+    _showMessage(add ? '밑줄을 그었습니다' : '밑줄을 취소했습니다');
   }
 
   /// Loads the saved 划线 of this chapter: paragraph ids for the layout and

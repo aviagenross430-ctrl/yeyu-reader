@@ -88,9 +88,9 @@ class RankEntry {
   bool get isEmpty => id.isEmpty && title.isEmpty;
 
   String get statusLabel => switch (creationStatus) {
-    0 => '完结',
-    1 => '连载中',
-    4 => '停更',
+    0 => '완결',
+    1 => '연재 중',
+    4 => '휴재',
     _ => '',
   };
 

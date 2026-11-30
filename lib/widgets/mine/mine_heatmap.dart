@@ -42,7 +42,7 @@ class MineHeatmap extends StatefulWidget {
 class _MineHeatmapState extends State<MineHeatmap> {
   DateTime? _picked;
 
-  static const _weekdays = ['一', '二', '三', '四', '五', '六', '日'];
+  static const _weekdays = ['월', '화', '수', '목', '금', '토', '일'];
   static const _levels = [.055, .18, .31, .49, .72];
 
   @override
@@ -64,7 +64,7 @@ class _MineHeatmapState extends State<MineHeatmap> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const ArchiveSection(title: '阅读日历', code: '02 / CONSISTENCY'),
+        const ArchiveSection(title: '읽기 달력', code: '02 / CONSISTENCY'),
         const SizedBox(height: 20),
         LayoutBuilder(
           builder: (context, constraints) {
@@ -109,7 +109,7 @@ class _MineHeatmapState extends State<MineHeatmap> {
         const SizedBox(height: 12),
         AppText(
           '${_dayLabel(shown, today)} · '
-          '${minutes > 0 ? formatReadingDuration(minutes) : '未阅读'}',
+          '${minutes > 0 ? formatReadingDuration(minutes) : '읽지 않음'}',
           key: const ValueKey('reading-heatmap-day'),
           style: muted,
         ),
@@ -133,8 +133,8 @@ class _MineHeatmapState extends State<MineHeatmap> {
     final selected = date == shown;
     return Semantics(
       label:
-          '${date.year}年${date.month}月${date.day}日，'
-          '${minutes > 0 ? formatReadingDuration(minutes) : '未阅读'}',
+          '${date.year}년 ${date.month}월 ${date.day}일, '
+          '${minutes > 0 ? formatReadingDuration(minutes) : '읽지 않음'}',
       button: true,
       selected: selected,
       excludeSemantics: true,
@@ -281,7 +281,7 @@ class _CalendarSegment {
 }
 
 String _dayLabel(DateTime day, DateTime today) {
-  if (day == today) return '今天';
-  if (day == DateTime(today.year, today.month, today.day - 1)) return '昨天';
-  return '${day.month}月${day.day}日';
+  if (day == today) return '오늘';
+  if (day == DateTime(today.year, today.month, today.day - 1)) return '어제';
+  return '${day.month}월 ${day.day}일';
 }

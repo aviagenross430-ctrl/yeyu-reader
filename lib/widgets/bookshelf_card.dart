@@ -369,7 +369,7 @@ class _DefaultCoverPainter extends CustomPainter {
       final authorText = author.length > 8 ? author.substring(0, 8) : author;
       authorPainter = TextPainter(
         text: TextSpan(
-          text: '$authorText 著',
+          text: '$authorText 저',
           style: TextStyle(
             color: authorColor.withValues(alpha: 0.85),
             fontSize: authorFontSize,
@@ -476,7 +476,7 @@ class _DefaultCoverPainter extends CustomPainter {
     );
     final stampText = TextPainter(
       text: TextSpan(
-        text: '精品',
+        text: '엄선',
         // [锁定] 假书封面印章装饰字，canvas 自绘随封面缩放，
         // 不走 textTheme（6.5sp 低于可读下限仅因它是装饰印记）。
         style: TextStyle(

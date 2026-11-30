@@ -98,7 +98,7 @@ class _SystemTtsSettingsPageState extends State<SystemTtsSettingsPage>
       if (mounted) setState(() => _prefs = prefs);
     } catch (_) {
       if (mounted) {
-        md3ShowSnackBar(context, '设置保存失败，请重试');
+        md3ShowSnackBar(context, '설정 저장에 실패했습니다. 다시 시도하세요');
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -125,7 +125,7 @@ class _SystemTtsSettingsPageState extends State<SystemTtsSettingsPage>
         .firstOrNull
         ?.label;
     return ArchiveFeaturePage(
-      title: '系统朗读',
+      title: '시스템 낭독',
       code: 'AUDIO / SYSTEM ENGINES',
       child: _loading
           ? const Center(child: CircularProgressIndicator())
@@ -137,30 +137,30 @@ class _SystemTtsSettingsPageState extends State<SystemTtsSettingsPage>
                   padding: featurePadding(context),
                   children: [
                     const SettingsHint(
-                      '从小说或本地书阅读页点“听书”即可使用。支持已安装的系统 TTS '
-                      '引擎，例如 MultiTTS；音色和联网需求由引擎管理。',
+                      '소설이나 로컬 책 읽기 화면에서 "오디오북"을 누르면 사용할 수 있습니다. 설치된 시스템 TTS '
+                      '엔진(예: MultiTTS)을 지원하며 음색과 인터넷 필요 여부는 엔진이 관리합니다.',
                     ),
                     const SizedBox(height: 16),
                     if (_error case final error?)
                       ContentNotice(
                         icon: CupertinoIcons.wifi_exclamationmark,
-                        title: '无法读取朗读引擎',
+                        title: '낭독 엔진을 읽을 수 없습니다',
                         message: error,
-                        actionLabel: '重试',
+                        actionLabel: '재시도',
                         onRetry: _load,
                       )
                     else if (_engines.isEmpty)
                       const ContentNotice(
                         icon: CupertinoIcons.volume_off,
-                        title: '没有找到朗读引擎',
-                        message: '请先安装并在引擎应用中配置中文语音。',
+                        title: '낭독 엔진을 찾을 수 없습니다',
+                        message: '먼저 엔진 앱을 설치하고 중국어 음성을 설정하세요.',
                       )
                     else ...[
                       SettingsPanel(
                         children: [
                           if (selectedMissing)
                             AppText(
-                              '之前选择的引擎已不可用，请重新选择。',
+                              '이전에 선택한 엔진을 더 이상 사용할 수 없습니다. 다시 선택하세요.',
                               style: TextStyle(
                                 fontSize: 13,
                                 height: 1.5,
@@ -173,8 +173,8 @@ class _SystemTtsSettingsPageState extends State<SystemTtsSettingsPage>
                       ),
                       const SizedBox(height: 12),
                       const SettingsHint(
-                        '引擎和语速修改在关闭当前系统朗读、重新开始后生效。'
-                        '部分引擎暂停后会从当前短句重读。',
+                        '엔진과 속도 변경은 현재 시스템 낭독을 끄고 다시 시작한 후 적용됩니다.'
+                        '일부 엔진은 일시정지 후 현재 문장부터 다시 읽습니다.',
                       ),
                     ],
                     const SizedBox(height: 20),
@@ -182,7 +182,7 @@ class _SystemTtsSettingsPageState extends State<SystemTtsSettingsPage>
                       child: TextButton.icon(
                         onPressed: _openSettings,
                         icon: const Icon(CupertinoIcons.settings, size: 17),
-                        label: const Text('打开系统语音设置'),
+                        label: const Text('시스템 음성 설정 열기'),
                       ),
                     ),
                   ],
@@ -195,14 +195,14 @@ class _SystemTtsSettingsPageState extends State<SystemTtsSettingsPage>
   Widget _enginePicker(bool selectedMissing, String? defaultLabel) {
     final missingEngine = selectedMissing ? _prefs.engine : null;
     final options = <String, String>{
-      '': '系统默认${defaultLabel == null ? '' : ' · $defaultLabel'}',
+      '': '시스템 기본${defaultLabel == null ? '' : ' · $defaultLabel'}',
       for (final engine in _engines) engine.package: engine.label,
-      ?missingEngine: '已不可用 · $missingEngine',
+      ?missingEngine: '사용할 수 없음 · $missingEngine',
     };
     return DropdownMenu<String>(
       expandedInsets: EdgeInsets.zero,
       initialSelection: _prefs.engine ?? '',
-      label: const Text('朗读引擎'),
+      label: const Text('낭독 엔진'),
       leadingIcon: const Icon(CupertinoIcons.waveform),
       dropdownMenuEntries: [
         for (final option in options.entries)
@@ -231,7 +231,7 @@ class _SystemTtsSettingsPageState extends State<SystemTtsSettingsPage>
           children: [
             Expanded(
               child: Text(
-                '语速',
+                '속도',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
             ),

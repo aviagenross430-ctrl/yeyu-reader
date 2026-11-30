@@ -89,7 +89,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
             "send" -> {
                 val text = call.argument<String>("message")
                 if (text == null) {
-                    result.error("bad_args", "缺少 message", null)
+                    result.error("bad_args", "message가 없습니다", null)
                 } else {
                     send(text, result)
                 }
@@ -103,7 +103,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
             "appInstalled" -> {
                 val current = node
                 if (current == null) {
-                    result.error("no_node", "尚未连接手环", null)
+                    result.error("no_node", "밴드가 아직 연결되지 않았습니다", null)
                     return
                 }
                 Wearable.getNodeApi(context).isWearAppInstalled(current.id)
@@ -128,7 +128,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
             if (done.compareAndSet(false, true)) {
                 delegate.error(
                     "connect_timeout",
-                    "连接超时：请确认手环在连接列表、小米运动健康保持后台运行",
+                    "연결 시간 초과: 밴드가 연결 목록에 있고 샤오미 스포츠 헬스가 백그라운드에서 실행 중인지 확인하세요",
                     null,
                 )
             }
@@ -188,7 +188,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
                 if (nodes.isNullOrEmpty()) {
                     result.error(
                         "no_device",
-                        "未找到已连接的手环：请先打开小米运动健康并连上手环，保持其后台运行",
+                        "연결된 밴드를 찾을 수 없습니다. 먼저 샤오미 스포츠 헬스를 열어 밴드를 연결하고 백그라운드 실행 상태를 유지하세요",
                         null,
                     )
                     return@addOnSuccessListener
@@ -200,7 +200,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
                 if (UNSUPPORTED_DEVICES.any { name.contains(it) }) {
                     result.error(
                         "unsupported_device",
-                        "$name 暂不支持手环传书（该机型穿戴通道不支持弦协议）",
+                        "$name은(는) 밴드 책 전송을 지원하지 않습니다 (이 기종의 웨어러블 채널은 弦 프로토콜을 지원하지 않음)",
                         null,
                     )
                     return@addOnSuccessListener
@@ -210,7 +210,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
             .addOnFailureListener {
                 result.error(
                     "node_failed",
-                    "读取设备列表失败：请确认已安装小米运动健康并保持后台运行",
+                    "기기 목록 읽기 실패: 샤오미 스포츠 헬스가 설치되어 있고 백그라운드에서 실행 중인지 확인하세요",
                     null,
                 )
             }
@@ -260,7 +260,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
                 .requestPermission(target.id, Permission.DEVICE_MANAGER)
                 .addOnSuccessListener { installAndLaunch(target, result) }
                 .addOnFailureListener {
-                    result.error("auth_denied", "手环授权被拒绝，请在小米运动健康里允许本应用", null)
+                    result.error("auth_denied", "밴드 권한이 거부되었습니다. 샤오미 스포츠 헬스에서 이 앱을 허용하세요", null)
                 }
         }, 300)
     }
@@ -272,7 +272,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
                 if (!installed) {
                     result.error(
                         "app_missing",
-                        "手环上未安装配套的页屿手环端：请先安装同签名的配套 rpk（见项目 tools/band_book/README.md）",
+                        "밴드에 짝이 맞는 예위 밴드 앱이 설치되어 있지 않습니다. 같은 서명의 rpk를 먼저 설치하세요 (프로젝트 tools/band_book/README.md 참고)",
                         null,
                     )
                     return@addOnSuccessListener
@@ -290,7 +290,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
                     .addOnFailureListener { error ->
                         result.error(
                             "launch_failed",
-                            "打开手环端失败：${error.message}。请确认手环屏幕亮起、未在运行其他小程序",
+                            "밴드 앱 열기 실패: ${error.message}. 밴드 화면이 켜져 있고 다른 앱이 실행 중이 아닌지 확인하세요",
                             null,
                         )
                     }
@@ -298,7 +298,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
             .addOnFailureListener { error ->
                 result.error(
                     "check_failed",
-                    "检查手环应用失败：${error.message}。请确认小米运动健康在后台运行、并已在系统设置里授予本应用「读取应用信息」权限",
+                    "밴드 앱 확인 실패: ${error.message}. 샤오미 스포츠 헬스가 백그라운드에서 실행 중이고 시스템 설정에서 이 앱에 앱 정보 읽기 권한이 부여되었는지 확인하세요",
                     null,
                 )
             }
@@ -340,7 +340,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
     private fun send(text: String, result: MethodChannel.Result) {
         val current = node
         if (current == null) {
-            result.error("no_node", "尚未连接手环", null)
+            result.error("no_node", "밴드가 아직 연결되지 않았습니다", null)
             return
         }
         Wearable.getMessageApi(context).sendMessage(current.id, text.toByteArray(Charsets.UTF_8))

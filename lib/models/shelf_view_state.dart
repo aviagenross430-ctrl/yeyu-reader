@@ -103,7 +103,7 @@ class BookShelfPreferences {
     bool repeatFill = true,
   }) {
     if (!_validCount(minimumBooks) || !_validCount(maximumBooks)) {
-      throw const FormatException('立体书架数量须为 1–100 本');
+      throw const FormatException('입체 책장 수는 1~100권이어야 합니다');
     }
     return BookShelfPreferences._(minimumBooks, maximumBooks, repeatFill);
   }

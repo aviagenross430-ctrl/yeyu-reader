@@ -45,9 +45,9 @@ class RequestGate {
     final watch = Stopwatch()..start();
     Duration? remaining() => timeout == null ? null : timeout - watch.elapsed;
     BackendRequestAborted timedOut() =>
-        BackendRequestAborted('请求超时', timedOut: true);
+        BackendRequestAborted('요청 시간이 초과되었습니다', timedOut: true);
     if (request != null && request.isCancelled) {
-      return Future<T>.error(BackendRequestAborted('请求已取消'));
+      return Future<T>.error(BackendRequestAborted('요청이 취소되었습니다'));
     }
     if (timeout != null && timeout <= Duration.zero) {
       return Future<T>.error(timedOut());
@@ -83,7 +83,7 @@ class RequestGate {
             : Future.any<T>([
                 joined,
                 request.whenCancelled.then<T>(
-                  (_) => throw BackendRequestAborted('请求已取消'),
+                  (_) => throw BackendRequestAborted('요청이 취소되었습니다'),
                 ),
               ]);
         return timeout == null
@@ -119,7 +119,7 @@ class RequestGate {
 
   Future<void> _acquire(BackendRequest? request, Duration? timeout) async {
     if (timeout != null && timeout <= Duration.zero) {
-      throw BackendRequestAborted('请求超时', timedOut: true);
+      throw BackendRequestAborted('요청 시간이 초과되었습니다', timedOut: true);
     }
     if (_active < maxConcurrent) {
       _active++;
@@ -157,7 +157,7 @@ class RequestGate {
         }
         final wasCancelled = cancelled || request?.isCancelled == true;
         throw BackendRequestAborted(
-          wasCancelled ? '请求已取消' : '请求超时',
+          wasCancelled ? '요청이 취소되었습니다' : '요청 시간이 초과되었습니다',
           timedOut: !wasCancelled,
         );
       }

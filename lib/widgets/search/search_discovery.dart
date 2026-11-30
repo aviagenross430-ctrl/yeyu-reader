@@ -135,9 +135,9 @@ class HotSearchBoard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const ArchiveSection(
-          title: '热搜榜',
+          title: '인기 검색 랭킹',
           code: '02 / TRENDING INDEX',
-          subtitle: '按当前热度排列',
+          subtitle: '현재 인기순으로 정렬',
         ),
         const SizedBox(height: 10),
         Column(
@@ -283,7 +283,7 @@ class SearchDiscoveryView extends StatelessWidget {
           HotSearchBoard(hot: hot, onSelect: onSearch)
         else if (!historyLoading && visible.isEmpty)
           AppText(
-            filter.isEmpty ? '搜索名称或作品 ID，开始寻找故事。' : '没有匹配的搜索记录',
+            filter.isEmpty ? '이름이나 작품 ID를 검색해 이야기를 찾아보세요.' : '일치하는 검색 기록이 없습니다',
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
@@ -318,12 +318,12 @@ class _RecentSearches extends StatelessWidget {
           children: [
             const Expanded(
               child: AppText(
-                '最近搜索',
+                '최근 검색',
                 style: TextStyle(fontWeight: FontWeight.w600),
               ),
             ),
             IconButton(
-              tooltip: '清空最近搜索',
+              tooltip: '최근 검색 지우기',
               onPressed: onClear,
               icon: const Icon(Icons.delete_outline, size: 20),
             ),
@@ -335,7 +335,7 @@ class _RecentSearches extends StatelessWidget {
           children: [
             for (final query in queries)
               Semantics(
-                onLongPressHint: '删除这条记录',
+                onLongPressHint: '이 기록 삭제',
                 child: GestureDetector(
                   onLongPress: () {
                     AppHaptics.play(context, HapticCue.action);

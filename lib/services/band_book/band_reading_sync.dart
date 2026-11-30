@@ -43,20 +43,20 @@ class BandSyncOutcome {
   final int bookmarkCount;
 
   String get summary {
-    if (!ok) return '$title：${error ?? '同步失败'}';
+    if (!ok) return '$title: ${error ?? '동기화 실패'}';
     final parts = <String>[];
     if (chapterIndex != null) {
-      final from = progressSource == 'band' ? '手环' : '手机';
-      parts.add('进度取$from第 ${chapterIndex! + 1} 章');
+      final from = progressSource == 'band' ? '밴드' : '휴대폰';
+      parts.add('진행률 기준: $from 제 ${chapterIndex! + 1} 장');
     }
-    if (secondsMerged > 0) parts.add('补入 ${_minutes(secondsMerged)}');
-    if (secondsPushed > 0) parts.add('推送 ${_minutes(secondsPushed)}');
-    if (bookmarkCount > 0) parts.add('$bookmarkCount 个书签');
-    return parts.isEmpty ? '$title：两端数据一致' : '$title：${parts.join('，')}';
+    if (secondsMerged > 0) parts.add('반영 ${_minutes(secondsMerged)}');
+    if (secondsPushed > 0) parts.add('전송 ${_minutes(secondsPushed)}');
+    if (bookmarkCount > 0) parts.add('책갈피 $bookmarkCount개');
+    return parts.isEmpty ? '$title: 양쪽 데이터가 일치합니다' : '$title：${parts.join('，')}';
   }
 
   static String _minutes(int seconds) =>
-      seconds < 60 ? '$seconds 秒' : '${(seconds / 60).round()} 分钟';
+      seconds < 60 ? '$seconds초' : '${(seconds / 60).round()}분';
 }
 
 /// 把「手环阅读数据」与「手机本地阅读数据」对齐。
@@ -94,7 +94,7 @@ class BandReadingSync {
     BandSyncMode timeMode = BandSyncMode.auto,
   }) async {
     if (chapterCount <= 0) {
-      return BandSyncOutcome(title: title, ok: false, error: '目录为空');
+      return BandSyncOutcome(title: title, ok: false, error: '목차가 비어 있습니다');
     }
 
     final band = await remote.readingData(title);
@@ -188,7 +188,7 @@ class BandReadingSync {
         return BandSyncOutcome(
           title: title,
           ok: false,
-          error: '写入手环进度失败',
+          error: '밴드 진행 기록 쓰기에 실패했습니다',
         );
       }
       // 同步的书双端都必须添加到书架：手机侧补架（手环侧由传输/同步

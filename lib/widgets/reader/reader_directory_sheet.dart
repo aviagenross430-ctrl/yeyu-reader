@@ -181,22 +181,22 @@ class _ReaderDirectorySheetState extends State<ReaderDirectorySheet> {
         widget.currentIndex < widget.chapters.length;
     return ReaderSettingsSheetFrame(
       preset: preset,
-      title: '目录',
-      closeTooltip: '关闭',
+      title: '목차',
+      closeTooltip: '끄기',
       scrollKey: const ValueKey('reader-directory-scroll'),
       maxHeightFactor: MediaQuery.viewInsetsOf(context).bottom > 0 ? 1 : .86,
       actions: [
         IconButton(
           key: const ValueKey('reader-catalogue-search-toggle'),
-          tooltip: _searchOpen ? '收起搜索' : '搜索目录',
+          tooltip: _searchOpen ? '검색 접기' : '목차 검색',
           icon: const Icon(CupertinoIcons.search),
           onPressed: _toggleSearch,
         ),
         Tooltip(
-          message: _reversed ? '切换为正序' : '切换为倒序',
+          message: _reversed ? '정순으로 전환' : '역순으로 전환',
           child: FilterChip(
             key: const ValueKey('reader-catalogue-order'),
-            label: Text(_reversed ? '倒序' : '正序'),
+            label: Text(_reversed ? '역순' : '정순'),
             selected: _reversed,
             onSelected: (_) => _toggleOrder(),
             visualDensity: VisualDensity.compact,
@@ -222,8 +222,8 @@ class _ReaderDirectorySheetState extends State<ReaderDirectorySheet> {
                         inputKey: const ValueKey('reader-chapter-search'),
                         controller: _searchController,
                         focusNode: _searchFocus,
-                        hint: '搜索章节名或输入章序',
-                        clearTooltip: '清空',
+                        hint: '챕터 이름 검색 또는 챕터 번호 입력',
+                        clearTooltip: '비우기',
                         onChanged: _onSearchChanged,
                         onSubmitted: _applyQuery,
                       ),
@@ -239,7 +239,7 @@ class _ReaderDirectorySheetState extends State<ReaderDirectorySheet> {
                     onPressed: _locateCurrent,
                     icon: const Icon(CupertinoIcons.location_fill, size: 16),
                     label: const Text(
-                      '定位当前章',
+                      '현재 챕터로 이동',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -250,7 +250,7 @@ class _ReaderDirectorySheetState extends State<ReaderDirectorySheet> {
               child: _indexes.isEmpty
                   ? Center(
                       child: Text(
-                        widget.chapters.isEmpty ? '暂无章节' : '没有匹配的章节',
+                        widget.chapters.isEmpty ? '챕터가 없습니다' : '일치하는 챕터가 없습니다',
                         style: TextStyle(color: preset.mutedTextColor),
                       ),
                     )
@@ -315,8 +315,8 @@ class _ReaderDirectorySheetState extends State<ReaderDirectorySheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                if (current) const Text('正在阅读', style: TextStyle(fontSize: 10)),
-                if (cached) const Text('已缓存', style: TextStyle(fontSize: 10)),
+                if (current) const Text('읽는 중', style: TextStyle(fontSize: 10)),
+                if (cached) const Text('캐시됨', style: TextStyle(fontSize: 10)),
               ],
             )
           : null,

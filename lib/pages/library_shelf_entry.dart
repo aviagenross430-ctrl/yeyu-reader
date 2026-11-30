@@ -80,7 +80,7 @@ class _ShelfEntry implements ShelfProjectable {
   factory _ShelfEntry.fromHistory(Map<String, dynamic> history) {
     final item = MediaItem(
       id: historyContentId(history),
-      title: history['title']?.toString() ?? '未知作品',
+      title: history['title']?.toString() ?? '알 수 없는 작품',
       cover: history['cover']?.toString() ?? '',
       author: history['author']?.toString() ?? '',
       badge: '',
@@ -154,7 +154,7 @@ class _ShelfEntry implements ShelfProjectable {
   /// 现在与立体书架（ArchiveShelfEntry.coverBadges）同一套语法：
   /// 状态上角标、进度走进度行；「缓存」次优先级由条目封面按 cached 标记补。
   String? get badgeText {
-    if (_hasUpdate) return '更新';
+    if (_hasUpdate) return '업데이트';
     return null;
   }
 
@@ -168,11 +168,11 @@ class _ShelfEntry implements ShelfProjectable {
     final total = _totalChapterCount;
     final chapter = episode;
     if (total != null && chapter != null && chapter >= 0) {
-      if (finished) return '共$total章·已读完';
-      return '第${chapter + 1}章 · 共$total章';
+      if (finished) return '총 $total 챕터 · 완독';
+      return '제 ${chapter + 1} 장 · 총 $total 챕터';
     }
     final parts = <String>[];
-    if (chapter != null && chapter >= 0) parts.add('第${chapter + 1}章');
+    if (chapter != null && chapter >= 0) parts.add('제${chapter + 1}장');
     final value = progress;
     if (value != null && value > 0) {
       parts.add('${(value * 100).round()}%');
@@ -246,9 +246,9 @@ String? _relativeTime(int? time) {
   if (time == null) return null;
   final date = DateTime.fromMillisecondsSinceEpoch(time);
   final difference = DateTime.now().difference(date);
-  if (difference.isNegative || difference.inMinutes < 1) return '刚刚';
-  if (difference.inHours < 1) return '${difference.inMinutes}分钟前';
-  if (difference.inDays < 1) return '${difference.inHours}小时前';
-  if (difference.inDays < 7) return '${difference.inDays}天前';
-  return '${date.month}月${date.day}日';
+  if (difference.isNegative || difference.inMinutes < 1) return '방금';
+  if (difference.inHours < 1) return '${difference.inMinutes}분 전';
+  if (difference.inDays < 1) return '${difference.inHours}시간 전';
+  if (difference.inDays < 7) return '${difference.inDays}일 전';
+  return '${date.month}월 ${date.day}일';
 }

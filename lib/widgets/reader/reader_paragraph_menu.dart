@@ -138,21 +138,21 @@ class ReaderParagraphMenu extends StatelessWidget {
             _Item(
               key: const ValueKey('reader-action-listen'),
               icon: CupertinoIcons.headphones,
-              label: '从本段听',
+              label: '이 단락부터 듣기',
               onTap: () => onAction(ReaderParagraphAction.listen),
             ),
           _Item(
             key: const ValueKey('reader-action-copy'),
             icon: CupertinoIcons.doc_on_doc,
-            label: '复制',
+            label: '복사',
             onTap: () => onAction(ReaderParagraphAction.copy),
           ),
           _Item(
             key: const ValueKey('reader-action-underline'),
             icon: underlined ? CupertinoIcons.delete : CupertinoIcons.pencil,
             label: underlined
-                ? (paragraphScoped ? '取消划线' : '删除划线')
-                : '划线',
+                ? (paragraphScoped ? '밑줄 취소' : '밑줄 삭제')
+                : '밑줄',
             onTap: () => onAction(
               underlined
                   ? ReaderParagraphAction.removeUnderline

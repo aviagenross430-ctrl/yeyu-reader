@@ -50,7 +50,7 @@ Future<RecentListen?> loadRecentListen() async {
         tab: '听书',
       );
       final chapters = [for (final volume in volumes) ...volume];
-      if (chapters.isEmpty) throw const FormatException('暂无听书目录');
+      if (chapters.isEmpty) throw const FormatException('오디오북 목차가 없습니다');
       return AudioPage(
         bookId: bookId,
         title: title,
@@ -81,7 +81,7 @@ extension _AudioCapsule on _AudioPlaybackScopeState {
         await acquire(request);
       }
     } catch (_) {
-      _toast('暂时无法继续收听，请稍后重试');
+      _toast('지금은 계속 들을 수 없습니다. 잠시 후 다시 시도하세요');
     } finally {
       _resuming = false;
       _changed();
@@ -193,11 +193,11 @@ extension _AudioCapsule on _AudioPlaybackScopeState {
     if (!mounted || !context.mounted) return;
     switch (outcome) {
       case VoicePickerOutcome.changed:
-        _toast('已切换声音');
+        _toast('음성을 전환했습니다');
       case VoicePickerOutcome.unavailable:
-        _toast('暂时无法获取音色列表');
+        _toast('지금은 음색 목록을 가져올 수 없습니다');
       case VoicePickerOutcome.failed:
-        _toast('切换失败，请稍后重试');
+        _toast('전환에 실패했습니다. 잠시 후 다시 시도하세요');
       case VoicePickerOutcome.dismissed:
         break;
     }
@@ -240,7 +240,7 @@ extension _AudioCapsule on _AudioPlaybackScopeState {
     final current = AudioPreferences.instance.listenEngine.value;
     final picked = await showHomeSheet<ListenEngine>(
       context: context,
-      title: '选择播放引擎',
+      title: '재생 엔진 선택',
       children: [
         for (final engine in ListenEngine.values)
           Builder(
@@ -254,7 +254,7 @@ extension _AudioCapsule on _AudioPlaybackScopeState {
                   color: palette.muted,
                 ),
                 title: Text(
-                  smart ? '智能朗读' : '系统朗读',
+                  smart ? '스마트 낭독' : '시스템 낭독',
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
@@ -262,7 +262,7 @@ extension _AudioCapsule on _AudioPlaybackScopeState {
                   ),
                 ),
                 subtitle: Text(
-                  smart ? '作品自带朗读音频，音色可换，需要联网' : '手机已装的 TTS 引擎，离线可用，音色由系统决定',
+                  smart ? '작품에 포함된 낭독 오디오이며 음색을 바꿀 수 있고 인터넷이 필요합니다' : '휴대폰에 설치된 TTS 엔진을 사용하며 오프라인에서 사용할 수 있고 음색은 시스템이 결정합니다',
                   style: TextStyle(fontSize: 12.5, color: palette.muted),
                 ),
                 trailing: engine == current
@@ -284,10 +284,10 @@ extension _AudioCapsule on _AudioPlaybackScopeState {
     if (!mounted) return;
     _toast(
       resumed
-          ? (picked == ListenEngine.smart ? '播放引擎：智能朗读' : '播放引擎：系统朗读')
+          ? (picked == ListenEngine.smart ? '재생 엔진: 스마트 낭독' : '재생 엔진: 시스템 낭독')
           : (picked == ListenEngine.smart
-                ? '已切换到智能朗读，点「听书」继续'
-                : '已切换到系统朗读，回书页点「听书」继续'),
+                ? '스마트 낭독으로 전환했습니다. "오디오북"을 눌러 계속하세요'
+                : '시스템 낭독으로 전환했습니다. 책 페이지로 돌아가 "오디오북"을 눌러 계속하세요'),
     );
   }
 
@@ -414,7 +414,7 @@ extension _AudioCapsule on _AudioPlaybackScopeState {
             child: Semantics(
               container: true,
               explicitChildNodes: true,
-              label: '听书控制',
+              label: '오디오북 컨트롤',
               child: player,
             ),
           ),

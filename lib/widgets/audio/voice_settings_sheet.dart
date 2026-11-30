@@ -55,7 +55,7 @@ class VoiceSettingsSheet extends StatelessWidget {
     return HomeSheetFrame(
       key: const Key('voice_settings_surface'),
       closeKey: const Key('voice_settings_close'),
-      title: '声音设置',
+      title: '소리 설정',
       contentPadding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
         // 只在阅读页胶囊进来时出现：把「切真人讲书会停止跟随」说在前面。
@@ -74,7 +74,7 @@ class VoiceSettingsSheet extends StatelessWidget {
             ),
           ),
         if (narrators.isNotEmpty) ...[
-          const _SectionTitle('真人讲书'),
+          const _SectionTitle('실제 사람 낭독'),
           const SizedBox(height: 12),
           for (final voice in narrators) ...[
             _NarratorRow(
@@ -87,7 +87,7 @@ class VoiceSettingsSheet extends StatelessWidget {
           const SizedBox(height: 10),
         ],
         if (online.isNotEmpty) ...[
-          const _SectionTitle('智能朗读'),
+          const _SectionTitle('스마트 낭독'),
           const SizedBox(height: 12),
           _VoiceGrid(
             voices: online,

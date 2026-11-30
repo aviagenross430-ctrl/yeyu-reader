@@ -200,16 +200,16 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
       final proceed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: const Text('流量提醒'),
-          content: const Text('当前非 WI-FI 环境，下载将消耗移动流量，是否继续？'),
+          title: const Text('데이터 사용 알림'),
+          content: const Text('현재 Wi-Fi가 아니므로 다운로드 시 모바일 데이터가 소모됩니다. 계속할까요?'),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('取消'),
+              child: const Text('취소'),
             ),
             TextButton(
               onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('继续'),
+              child: const Text('계속'),
             ),
           ],
         ),
@@ -257,7 +257,7 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
       children: [
         Expanded(
           child: Text(
-            '离线缓存 · ${widget.title}',
+            '오프라인 캐시 · ${widget.title}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
@@ -273,7 +273,7 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
             context,
             MaterialPageRoute<void>(builder: (_) => const CachedDramasPage()),
           ),
-          child: const Text('管理'),
+          child: const Text('관리'),
         ),
       ],
     ),
@@ -363,7 +363,7 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
                             }
                           }),
                     child: Text(
-                      _groupAllSelected(groupEpisodes) ? '取消全选' : '全选',
+                      _groupAllSelected(groupEpisodes) ? '전체 선택 해제' : '전체 선택',
                     ),
                   ),
                   const Spacer(),
@@ -373,7 +373,7 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
                       backgroundColor: palette.scheme.primary,
                     ),
                     onPressed: _selected.isEmpty ? null : _confirmDownload,
-                    child: Text('下载 (${_selected.length})'),
+                    child: Text('다운로드 (${_selected.length})'),
                   ),
                 ],
               ),
@@ -409,7 +409,7 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
               padding: const EdgeInsets.only(right: 8),
               child: HomeChip(
                 key: ValueKey('download-ahead-$count'),
-                label: count == remaining ? '剩余 $count 集' : '往后 $count 集',
+                label: count == remaining ? '남은 $count회' : '다음 $count회',
                 selected: false,
                 onTap: () => unawaited(_cacheAhead(count)),
               ),
@@ -441,12 +441,12 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
         // 还没取流过（或上游只给单流）：只能给固定档位表达意图，
         // 真正下载时仍按「不超过上限的最高一档」去套。
         ? [
-            (height: 0, label: '最高'),
+            (height: 0, label: '최고'),
             for (final height in DramaCachePreferences.presetHeights)
               if (height != 0) (height: height, label: '${height}P'),
           ]
         : [
-            (height: 0, label: '最高'),
+            (height: 0, label: '최고'),
             for (final entry
                 in (actual.entries.toList()
                   ..sort((a, b) => b.key.compareTo(a.key))))
@@ -472,7 +472,7 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
       child: Row(
         children: [
-          Text('画质', style: TextStyle(fontSize: 13, color: palette.muted)),
+          Text('화질', style: TextStyle(fontSize: 13, color: palette.muted)),
           const SizedBox(width: 10),
           for (final option in options)
             Padding(
@@ -508,13 +508,13 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '边看边缓存',
+                  '보면서 캐시',
                   style: TextStyle(fontSize: 14, color: palette.ink),
                 ),
                 Text(
                   enabled
-                      ? '看到哪集就自动往后续存 ${prefs.ahead.value} 集（仅 Wi-Fi）'
-                      : '已关闭，手动缓存不受影响',
+                      ? '보고 있는 회차부터 이어서 ${prefs.ahead.value}회차를 자동으로 캐시합니다 (Wi-Fi 전용)'
+                      : '꺼져 있으며 수동 캐시에는 영향이 없습니다',
                   style: TextStyle(fontSize: 11, color: palette.muted),
                 ),
               ],
@@ -571,7 +571,7 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
     if (_downloaded.contains(itemId)) {
       return _cellContainer(
         key: ValueKey('download-cell-$itemId'),
-        label: '已缓存',
+        label: '캐시됨',
         foreground: palette.muted,
         background: idleBackground,
         trailing: Icons.check,
@@ -585,11 +585,11 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
         key: ValueKey('download-cell-$itemId'),
         label: switch (task.status) {
           DramaDownloadStatus.downloading =>
-            progress != null ? '${(progress * 100).round()}%' : '下载中',
-          DramaDownloadStatus.waiting => '排队中',
-          DramaDownloadStatus.paused => '已暂停',
-          DramaDownloadStatus.failed => '失败',
-          DramaDownloadStatus.completed => '已缓存',
+            progress != null ? '${(progress * 100).round()}%' : '다운로드 중',
+          DramaDownloadStatus.waiting => '대기 중',
+          DramaDownloadStatus.paused => '일시정지됨',
+          DramaDownloadStatus.failed => '실패',
+          DramaDownloadStatus.completed => '캐시됨',
         },
         foreground: task.status == DramaDownloadStatus.failed
             ? palette.scheme.error
@@ -606,7 +606,7 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
       final error = task.error;
       if (task.status == DramaDownloadStatus.failed && error != null) {
         return Tooltip(
-          message: '$error\n点一下重试',
+          message: '$error\n눌러서 다시 시도',
           triggerMode: TooltipTriggerMode.longPress,
           child: cell,
         );
@@ -616,7 +616,7 @@ class _DramaDownloadSheetState extends State<DramaDownloadSheet> {
     final selected = _selected.contains(itemId);
     return _cellContainer(
       key: ValueKey('download-cell-$itemId'),
-      label: '第 $number 集',
+      label: '제 $number 회',
       foreground: selected ? palette.scheme.primary : palette.ink,
       background:
           selected ? palette.scheme.secondaryContainer : idleBackground,

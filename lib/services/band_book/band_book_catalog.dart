@@ -74,7 +74,7 @@ class BandBookCatalog {
             id: book.id,
             title: book.title,
             author: '',
-            sourceLabel: '离线缓存',
+            sourceLabel: '오프라인 캐시',
             chapters: book.chapters,
             bytes: summary.stats.byteCount,
             loadChapter: (index) => _chapterText(book.id, book.chapters[index]),
@@ -93,7 +93,7 @@ class BandBookCatalog {
             id: book.id,
             title: book.title,
             author: book.author,
-            sourceLabel: '本地导入',
+            sourceLabel: '로컬 가져오기',
             chapters: book.chapters,
             bytes: 0,
             loadChapter: (index) async {
@@ -121,7 +121,7 @@ class BandBookCatalog {
     String author = '',
     required List<Chapter> chapters,
     int bytes = 0,
-    String sourceLabel = '在线阅读',
+    String sourceLabel = '온라인 읽기',
   }) {
     return BandBookEntry(
       id: id,

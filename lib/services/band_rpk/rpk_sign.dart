@@ -64,18 +64,18 @@ int findEocd(Uint8List bytes) {
     if (view.getUint32(off, Endian.little) == _eocdSignature) return off;
     off--;
   }
-  throw const FormatException('不是有效的 zip/rpk：找不到 EOCD');
+  throw const FormatException('유효한 zip/rpk가 아닙니다: EOCD를 찾을 수 없습니다');
 }
 
 _Sections _parseSections(Uint8List bytes) {
   final eocd = findEocd(bytes);
   final cdOffset = _u32(bytes, eocd + 16);
   if (_u32(bytes, cdOffset) != _cdSignature) {
-    throw const FormatException('中央目录起点异常');
+    throw const FormatException('중앙 디렉터리 시작 위치가 비정상입니다');
   }
   final lfhOffset = _u32(bytes, cdOffset + 42);
   if (_u32(bytes, lfhOffset) != _lfhSignature) {
-    throw const FormatException('本地文件头异常');
+    throw const FormatException('로컬 파일 헤더가 비정상입니다');
   }
   return _Sections(
     _Section(0, cdOffset),
@@ -303,7 +303,7 @@ String? _checkSignedZip(Uint8List bytes) {
   final eocd = findEocd(bytes);
   final cdOffset = _u32(bytes, eocd + 16);
   if (cdOffset < 16 || !_equalAt(bytes, cdOffset - 16, signBlockMagic)) {
-    return '没有签名块';
+    return '서명 블록이 없습니다';
   }
   final size = _u32(bytes, cdOffset - 24);
   final blockStart = cdOffset - size - 8;
@@ -323,7 +323,7 @@ String? _checkSignedZip(Uint8List bytes) {
     ..add(_sectionDigest(clean, sections.central))
     ..add(_sectionDigest(clean, sections.footer));
   final overall = Uint8List.fromList(crypto.sha256.convert(whole.takeBytes()).bytes);
-  if (!_equalBytes(overall, _digestOfSignerBlock(signer))) return '整体摘要不一致';
+  if (!_equalBytes(overall, _digestOfSignerBlock(signer))) return '전체 다이제스트가 일치하지 않습니다';
   return null;
 }
 
@@ -363,7 +363,7 @@ _SignerParts _splitSigner(Uint8List value) {
   final digestLen = _u32(signdata, 12);
   final digest = Uint8List.sublistView(signdata, 16, 16 + digestLen);
   if (digestAreaSize == 0) {
-    throw const FormatException('digest 块为空');
+    throw const FormatException('digest 블록이 비어 있습니다');
   }
   return _SignerParts(signdata, signature, publicKey, digest);
 }
@@ -375,7 +375,7 @@ String? _checkSignerBlock(Uint8List value) {
   final (n, e) = _rsaPublicKeyFromSpki(parts.publicKey);
   final k = (n.bitLength + 7) >> 3;
   if (parts.signature.length != k) {
-    return '签名长度 ${parts.signature.length} 与模长 $k 不符';
+    return '서명 길이 ${parts.signature.length}이(가) 모듈러스 길이 $k와 맞지 않습니다';
   }
   final em = _modPow(_bytesToBigInt(parts.signature), e, n, k);
   const prefix = <int>[
@@ -383,7 +383,7 @@ String? _checkSignerBlock(Uint8List value) {
     0x65, 0x03, 0x04, 0x02, 0x01, 0x05, 0x00, 0x04, 0x20,
   ];
   final expected = <int>[...prefix, ...crypto.sha256.convert(parts.signdata).bytes];
-  if (em.length < expected.length + 11) return 'RSA 模长不足以容纳 PKCS#1 填充';
+  if (em.length < expected.length + 11) return 'RSA 모듈러스가 PKCS#1 패딩을 담기에 부족합니다';
   if (em[0] != 0 || em[1] != 1) return 'PKCS#1 填充头不对';
   var i = 2;
   while (i < em.length && em[i] == 0xFF) {
@@ -391,7 +391,7 @@ String? _checkSignerBlock(Uint8List value) {
   }
   if (i < 10 || em[i] != 0) return 'PKCS#1 填充分隔符不对';
   if (!_equalBytes(Uint8List.sublistView(em, i + 1), Uint8List.fromList(expected))) {
-    return 'signdata 与签名不匹配';
+    return 'signdata와 서명이 일치하지 않습니다';
   }
   return null;
 }

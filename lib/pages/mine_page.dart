@@ -18,7 +18,7 @@ class MinePage extends StatelessWidget {
     return WenkuPage(
       header: const Align(
         alignment: Alignment.centerLeft,
-        child: ArchiveMasthead(title: '我的', code: '04 / PERSONAL ARCHIVE'),
+        child: ArchiveMasthead(title: '내 정보', code: '04 / PERSONAL ARCHIVE'),
       ),
       child: Align(
         alignment: Alignment.topCenter,
@@ -34,8 +34,8 @@ class MinePage extends StatelessWidget {
               const SizedBox(height: 24),
               FeatureEntry(
                 key: const ValueKey('mine-statistics'),
-                title: '统计',
-                subtitle: '阅读记录、藏书与阅读时长',
+                title: '통계',
+                subtitle: '읽기 기록, 장서, 읽은 시간',
                 icon: CupertinoIcons.chart_bar,
                 onTap: () => Navigator.push(
                   context,
@@ -82,10 +82,10 @@ class _LocalIdentityPanel extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('页屿', style: Theme.of(context).textTheme.titleLarge),
+                Text('예위', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 7),
                 Text(
-                  '本地阅读档案 · 小说、短剧、漫画与听书',
+                  '로컬 읽기 기록 · 소설, 숏드라마, 만화, 오디오북',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     height: 1.6,
                     color: scheme.onSurfaceVariant,

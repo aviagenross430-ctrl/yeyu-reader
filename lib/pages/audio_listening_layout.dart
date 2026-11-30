@@ -118,9 +118,9 @@ extension _AudioListeningLayout on _AudioPageState {
             _listeningReadAlong(realAudio: realAudio),
             const SizedBox(height: 16),
             AudioVoiceRow(
-              modeLabel: realAudio ? '真人讲书' : '智能朗读',
+              modeLabel: realAudio ? '실제 사람 낭독' : '스마트 낭독',
               voiceLabel: c._switchingVersion
-                  ? '正在切换…'
+                  ? '전환 중…'
                   : realAudio
                   ? _narratorLabel
                   : _currentToneLabel,
@@ -231,8 +231,8 @@ extension _AudioListeningLayout on _AudioPageState {
           return AudioRealListenAlong(
             chapterTitle: !available
                 ? realAudio
-                      ? '暂无原著章节映射'
-                      : '本章暂无同步字幕'
+                      ? '원작 챕터 매핑이 아직 없습니다'
+                      : '이 챕터에는 동기화된 자막이 없습니다'
                 : snapshot.novelChapterTitle.isNotEmpty
                 ? snapshot.novelChapterTitle
                 : snapshot.chapterTitle,
@@ -285,8 +285,8 @@ extension _AudioListeningLayout on _AudioPageState {
       loading: c._loading || (c._player?.buffering ?? false),
       ready: c._ready,
       sleepLabel: c.sleepAtChapterEnd
-          ? '剩余本章'
-          : (c._sleepRemaining == null ? null : '剩余播放'),
+          ? '이번 챕터 남은 시간'
+          : (c._sleepRemaining == null ? null : '남은 재생'),
       real: true,
       bare: bare,
     ),
@@ -331,7 +331,7 @@ extension _AudioListeningLayout on _AudioPageState {
                     final failed = _expandedTextFailed.contains(itemId);
                     return Center(
                       child: Text(
-                        failed ? '正文加载失败' : '正在加载正文…',
+                        failed ? '본문을 불러오지 못했습니다' : '본문을 불러오는 중…',
                         key: Key(
                           failed
                               ? 'audio_real_expanded_error'
@@ -439,8 +439,8 @@ extension _AudioListeningLayout on _AudioPageState {
       icon: real ? LucideIcons.gauge : LucideIcons.timer,
       label: '${_AudioPageState._rateLabel(c._rate)}x',
       semanticLabel: AudioPreferences.instance.rateLocked
-          ? '播放速度 ${_AudioPageState._rateLabel(c._rate)} 倍，已锁定'
-          : '播放速度 ${_AudioPageState._rateLabel(c._rate)} 倍',
+          ? '재생 속도 ${_AudioPageState._rateLabel(c._rate)}배, 고정됨'
+          : '재생 속도 ${_AudioPageState._rateLabel(c._rate)}배',
       // 锁定后点击不再弹面板，只提示；长按才是锁定/解锁开关（官方 `a4g`）。
       onTap: c._ready
           ? (AudioPreferences.instance.rateLocked
@@ -453,26 +453,26 @@ extension _AudioListeningLayout on _AudioPageState {
     AudioIconAction(
       key: 'audio_shelf',
       icon: real ? LucideIcons.book_plus : LucideIcons.book_open_check,
-      label: c._inShelf ? '已在书架' : '加入书架',
+      label: c._inShelf ? '책장에 있음' : '책장에 추가',
       active: c._inShelf,
       onTap: _toggleShelf,
     ),
     AudioIconAction(
       key: 'audio_download',
       icon: real ? LucideIcons.download : LucideIcons.list_end,
-      label: '下载',
+      label: '다운로드',
       onTap: _showDownload,
     ),
     AudioIconAction(
       key: 'audio_chapter_comment',
       icon: LucideIcons.message_circle,
-      label: '章评',
+      label: '챕터 리뷰',
       onTap: _showBookReviews,
     ),
     AudioIconAction(
       key: 'audio_more',
       icon: real ? LucideIcons.circle_ellipsis : LucideIcons.ellipsis,
-      label: '更多',
+      label: '더보기',
       onTap: _showMore,
     ),
   ];
@@ -483,13 +483,13 @@ extension _AudioListeningLayout on _AudioPageState {
     for (final tone in [...c._ttsTones, ...c._narratorTones]) {
       if (tone.id == id && tone.title.isNotEmpty) return tone.title;
     }
-    return '默认音色';
+    return '기본 음색';
   }
 
   void _showRateLockedHint() {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('倍速已锁定，长按可解锁'),
+        content: Text('배속이 고정되었습니다. 길게 누르면 해제됩니다'),
         duration: Duration(seconds: 2),
       ),
     );
@@ -504,7 +504,7 @@ extension _AudioListeningLayout on _AudioPageState {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('已经恢复 1x 倍速'),
+          content: Text('1x 배속으로 복원했습니다'),
           duration: Duration(seconds: 2),
         ),
       );
@@ -514,7 +514,7 @@ extension _AudioListeningLayout on _AudioPageState {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('已经锁定 ${_AudioPageState._rateLabel(c._rate)}x 倍速'),
+        content: Text('${_AudioPageState._rateLabel(c._rate)}x 배속으로 고정했습니다'),
         duration: const Duration(seconds: 2),
       ),
     );

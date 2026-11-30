@@ -236,7 +236,7 @@ class _SearchPageState extends State<SearchPage> {
         }
       } catch (_) {
         if (!mounted) return;
-        md3ShowSnackBar(context, '评分筛选未保存，本次选择仍有效');
+        md3ShowSnackBar(context, '평점 필터가 저장되지 않았지만 이번 선택은 유효합니다');
       }
     });
   }
@@ -256,7 +256,7 @@ class _SearchPageState extends State<SearchPage> {
         }
       } catch (_) {
         if (!mounted) return;
-        md3ShowSnackBar(context, '视图设置未保存，本次选择仍有效');
+        md3ShowSnackBar(context, '보기 설정이 저장되지 않았지만 이번 선택은 유효합니다');
       }
     });
   }
@@ -454,12 +454,12 @@ class _SearchPageState extends State<SearchPage> {
       context: context,
       builder: (context) => AlertDialog(
         shape: Md3Shape.dialogShape,
-        title: const Text('清空搜索历史'),
-        content: const Text('确定清空全部搜索记录吗？'),
+        title: const Text('검색 기록 지우기'),
+        content: const Text('모든 검색 기록을 지울까요?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('取消'),
+            child: const Text('취소'),
           ),
           // 破坏性动作：errorContainer 填充，与「取消」拉开层级。
           FilledButton(
@@ -468,7 +468,7 @@ class _SearchPageState extends State<SearchPage> {
               backgroundColor: scheme.errorContainer,
               foregroundColor: scheme.onErrorContainer,
             ),
-            child: const Text('清空'),
+            child: const Text('비우기'),
           ),
         ],
       ),
@@ -718,12 +718,12 @@ class _SearchPageState extends State<SearchPage> {
         // 官方默认 constraints 的 minWidth 是 360dp，窄屏会溢出；
         // 高度仍取官方的 56dp。
         constraints: const BoxConstraints(minHeight: 56),
-        hintText: _shuqiSource ? '搜索书旗书名或作者' : '搜索名称或作品 ID',
+        hintText: _shuqiSource ? 'Shuqi 책 제목이나 저자 검색' : '이름 또는 작품 ID 검색',
         leading: Icon(Icons.search, size: 20, color: scheme.onSurfaceVariant),
         trailing: [
           if (_ctrl.text.isNotEmpty)
             IconButton(
-              tooltip: '清空',
+              tooltip: '비우기',
               onPressed: () {
                 _ctrl.clear();
                 _onQueryChanged('');
@@ -732,7 +732,7 @@ class _SearchPageState extends State<SearchPage> {
             ),
           IconButton(
             key: const ValueKey('inline-search-close'),
-            tooltip: '收起搜索',
+            tooltip: '검색 접기',
             onPressed: () => Navigator.maybePop(context),
             icon: const Icon(Icons.close, size: 18),
           ),
@@ -755,7 +755,7 @@ class _SearchPageState extends State<SearchPage> {
         // line and let the row scroll instead of wrapping characters.
         final labels = [
           for (final category in _categories) category.title,
-          '书旗',
+          'Shuqi',
         ];
         final scaler = MediaQuery.textScalerOf(context);
         var widest = 0.0;
@@ -793,7 +793,7 @@ class _SearchPageState extends State<SearchPage> {
     children: {
       for (var index = 0; index < _categories.length; index++)
         index: Text(_categories[index].title),
-      _shuqiSegment: const Text('书旗'),
+      _shuqiSegment: const Text('Shuqi'),
     },
     onValueChanged: (value) {
       if (value == null) return;
@@ -838,7 +838,7 @@ class _SearchPageState extends State<SearchPage> {
         context,
         ContentNotice(
           icon: CupertinoIcons.wifi_exclamationmark,
-          title: '搜索失败，请稍后重试',
+          title: '검색에 실패했습니다. 잠시 후 다시 시도하세요',
           message: feed.error,
           onRetry: _loadMore,
         ),
@@ -850,27 +850,27 @@ class _SearchPageState extends State<SearchPage> {
       final notice = ContentNotice(
         icon: CupertinoIcons.search,
         title: _idQuery != null
-            ? (_feeds.first.items.isEmpty ? '未找到该 ID 对应的作品' : '该分类下没有匹配的作品')
+            ? (_feeds.first.items.isEmpty ? '이 ID에 해당하는 작품을 찾을 수 없습니다' : '이 분류에 일치하는 작품이 없습니다')
             : filtered
-            ? '已加载结果中暂无达到评分的作品'
-            : '没有找到相关故事',
+            ? '불러온 결과 중 평점 기준을 만족하는 작품이 없습니다'
+            : '관련 이야기를 찾을 수 없습니다',
         message: _idQuery != null
             ? null
             : filtered
-            ? '筛选只作用于已加载结果，未评分作品不计入。'
-            : '试试更短的名称或作者名',
+            ? '필터는 불러온 결과에만 적용되며 평점이 없는 작품은 포함되지 않습니다.'
+            : '더 짧은 제목이나 저자 이름으로 시도해 보세요',
         onRetry: filtered ? () => _selectMinimumScore(0) : null,
-        actionLabel: '清除评分筛选',
+        actionLabel: '평점 필터 해제',
         secondaryAction: _idQuery != null
             // A missing ID can still be searched as a keyword.
             ? TextButton(
                 onPressed: () => _search(_ctrl.text, asKeyword: true),
-                child: const AppText('按关键词搜索'),
+                child: const AppText('키워드로 검색'),
               )
             : feed.hasMore
             ? TextButton(
                 onPressed: feed.loading ? null : _loadMore,
-                child: AppText(feed.loading ? '正在加载…' : '加载更多'),
+                child: AppText(feed.loading ? '불러오는 중…' : '더 불러오기'),
               )
             : null,
       );
@@ -999,8 +999,8 @@ class _SearchPageState extends State<SearchPage> {
                   // Upstream says 已显示 when results are filtered locally: the
                   // count only covers loaded pages and grows while paging.
                   _idQuery == null && !_shuqiSource && _minimumScore > 0
-                      ? '已显示 $count 个结果'
-                      : '找到 $count 个结果',
+                      ? '결과 $count개 표시됨'
+                      : '결과 $count개 찾음',
                   maxLines: 1,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
@@ -1012,7 +1012,7 @@ class _SearchPageState extends State<SearchPage> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (_shuqiSource)
-                    AppText('不提供评分', style: secondary)
+                    AppText('평점 없음', style: secondary)
                   else
                     SearchScoreFilter(
                       enabled: _idQuery == null,
@@ -1021,7 +1021,7 @@ class _SearchPageState extends State<SearchPage> {
                     ),
                   ArchiveIconButton(
                     key: const Key('search-layout-toggle'),
-                    tooltip: _listView ? '切换为封面视图' : '切换为列表视图',
+                    tooltip: _listView ? '표지 보기로 전환' : '목록 보기로 전환',
                     onPressed: _toggleLayout,
                     icon: ArchiveIcon(
                       _listView
@@ -1037,15 +1037,15 @@ class _SearchPageState extends State<SearchPage> {
           if (_idQuery != null)
             Row(
               children: [
-                Expanded(child: AppText('按作品 ID 查找', style: secondary)),
+                Expanded(child: AppText('작품 ID로 찾기', style: secondary)),
                 TextButton(
                   onPressed: () => _search(_ctrl.text, asKeyword: true),
-                  child: const AppText('按关键词搜索'),
+                  child: const AppText('키워드로 검색'),
                 ),
               ],
             )
           else if (!_shuqiSource && _minimumScore > 0)
-            AppText('筛选已加载结果，未评分作品不计入；可继续加载更多。', style: secondary),
+            AppText('불러온 결과를 필터링하며 평점이 없는 작품은 포함되지 않습니다. 더 불러올 수 있습니다.', style: secondary),
         ],
       ),
     );
@@ -1064,14 +1064,14 @@ class _SearchPageState extends State<SearchPage> {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (feed.loading)
-            BookCollectionSkeleton(rows: 2, label: '正在加载更多结果', grid: !_listView)
+            BookCollectionSkeleton(rows: 2, label: '결과를 더 불러오는 중', grid: !_listView)
           else if (feed.error != null) ...[
-            AppText('加载下一页失败', style: style),
-            TextButton(onPressed: _loadMore, child: const AppText('重试')),
+            AppText('다음 페이지를 불러오지 못했습니다', style: style),
+            TextButton(onPressed: _loadMore, child: const AppText('재시도')),
           ] else if (_idQuery == null && feed.hasMore)
-            TextButton(onPressed: _loadMore, child: const AppText('加载更多'))
+            TextButton(onPressed: _loadMore, child: const AppText('더 불러오기'))
           else
-            AppText('已经到底了', style: style),
+            AppText('끝까지 왔습니다', style: style),
         ],
       ),
     );

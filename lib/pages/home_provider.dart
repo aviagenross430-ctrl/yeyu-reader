@@ -919,7 +919,7 @@ class HomeNotifier extends Notifier<HomeState> {
           manju.error ??
           manga.error ??
           audio.error ??
-          StateError(initial ? '首页加载失败' : '首页分页失败');
+          StateError(initial ? '홈 화면을 불러오지 못했습니다' : '홈 페이지 나누기에 실패했습니다');
     }
 
     final manjuGroup = manju.value;
@@ -947,7 +947,7 @@ class HomeNotifier extends Notifier<HomeState> {
     // 翻页时推荐源失败、其余兜底源也没产出，不能当成一页空「成功」——否则
     // loadMore 的成功状态会让流尾把加载失败谎报成「已显示全部内容」。
     if (!initial && items.isEmpty && recommendationPage == null) {
-      throw recommendation.error ?? StateError('翻页失败');
+      throw recommendation.error ?? StateError('페이지 넘김에 실패했습니다');
     }
     final novelPage = recommendationPage?.searchPage ?? (initial ? 0 : null);
     return _FetchedFeed(

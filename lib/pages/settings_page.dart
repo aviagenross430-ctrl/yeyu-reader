@@ -63,7 +63,7 @@ class SettingsPage extends StatelessWidget {
       SettingsCategory(
         icon: SettingsCategoryIcons.appearance,
         title: '外观',
-        subtitle: '主题模式、OLED 纯黑、播放页布局',
+        subtitle: '테마 모드, OLED 순흑, 재생 화면 레이아웃',
         // 用 builder 而不是固定 items：切到深色 / 切回浅色后，分类页重建
         // 时会重新判定，OLED 行不必退出重进就能出现或消失。
         // 播放页布局只在手机端有效（Windows 由 DesktopVideoChrome 承担）。
@@ -79,14 +79,14 @@ class SettingsPage extends StatelessWidget {
       SettingsCategory(
         icon: SettingsCategoryIcons.reading,
         title: '阅读',
-        subtitle: '阅读入口、正文替换',
+        subtitle: '읽기 진입, 본문 치환',
         items: [
           _shelfDirectReaderItem(),
           _discoverDirectReaderItem(),
           SettingsItem(
             icon: CupertinoIcons.textformat,
-            title: '正文替换',
-            subtitle: '自定义普通文本或正则替换规则',
+            title: '본문 치환',
+            subtitle: '일반 텍스트 또는 정규식 치환 규칙 사용자 지정',
             onTap: (context, _) => Navigator.push(
               context,
               Md3SharedAxisPageRoute(
@@ -97,8 +97,8 @@ class SettingsPage extends StatelessWidget {
           if (!isWindowsDesktop)
             SettingsItem(
               icon: CupertinoIcons.bluetooth,
-              title: '手环传书',
-              subtitle: '连接小米手环，把书推给弦电子书手环端',
+              title: '밴드 책 전송',
+              subtitle: '샤오미 밴드에 연결해 책을 弦电子书 밴드 앱으로 보냅니다',
               onTap: (context, _) => Navigator.push(
                 context,
                 Md3SharedAxisPageRoute(builder: (_) => const BandBookPage()),
@@ -106,8 +106,8 @@ class SettingsPage extends StatelessWidget {
             ),
           SettingsItem(
             icon: CupertinoIcons.cloud_upload,
-            title: '阅读进度同步',
-            subtitle: '多台设备之间同步读到哪一章',
+            title: '읽기 진행 동기화',
+            subtitle: '여러 기기 간에 읽은 챕터 위치를 동기화합니다',
             onTap: (context, _) => Navigator.push(
               context,
               Md3SharedAxisPageRoute(
@@ -120,14 +120,14 @@ class SettingsPage extends StatelessWidget {
       SettingsCategory(
         icon: SettingsCategoryIcons.listening,
         title: '听书',
-        subtitle: '后台播放、通知栏控制与系统朗读',
+        subtitle: '백그라운드 재생, 알림 표시줄 제어, 시스템 낭독',
         items: [
           _backgroundAudioItem(),
           if (!isWindowsDesktop) _audioRateEngineItem(),
           SettingsItem(
             icon: CupertinoIcons.mic,
-            title: '系统朗读',
-            subtitle: '选择 TTS 引擎与语速，支持本地书',
+            title: '시스템 낭독',
+            subtitle: 'TTS 엔진과 속도를 선택하며 로컬 책도 지원합니다',
             onTap: (context, _) => Navigator.push(
               context,
               Md3SharedAxisPageRoute(
@@ -140,7 +140,7 @@ class SettingsPage extends StatelessWidget {
       SettingsCategory(
         icon: SettingsCategoryIcons.drama,
         title: '短剧',
-        subtitle: '播放',
+        subtitle: '재생',
         items: [
           _muteWhenColdStartItem(),
           if (!isWindowsDesktop) _floatingWindowItem(),
@@ -150,12 +150,12 @@ class SettingsPage extends StatelessWidget {
       SettingsCategory(
         icon: SettingsCategoryIcons.data,
         title: '数据',
-        subtitle: '备份与恢复、缓存、阅读与播放历史',
+        subtitle: '백업과 복원, 캐시, 읽기 및 재생 기록',
         items: [
           SettingsItem(
             icon: CupertinoIcons.folder,
-            title: '备份与导入',
-            subtitle: '本机备份、恢复与番茄书架导入',
+            title: '백업 및 가져오기',
+            subtitle: '이 기기 백업, 복원, Fanqie 책장 가져오기',
             onTap: (context, _) => Navigator.push(
               context,
               Md3SharedAxisPageRoute(builder: (_) => const LibraryBackupPage()),
@@ -163,8 +163,8 @@ class SettingsPage extends StatelessWidget {
           ),
           SettingsItem(
             icon: CupertinoIcons.book,
-            title: '小说离线缓存',
-            subtitle: '离线续读、查看占用和清理缓存',
+            title: '소설 오프라인 캐시',
+            subtitle: '오프라인 이어 읽기, 사용량 확인, 캐시 정리',
             onTap: (context, _) => Navigator.push(
               context,
               Md3SharedAxisPageRoute(builder: (_) => const CachedBooksPage()),
@@ -172,8 +172,8 @@ class SettingsPage extends StatelessWidget {
           ),
           SettingsItem(
             icon: CupertinoIcons.play_rectangle,
-            title: '短剧离线缓存',
-            subtitle: '短剧下载、离线播放和清理缓存',
+            title: '숏드라마 오프라인 캐시',
+            subtitle: '숏드라마 다운로드, 오프라인 재생, 캐시 정리',
             onTap: (context, _) => Navigator.push(
               context,
               Md3SharedAxisPageRoute(builder: (_) => const CachedDramasPage()),
@@ -185,14 +185,14 @@ class SettingsPage extends StatelessWidget {
       SettingsCategory(
         icon: SettingsCategoryIcons.service,
         title: '服务',
-        subtitle: '本地接口地址与可用端点',
+        subtitle: '로컬 인터페이스 주소와 사용 가능한 엔드포인트',
         pageBuilder: (_) => const ApiServicePage(),
         items: const [],
       ),
       SettingsCategory(
         icon: SettingsCategoryIcons.update,
-        title: '更新与公告',
-        subtitle: '启动更新检查、镜像优选',
+        title: '업데이트 및 공지',
+        subtitle: '시작 시 업데이트 확인, 미러 선택',
         items: [
           _autoUpdateCheckItem(),
           _updateMirrorItem(),
@@ -202,7 +202,7 @@ class SettingsPage extends StatelessWidget {
       SettingsCategory(
         icon: SettingsCategoryIcons.about,
         title: '关于',
-        subtitle: '版本与应用信息',
+        subtitle: '버전과 앱 정보',
         pageBuilder: (_) => const AboutPage(),
         items: const [],
       ),
@@ -255,7 +255,7 @@ class SettingsPage extends StatelessWidget {
   /// masthead stays untouched; the back button only appears when this page
   /// actually sits on top of another route.
   static Widget _header(BuildContext context) {
-    const masthead = ArchiveMasthead(title: '设置', code: '04 / SYSTEM PROFILE');
+    const masthead = ArchiveMasthead(title: '설정', code: '04 / SYSTEM PROFILE');
     if (!Navigator.of(context).canPop()) {
       return const Align(alignment: Alignment.centerLeft, child: masthead);
     }
@@ -263,7 +263,7 @@ class SettingsPage extends StatelessWidget {
       children: [
         GlassIconButton(
           icon: CupertinoIcons.back,
-          label: '返回',
+          label: '뒤로',
           onPressed: () => Navigator.maybePop(context),
         ),
         const SizedBox(width: 8),
@@ -294,12 +294,12 @@ class SettingsPage extends StatelessWidget {
   /// 四选一，墨水屏既然也是一种外观就并进这个入口，不再单列一个开关。
   SettingsItem _themeModeItem() => SettingsItem(
     icon: CupertinoIcons.moon_stars,
-    title: '主题模式',
+    title: '테마 모드',
     rowBuilder: (context) => ListenableBuilder(
       listenable: Listenable.merge([themeModeNotifier, einkModeNotifier]),
       builder: (context, _) => GlassSettingMenu<_AppearanceChoice>(
         icon: CupertinoIcons.moon_stars,
-        label: '主题模式',
+        label: '테마 모드',
         value: _appearance,
         options: {
           for (final choice in _AppearanceChoice.values) choice: choice.label,
@@ -352,7 +352,7 @@ class SettingsPage extends StatelessWidget {
       }
     } catch (_) {
       if (context.mounted) {
-        md3ShowSnackBar(context, '外观已更新，但未能保存');
+        md3ShowSnackBar(context, '외관이 변경되었지만 저장하지 못했습니다');
       }
     }
   }
@@ -361,13 +361,13 @@ class SettingsPage extends StatelessWidget {
   /// 只在深色外观下显示（浅色 / 墨水屏没有可省的黑）。
   SettingsItem _oledModeItem() => SettingsItem(
     icon: CupertinoIcons.device_phone_portrait,
-    title: 'OLED 纯黑',
+    title: 'OLED 순흑',
     rowBuilder: (context) => ValueListenableBuilder<bool>(
       valueListenable: oledModeNotifier,
       builder: (context, value, _) => SettingsToggleRow(
         icon: CupertinoIcons.device_phone_portrait,
-        title: 'OLED 纯黑',
-        description: '大面积纯黑省电，仅在深色外观下生效',
+        title: 'OLED 순흑',
+        description: '넓은 영역을 순흑으로 표시해 전력을 아끼며 다크 모드에서만 적용됩니다',
         value: value,
         onChanged: (v) => _setOledMode(context, v),
       ),
@@ -383,7 +383,7 @@ class SettingsPage extends StatelessWidget {
       }
     } catch (_) {
       if (context.mounted) {
-        md3ShowSnackBar(context, 'OLED 纯黑已更新，但未能保存');
+        md3ShowSnackBar(context, 'OLED 순흑이 변경되었지만 저장하지 못했습니다');
       }
     }
   }
@@ -393,12 +393,12 @@ class SettingsPage extends StatelessWidget {
   /// 只影响短剧播放页，Windows 隐藏（桌面已有 304dp 停靠选集面板）。
   SettingsItem _playerLayoutItem() => SettingsItem(
     icon: CupertinoIcons.rectangle_split_3x1,
-    title: '播放页布局',
+    title: '재생 화면 레이아웃',
     rowBuilder: (context) => ValueListenableBuilder<PlayerLayoutMode>(
       valueListenable: PlayerLayoutPreferences.mode,
       builder: (context, value, _) => GlassSettingMenu<PlayerLayoutMode>(
         icon: CupertinoIcons.rectangle_split_3x1,
-        label: '播放页布局',
+        label: '재생 화면 레이아웃',
         value: value,
         // 行内保留短标签（「自动分屏」），弹层里仍是完整说明性标签。
         valueLabel: value.shortLabel,
@@ -424,7 +424,7 @@ class SettingsPage extends StatelessWidget {
       // 落盘失败就退回原选择，避免界面显示与实际不一致。
       PlayerLayoutPreferences.mode.value = previous;
       if (context.mounted) {
-        md3ShowSnackBar(context, '未能保存播放页布局，已恢复原设置');
+        md3ShowSnackBar(context, '재생 화면 레이아웃을 저장하지 못해 기존 설정으로 복원했습니다');
       }
     }
   }
@@ -437,13 +437,13 @@ class SettingsPage extends StatelessWidget {
   /// 开启时若无权限，先打开系统设置让用户授予，授予后回来再点一次。
   SettingsItem _floatingWindowItem() => SettingsItem(
     icon: CupertinoIcons.rectangle_on_rectangle,
-    title: '切后台悬浮窗播放',
+    title: '백그라운드 플로팅 창 재생',
     rowBuilder: (context) => ValueListenableBuilder<bool>(
       valueListenable: PlayerPreferences.floatingWindow,
       builder: (context, value, _) => SettingsToggleRow(
         icon: CupertinoIcons.rectangle_on_rectangle,
-        title: '切后台悬浮窗播放',
-        description: '切到后台或锁屏时用悬浮小窗继续播放，需要悬浮窗权限',
+        title: '백그라운드 플로팅 창 재생',
+        description: '백그라운드나 잠금 화면에서 플로팅 창으로 계속 재생하며 플로팅 창 권한이 필요합니다',
         value: value,
         // 系统授权页期间不能先把开关画成「开」；授权回来后才跟随偏好翻转。
         optimistic: false,
@@ -463,7 +463,7 @@ class SettingsPage extends StatelessWidget {
     }
     await NativePlayer.requestOverlayPermission();
     if (context.mounted) {
-      md3ShowSnackBar(context, '请在系统设置中允许“显示在其他应用的上层”，然后回来再开启');
+      md3ShowSnackBar(context, '시스템 설정에서 "다른 앱 위에 표시"를 허용한 뒤 돌아와서 켜세요');
     }
   }
 
@@ -473,13 +473,13 @@ class SettingsPage extends StatelessWidget {
   /// 接着读，首页/搜索里的书往往还要先看简介，一条全局开关会让两边互相干扰。
   SettingsItem _shelfDirectReaderItem() => SettingsItem(
     icon: CupertinoIcons.book,
-    title: '书架点书直接进入阅读',
+    title: '책장에서 책을 눌러 바로 읽기',
     rowBuilder: (context) => ValueListenableBuilder<bool>(
       valueListenable: BookOpenPreferences.instance.shelfDirectReader,
       builder: (context, value, _) => SettingsToggleRow(
         icon: CupertinoIcons.book,
-        title: '书架点书直接进入阅读',
-        description: '在书架、阅读历史里点书时跳过详情页，接着上次进度读',
+        title: '책장에서 책을 눌러 바로 읽기',
+        description: '책장과 읽기 기록에서 책을 누르면 상세 화면을 건너뛰고 지난 진행 위치부터 읽습니다',
         value: value,
         onChanged: (v) => BookOpenPreferences.instance.setShelfDirectReader(v),
       ),
@@ -488,13 +488,13 @@ class SettingsPage extends StatelessWidget {
 
   SettingsItem _discoverDirectReaderItem() => SettingsItem(
     icon: CupertinoIcons.search,
-    title: '首页与搜索点书直接进入阅读',
+    title: '홈과 검색에서 책을 눌러 바로 읽기',
     rowBuilder: (context) => ValueListenableBuilder<bool>(
       valueListenable: BookOpenPreferences.instance.discoverDirectReader,
       builder: (context, value, _) => SettingsToggleRow(
         icon: CupertinoIcons.search,
-        title: '首页与搜索点书直接进入阅读',
-        description: '在首页、搜索、榜单、作者页等入口点书时跳过详情页',
+        title: '홈과 검색에서 책을 눌러 바로 읽기',
+        description: '홈, 검색, 랭킹, 작가 화면 등에서 책을 누르면 상세 화면을 건너뜁니다',
         value: value,
         onChanged: (v) =>
             BookOpenPreferences.instance.setDiscoverDirectReader(v),
@@ -506,13 +506,13 @@ class SettingsPage extends StatelessWidget {
 
   SettingsItem _backgroundAudioItem() => SettingsItem(
     icon: CupertinoIcons.headphones,
-    title: '后台听书与保活',
+    title: '백그라운드 듣기 및 유지',
     rowBuilder: (context) => ValueListenableBuilder<bool>(
       valueListenable: AudioPreferences.instance.backgroundPlayback,
       builder: (context, value, _) => SettingsToggleRow(
         icon: CupertinoIcons.headphones,
-        title: '后台听书与保活',
-        description: '切到后台或锁屏时继续播放，并在通知栏常驻控制卡片',
+        title: '백그라운드 듣기 및 유지',
+        description: '백그라운드나 잠금 화면에서도 계속 재생하고 알림 표시줄에 컨트롤 카드를 고정합니다',
         value: value,
         onChanged: (v) => AudioPreferences.instance.setBackgroundPlayback(v),
       ),
@@ -525,12 +525,12 @@ class SettingsPage extends StatelessWidget {
   /// 与「视频解码器」同理：audio sink 在 build 时定型，新建播放器才生效。
   SettingsItem _audioRateEngineItem() => SettingsItem(
     icon: CupertinoIcons.speedometer,
-    title: '听书变速引擎',
+    title: '오디오북 배속 엔진',
     rowBuilder: (context) => ValueListenableBuilder<AudioRateEngine>(
       valueListenable: AudioPreferences.instance.rateEngine,
       builder: (context, value, _) => GlassSettingMenu<AudioRateEngine>(
         icon: CupertinoIcons.speedometer,
-        label: '听书变速引擎',
+        label: '오디오북 배속 엔진',
         value: value,
         options: {
           for (final engine in AudioRateEngine.values) engine: engine.label,
@@ -547,13 +547,13 @@ class SettingsPage extends StatelessWidget {
   /// `open_mute_when_cold_start`，默认 false＝有声起播）。
   SettingsItem _muteWhenColdStartItem() => SettingsItem(
     icon: CupertinoIcons.volume_off,
-    title: '开启应用时默认静音',
+    title: '앱 시작 시 기본 음소거',
     rowBuilder: (context) => ValueListenableBuilder<bool>(
       valueListenable: DramaMutePreferences.instance.muteWhenColdStart,
       builder: (context, value, _) => SettingsToggleRow(
         icon: CupertinoIcons.volume_off,
-        title: '开启应用时默认静音',
-        description: '进入短剧时静音播放，可在播放页取消',
+        title: '앱 시작 시 기본 음소거',
+        description: '숏드라마에 들어가면 음소거로 재생하며 재생 화면에서 해제할 수 있습니다',
         value: value,
         onChanged: DramaMutePreferences.instance.set,
       ),
@@ -566,7 +566,7 @@ class SettingsPage extends StatelessWidget {
   /// 定型，所以行内说明写明需重新进入播放页。
   SettingsItem _videoDecoderItem() => SettingsItem(
     icon: CupertinoIcons.videocam,
-    title: '视频解码器',
+    title: '비디오 디코더',
     rowBuilder: (context) => const _VideoDecoderMenu(),
   );
 
@@ -576,22 +576,22 @@ class SettingsPage extends StatelessWidget {
   /// 发现新版只引导跳转自定义链接，不从 GitHub 下载 APK。
   SettingsItem _autoUpdateCheckItem() => SettingsItem(
     icon: CupertinoIcons.arrow_down_circle,
-    title: '启动时检查更新',
+    title: '시작 시 업데이트 확인',
     rowBuilder: (context) => const AutoUpdateCheckRow(),
   );
 
   /// 更新镜像：自动（并发测速、先回先赢）或手动钉死某一镜像。
   SettingsItem _updateMirrorItem() => SettingsItem(
     icon: CupertinoIcons.globe,
-    title: '更新镜像',
+    title: '업데이트 미러',
     rowBuilder: (context) => const UpdateMirrorRow(),
   );
 
   /// 立即检查一次并展示结果（手动检查不受「已提示过该版本」去重）。
   SettingsItem _checkUpdateNowItem() => SettingsItem(
     icon: CupertinoIcons.refresh,
-    title: '立即检查更新',
-    subtitle: '从 update.json 检查新版本与公告',
+    title: '지금 업데이트 확인',
+    subtitle: 'update.json에서 새 버전과 공지 확인',
     onTap: (context, _) => checkUpdateNow(context, autoPrompt: false),
   );
 
@@ -599,12 +599,12 @@ class SettingsPage extends StatelessWidget {
 
   SettingsItem _clearHistItem() => SettingsItem(
     icon: CupertinoIcons.trash,
-    title: '清空历史',
-    subtitle: '删除全部阅读/播放历史与累计时长',
+    title: '기록 비우기',
+    subtitle: '모든 읽기/재생 기록과 누적 시간 삭제',
     onTap: (context, setState) => _confirmClear(
       context,
-      '清空历史',
-      '确定清空全部阅读/播放历史与累计时长吗？',
+      '기록 비우기',
+      '모든 읽기/재생 기록과 누적 시간을 지울까요?',
       LibraryStore.instance.clearReadingData,
     ),
   );
@@ -619,18 +619,18 @@ class SettingsPage extends StatelessWidget {
       context: context,
       title: title,
       message: message,
-      confirmLabel: '清空',
+      confirmLabel: '비우기',
       destructive: true,
     );
     if (!ok || !context.mounted) return;
     try {
       await action();
       if (context.mounted) {
-        md3ShowSnackBar(context, '已清空');
+        md3ShowSnackBar(context, '비웠습니다');
       }
     } catch (_) {
       if (context.mounted) {
-        md3ShowSnackBar(context, '清空失败，请重试');
+        md3ShowSnackBar(context, '비우기에 실패했습니다. 다시 시도하세요');
       }
     }
   }
@@ -672,7 +672,7 @@ class _VideoDecoderMenuState extends State<_VideoDecoderMenu> {
       if (mounted) setState(() => _value = value);
     } catch (_) {
       if (context.mounted) {
-        md3ShowSnackBar(context, '解码器设置未能保存');
+        md3ShowSnackBar(context, '디코더 설정을 저장하지 못했습니다');
       }
     }
   }
@@ -681,7 +681,7 @@ class _VideoDecoderMenuState extends State<_VideoDecoderMenu> {
   Widget build(BuildContext context) =>
       GlassSettingMenu<VideoDecoderPreference>(
         icon: CupertinoIcons.videocam,
-        label: '视频解码器',
+        label: '비디오 디코더',
         value: _value,
         options: {
           for (final value in VideoDecoderPreference.values) value: value.label,
@@ -694,10 +694,10 @@ class _VideoDecoderMenuState extends State<_VideoDecoderMenu> {
 /// 主题模式的可选项：三种深浅色模式 + 墨水屏。墨水屏本不是 ThemeMode，
 /// 但用户眼里它就是第四种外观，所以放进同一个选择器（同 legado）。
 enum _AppearanceChoice {
-  system('跟随系统'),
-  light('浅色'),
-  dark('深色'),
-  eink('墨水屏');
+  system('시스템 설정 따르기'),
+  light('라이트'),
+  dark('다크'),
+  eink('E-ink');
 
   const _AppearanceChoice(this.label);
 

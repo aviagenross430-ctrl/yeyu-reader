@@ -25,9 +25,9 @@ String searchMediaMeta(MediaItem item) => [
   kindLabels[item.kind] ?? item.kind,
   if (mediaLengthLabel(item).isNotEmpty) mediaLengthLabel(item),
   if (item.score != null)
-    '${item.score!.toStringAsFixed(1)}分'
+    '${item.score!.toStringAsFixed(1)}점'
   else if (!isShuqiItem(item))
-    '暂无评分',
+    '평점 없음',
 ].join(' · ');
 
 /// MediaItem adapter for the result list: official MD3 [ListTile]

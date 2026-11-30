@@ -40,7 +40,7 @@ class ShellDock extends StatelessWidget {
     Md3Destination(
       icon: Icons.home_outlined,
       selectedIcon: Icons.home,
-      label: '首页',
+      label: '홈',
     ),
     Md3Destination(
       icon: Icons.play_circle_outline,
@@ -50,19 +50,19 @@ class ShellDock extends StatelessWidget {
     Md3Destination(
       icon: Icons.menu_book_outlined,
       selectedIcon: Icons.menu_book,
-      label: '书架',
+      label: '책장',
     ),
     // 手环传书紧挨书架：它是「书往外传」的延伸场景（书架 → 传到手环），
     // 放在书架旁比塞进「我的」更好找，也避开短剧下标（1）不动。
     Md3Destination(
       icon: Icons.watch_outlined,
       selectedIcon: Icons.watch,
-      label: '手环',
+      label: '밴드',
     ),
     Md3Destination(
       icon: Icons.person_outline,
       selectedIcon: Icons.person,
-      label: '我的',
+      label: '내 정보',
     ),
   ];
 

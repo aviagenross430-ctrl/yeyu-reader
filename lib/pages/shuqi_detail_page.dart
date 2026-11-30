@@ -146,7 +146,7 @@ class _ShuqiDetailPageState extends State<ShuqiDetailPage> {
             final data = payload['data'];
             final text = data is Map ? data['content'] : null;
             if (text is! String || text.isEmpty) {
-              throw StateError('这一章没有取到正文（${chapter.title}）');
+              throw StateError('이 챕터의 본문을 가져오지 못했습니다 (${chapter.title})');
             }
             return text;
           },
@@ -157,20 +157,20 @@ class _ShuqiDetailPageState extends State<ShuqiDetailPage> {
 
   String get _title => _book?.name.isNotEmpty == true
       ? _book!.name
-      : (widget.initialTitle.isEmpty ? '书旗' : widget.initialTitle);
+      : (widget.initialTitle.isEmpty ? 'Shuqi' : widget.initialTitle);
 
   @override
   Widget build(BuildContext context) => WenkuPage(
     header: ArchiveHeaderBar(
       leading: IconButton(
-        tooltip: '返回',
+        tooltip: '뒤로',
         onPressed: () => Navigator.maybePop(context),
         icon: const Icon(CupertinoIcons.back),
       ),
       title: FittedBox(
         fit: BoxFit.scaleDown,
         child: const AppText(
-          '书籍详情',
+          '도서 상세',
           style: TextStyle(
             fontSize: 18,
             height: 1.2,
@@ -202,11 +202,11 @@ class _ShuqiDetailPageState extends State<ShuqiDetailPage> {
               width: double.infinity,
               child: LoadingSkeleton(
                 layout: SkeletonLayout.detail,
-                label: '正在加载书旗书籍',
+                label: 'Shuqi 도서를 불러오는 중',
               ),
             ),
             const SizedBox(height: 18),
-            const AppText('正在加载书籍与目录'),
+            const AppText('책과 목차를 불러오는 중'),
           ],
         ),
       );
@@ -225,13 +225,13 @@ class _ShuqiDetailPageState extends State<ShuqiDetailPage> {
     }
     final book = _book;
     if (book == null) {
-      return Center(child: AppText('没有取到书籍数据'));
+      return Center(child: AppText('도서 데이터를 가져오지 못했습니다'));
     }
     final toc = _toc;
     final chapters = toc?.chapters ?? const <ShuqiChapter>[];
     final geometry = glassActionDockGeometry(
       context,
-      primary: chapters.isEmpty ? '暂无章节' : '开始阅读',
+      primary: chapters.isEmpty ? '챕터가 없습니다' : '읽기 시작',
       secondary: '',
     );
     // 目录条目可能上万章，只有真正进入视口的行才构建（上游目录同样是
@@ -271,7 +271,7 @@ class _ShuqiDetailPageState extends State<ShuqiDetailPage> {
                           height: 40,
                           child: LoadingSkeleton(
                             layout: SkeletonLayout.inline,
-                            label: '正在加载目录',
+                            label: '목차를 불러오는 중',
                           ),
                         ),
                     ],
@@ -316,7 +316,7 @@ class _ShuqiDetailPageState extends State<ShuqiDetailPage> {
                 maxWidth: DockLayout.actionMaxWidth,
               ),
               child: DetailArchiveDock(
-                primaryLabel: chapters.isEmpty ? '暂无章节' : '开始阅读',
+                primaryLabel: chapters.isEmpty ? '챕터가 없습니다' : '읽기 시작',
                 primaryIcon: CupertinoIcons.play_fill,
                 onPrimary: chapters.isEmpty ? null : () => _openChapter(0),
               ),
@@ -334,7 +334,7 @@ class _ShuqiDetailPageState extends State<ShuqiDetailPage> {
       book.status,
       book.wordCount,
       book.kind,
-      '书旗小说',
+      'Shuqi 소설',
     ].where((part) => part.isNotEmpty).join(' · ');
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -414,14 +414,14 @@ class _ShuqiDetailPageState extends State<ShuqiDetailPage> {
       children: [
         Expanded(
           child: ArchiveSection(
-            title: '目录',
+            title: '목차',
             code: '02 / CONTENTS',
-            subtitle: toc == null ? '目录未加载' : '共 ${chapters.length} 章',
+            subtitle: toc == null ? '목차를 불러오지 않았습니다' : '총 ${chapters.length} 챕터',
           ),
         ),
         if (toc != null && !toc.hasRealTitles)
           AppText(
-            '（章名为占位）',
+            '(챕터 이름은 자리표시자)',
             style: TextStyle(
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               fontSize: 12,

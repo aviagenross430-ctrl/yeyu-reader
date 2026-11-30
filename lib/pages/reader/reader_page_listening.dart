@@ -282,7 +282,7 @@ extension _ReaderPageListening on _ReaderPageState {
     if (layout == null) return false;
     final session = ListeningSession.instance;
     if (!session.matchesBook(widget.bookId)) {
-      if (!quiet) _showMessage('没在听这本书');
+      if (!quiet) _showMessage('이 책을 듣고 있지 않습니다');
       return false;
     }
     // 正在听别的章：先把本页切到那一章再说，切章后轮询会接手。
@@ -294,7 +294,7 @@ extension _ReaderPageListening on _ReaderPageState {
       if (next >= 0) {
         unawaited(_jumpToChapter(next, followListening: true));
       } else {
-        _showMessage('正在播放别的章节');
+        _showMessage('다른 챕터를 재생 중입니다');
       }
       return true;
     }
@@ -314,7 +314,7 @@ extension _ReaderPageListening on _ReaderPageState {
         span?.spokenOffset(positionMs) ??
         (_cueIndex.isEmpty ? _narrationRange?.$1 : null);
     if (offset == null) {
-      if (!quiet) _showMessage('找不到当前朗读句');
+      if (!quiet) _showMessage('현재 낭독 문장을 찾을 수 없습니다');
       return false;
     }
     if (_paged) {
@@ -377,11 +377,11 @@ extension _ReaderPageListening on _ReaderPageState {
     if (layout == null) return;
     final session = ListeningSession.instance;
     if (session.bookId == null) {
-      _showMessage('先开始听书，再双击跳读');
+      _showMessage('먼저 오디오북을 재생한 뒤 두 번 탭해 건너뛰세요');
       return;
     }
     if (!session.matchesBook(widget.bookId)) {
-      _showMessage('正在听别的书');
+      _showMessage('다른 책을 듣고 있습니다');
       return;
     }
     final offset = _marksScope?.geometry.chapterOffsetAt(globalPosition);
@@ -395,7 +395,7 @@ extension _ReaderPageListening on _ReaderPageState {
         ? null
         : _blockByTextId(tappedTextId);
     if (tappedBlock == null) {
-      _showMessage('这一点没有对应音频，稍后再试');
+      _showMessage('이 지점에는 해당 오디오가 없습니다. 잠시 후 다시 시도하세요');
       return;
     }
     final anchor = tappedTextId == null ? null : _paragraphAnchor(tappedTextId);
@@ -446,7 +446,7 @@ extension _ReaderPageListening on _ReaderPageState {
       _confirmTappedSeek(tappedBlock, target);
       return;
     }
-    _showMessage('这一点没有对应音频，稍后再试');
+    _showMessage('이 지점에는 해당 오디오가 없습니다. 잠시 후 다시 시도하세요');
   }
 
   /// 跳转后要立刻点亮的区间：本段首个字幕子片 → 段首字符处的子片 → 段落起播

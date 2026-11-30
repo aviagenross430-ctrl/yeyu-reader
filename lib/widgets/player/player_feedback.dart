@@ -87,8 +87,8 @@ class _PlayerLoadingFeedbackState extends State<PlayerLoadingFeedback>
     );
     if (_slow) {
       return _FeedbackCard(
-        title: widget.label == null ? '缓冲较慢' : '加载较慢',
-        message: '网络或视频响应较慢，可以继续等待，或检查网络后重试。',
+        title: widget.label == null ? '버퍼링이 느립니다' : '불러오기가 느립니다',
+        message: '네트워크나 영상 응답이 느립니다. 계속 기다리거나 네트워크를 확인한 후 다시 시도하세요.',
         leading: progress,
         onRetry: widget.onRetry,
       );
@@ -139,7 +139,7 @@ class _FeedbackCard extends StatelessWidget {
           ? null
           : FilledButton.tonal(
               onPressed: onRetry,
-              child: const Text('重试'),
+              child: const Text('재시도'),
             );
       // An expanded description panel can leave only a narrow video strip.
       // Keep the action reachable without overflowing or enlarging the video.

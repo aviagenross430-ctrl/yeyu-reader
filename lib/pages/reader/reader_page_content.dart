@@ -33,10 +33,10 @@ extension _ReaderPageContent on _ReaderPageState {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('本章正文已被替换规则清空'),
+            const Text('이 챕터 본문이 치환 규칙으로 비워졌습니다'),
             TextButton(
               onPressed: _showTextReplacement,
-              child: const Text('编辑规则'),
+              child: const Text('규칙 편집'),
             ),
             TextButton(
               onPressed: () async {
@@ -46,10 +46,10 @@ extension _ReaderPageContent on _ReaderPageState {
                     rules: _replacementStore.snapshot.rules,
                   );
                 } catch (_) {
-                  if (mounted) _showMessage('替换规则保存失败');
+                  if (mounted) _showMessage('치환 규칙 저장에 실패했습니다');
                 }
               },
-              child: const Text('停用正文替换'),
+              child: const Text('본문 치환 해제'),
             ),
           ],
         ),
@@ -252,7 +252,7 @@ extension _ReaderPageContent on _ReaderPageState {
                     ),
                     icon: const Icon(LucideIcons.chevron_left, size: 18),
                     label: const Text(
-                      '上一章',
+                      '이전 챕터',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 14, height: 1.4),
@@ -272,7 +272,7 @@ extension _ReaderPageContent on _ReaderPageState {
                     ),
                     icon: const Icon(LucideIcons.message_square, size: 18),
                     label: Text(
-                      '本章评论 ${_ideas.total}',
+                      '챕터 댓글 ${_ideas.total}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(fontSize: 14, height: 1.4),
@@ -286,7 +286,7 @@ extension _ReaderPageContent on _ReaderPageState {
                     ),
                     icon: const Icon(LucideIcons.chevron_right, size: 18),
                     label: const Text(
-                      '下一章',
+                      '다음 챕터',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(fontSize: 14, height: 1.4),

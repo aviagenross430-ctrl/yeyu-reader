@@ -102,7 +102,7 @@ class DetailArchiveIdentity extends StatelessWidget {
     );
     return Semantics(
       button: true,
-      label: '查看小说封面',
+      label: '소설 표지 보기',
       child: Hero(
         // 与立体书架的封面共用 tag：从书架打开时书会飞到这一格位置。
         tag: 'book_cover_${item.id}',
@@ -158,7 +158,7 @@ class DetailArchiveIdentity extends StatelessWidget {
         if (author.isNotEmpty)
           Semantics(
             button: canOpenAuthor && onOpenAuthor != null,
-            label: canOpenAuthor ? '查看$author的作品' : null,
+            label: canOpenAuthor ? '$author의 작품 보기' : null,
             child: JellyTapSurface(
               key: const Key('detail_author_works'),
               onTap: canOpenAuthor ? onOpenAuthor : null,
@@ -239,7 +239,7 @@ class DetailArchiveIdentity extends StatelessWidget {
     if (info == null) return null;
     final latest = lastChapterTitle?.trim() ?? '';
     if (info.creationStatus == 1 && latest.isNotEmpty) {
-      return '更新至 $latest';
+      return '$latest까지 업데이트';
     }
     return null;
   }
@@ -255,7 +255,7 @@ class DetailArchiveIdentity extends StatelessWidget {
     final eink = WenkuTheme.isEinkOf(context);
     final readLabel = readers.isEmpty
         ? ''
-        : (readers.endsWith('在读') ? readers : '$readers人在读');
+        : (readers.endsWith('在读') ? readers : '$readers명 읽는 중');
     return Row(
       key: const Key('detail_rating_line'),
       mainAxisSize: MainAxisSize.min,
@@ -375,7 +375,7 @@ class _DetailArchiveSynopsisState extends State<DetailArchiveSynopsis> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            sectionHeader(context, '简介', ''),
+            sectionHeader(context, '소개', ''),
             const SizedBox(height: 14),
             AnimatedSize(
               duration: reduceMotion ? Duration.zero : Md3Motion.medium1,
@@ -406,7 +406,7 @@ class _DetailArchiveSynopsisState extends State<DetailArchiveSynopsis> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      AppText(_expanded ? '收起' : '展开全部'),
+                      AppText(_expanded ? '접기' : '모두 펼치기'),
                       const SizedBox(width: 7),
                       AnimatedRotation(
                         turns: _expanded ? .5 : 0,
@@ -551,7 +551,7 @@ class DetailArchiveContentsHeading extends StatelessWidget {
           children: [
             Expanded(
               child: ArchiveSection(
-                title: '目录',
+                title: '목차',
                 code: '02 / CONTENTS',
                 subtitle: countLabel,
               ),
@@ -571,7 +571,7 @@ class DetailArchiveContentsHeading extends StatelessWidget {
                     ? Theme.of(context).colorScheme.primary
                     : null,
               ),
-              child: AppText(reversed ? '倒序' : '正序'),
+              child: AppText(reversed ? '역순' : '정순'),
             ),
           ],
         ),
@@ -632,7 +632,7 @@ class DetailArchiveVolumeRow extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     AppText(
-                      '$chapterCount 章${cacheLabel == null ? '' : ' · $cacheLabel'}',
+                      '$chapterCount 챕터${cacheLabel == null ? '' : ' · $cacheLabel'}',
                       style: TextStyle(
                         fontSize: 13,
                         height: 1.5,
@@ -642,7 +642,7 @@ class DetailArchiveVolumeRow extends StatelessWidget {
                   ],
                 ),
               ),
-              if (cacheLabel == '已缓存') ...[
+              if (cacheLabel == '캐시됨') ...[
                 const SizedBox(width: 12),
                 ArchiveIcon(
                   CupertinoIcons.check_mark,
@@ -728,7 +728,7 @@ class DetailArchiveChapterRow extends StatelessWidget {
                   if (current) ...[
                     const SizedBox(height: 4),
                     AppText(
-                      '上次阅读',
+                      '마지막으로 읽음',
                       style: TextStyle(
                         fontSize: 12,
                         color: scheme.onSurfaceVariant,

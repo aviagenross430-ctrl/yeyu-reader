@@ -182,7 +182,7 @@ class ShelfViewStore extends ChangeNotifier {
           // A failed migration keeps the in-memory result and must not take
           // the page down; the next launch retries from the untouched legacy
           // key.
-          AppLog.w('shelf_view', '旧书架版式迁移写入失败', error: error, stack: stack);
+          AppLog.w('shelf_view', '이전 책장 형식 이전 쓰기에 실패했습니다', error: error, stack: stack);
         }
       }
     } catch (error, stack) {
@@ -190,7 +190,7 @@ class ShelfViewStore extends ChangeNotifier {
       // later loads keep the current in-memory state (D-M3).
       _isLoaded = true;
       if (!wasLoaded) notifyListeners();
-      AppLog.w('shelf_view', '读取书架视图偏好失败，保留当前值', error: error, stack: stack);
+      AppLog.w('shelf_view', '책장 보기 설정을 읽지 못해 현재 값을 유지합니다', error: error, stack: stack);
     }
   }
 
@@ -283,7 +283,7 @@ class ShelfViewStore extends ChangeNotifier {
   /// memory only.
   Future<void> setCategoryOf(ShelfTabScope scope, String value) async {
     if (!isShelfCategoryWellFormed(value)) {
-      throw const FormatException('分类无效');
+      throw const FormatException('분류가 유효하지 않습니다');
     }
     _touch('category:${scope.name}');
     if (scope == ShelfTabScope.shelf) {
@@ -301,13 +301,13 @@ class ShelfViewStore extends ChangeNotifier {
   Future<void> _writeString(String key, String value) => _enqueue(() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = await prefs.setString(key, value);
-    if (!saved) throw const FormatException('书架视图偏好保存失败');
+    if (!saved) throw const FormatException('책장 보기 설정 저장에 실패했습니다');
   });
 
   Future<void> _writeBool(String key, bool value) => _enqueue(() async {
     final prefs = await SharedPreferences.getInstance();
     final saved = await prefs.setBool(key, value);
-    if (!saved) throw const FormatException('书架视图偏好保存失败');
+    if (!saved) throw const FormatException('책장 보기 설정 저장에 실패했습니다');
   });
 
   /// Serializes writes; a failed write must not poison the queue behind it.

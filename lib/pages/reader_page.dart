@@ -218,7 +218,7 @@ class _ReaderPageState extends State<ReaderPage>
       _needsRestore = true;
       _progressReady = false;
     });
-    if (result.error != null) _showMessage('本章替换失败，已显示原文：${result.error}');
+    if (result.error != null) _showMessage('이 챕터의 치환에 실패하여 원문을 표시합니다: ${result.error}');
   }
 
   /// 10Hz 跟随轮询，只在有本书的听书会话且前台时运行。见 [_followPollTick]。
@@ -350,7 +350,7 @@ class _ReaderPageState extends State<ReaderPage>
     unawaited(KosyncPreferences.instance.load());
     if (widget.chapters.isEmpty) {
       _loading = false;
-      _error = '暂无可阅读章节';
+      _error = '읽을 수 있는 챕터가 없습니다';
     } else {
       if (!widget.localOnly) {
         unawaited(_ensureCatalog().catchError((_) {}));

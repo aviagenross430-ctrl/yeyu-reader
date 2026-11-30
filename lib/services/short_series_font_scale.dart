@@ -22,7 +22,7 @@ class ShortSeriesFontScale {
   static const factors = <double>[1.0, 1.15, 1.3];
 
   /// 官方档位文案（`jk3/a` 静态块）。
-  static const labels = <String>['标准', '大号', '超大号'];
+  static const labels = <String>['표준', '크게', '매우 크게'];
 
   /// Process-wide value；tests assign directly（与 PlayerStyleConfig 同约定）。
   static int instance = 0;

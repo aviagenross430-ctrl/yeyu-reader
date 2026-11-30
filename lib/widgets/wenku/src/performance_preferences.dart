@@ -1,16 +1,16 @@
 import 'package:flutter/widgets.dart';
 
 enum PerformanceEffect {
-  glass('performanceGlass', '液态玻璃折射', '关闭后使用奶白色轻量底板'),
-  blur('performanceBlur', '背景模糊', '玻璃底板和封面背景的实时模糊'),
-  edgeBlur('performanceEdgeBlur', '滚动边缘模糊', '页面顶部、底部和阅读器边缘的渐变模糊'),
-  motion('performanceMotion', '过渡动效', '页面切换、菜单伸展和内容切入动效'),
+  glass('performanceGlass', '리퀴드 글라스 굴절', '끄면 크림색 경량 바닥판을 사용합니다'),
+  blur('performanceBlur', '배경 흐림', '글라스 바닥판과 표지 배경의 실시간 흐림 효과'),
+  edgeBlur('performanceEdgeBlur', '스크롤 가장자리 흐림', '페이지 위·아래 및 리더 가장자리의 그라데이션 흐림 효과'),
+  motion('performanceMotion', '전환 효과', '페이지 전환, 메뉴 펼침, 콘텐츠 등장 효과'),
   animatedIcons(
     'performanceAnimatedIcons',
-    '动态图标',
-    '图标入场、点按与状态变化的局部动作，可独立于过渡动效开启',
+    '동적 아이콘',
+    '아이콘 등장, 탭, 상태 변화의 부분 동작이며 전환 효과와 별도로 켤 수 있습니다',
   ),
-  shelf3d('performanceShelf3d', '立体书架', '关闭后改为平面封面轮播，保留书架浏览设置');
+  shelf3d('performanceShelf3d', '입체 책장', '끄면 평면 표지 캐러셀로 바뀌며 책장 보기 설정은 유지됩니다');
 
   const PerformanceEffect(this.preferenceKey, this.label, this.description);
   final String preferenceKey, label, description;

@@ -69,10 +69,10 @@ Future<void> main() async {
     try {
       await _prepareRuntime();
     } catch (error, stack) {
-      AppLog.e('main', '启动装配失败，继续挂载界面', error: error, stack: stack);
+      AppLog.e('main', '시작 구성에 실패했지만 화면은 계속 불러옵니다', error: error, stack: stack);
     }
     runApp(const ProviderScope(child: FqApp()));
-  }, (error, stack) => AppLog.e('zone', '未捕获异步异常', error: error, stack: stack));
+  }, (error, stack) => AppLog.e('zone', '처리되지 않은 비동기 예외', error: error, stack: stack));
 }
 
 /// `runApp` 之前的运行时装配：桌面窗口回调、应用内日志、分享与 Rust 日志的桥。
@@ -107,12 +107,12 @@ Future<void> _prepareRuntime() async {
         await NativePlayer.pauseOthers();
       } catch (error, stack) {
         // 退出路径继续往下走，但失败要留痕：否则「关闭后还有声音」无从查起。
-        AppLog.w('exit', '退出前暂停播放器失败', error: error, stack: stack);
+        AppLog.w('exit', '종료 전 플레이어 일시정지에 실패했습니다', error: error, stack: stack);
       }
       try {
         await BackendService.instance.stop();
       } catch (error, stack) {
-        AppLog.w('exit', '退出前停止后端失败', error: error, stack: stack);
+        AppLog.w('exit', '종료 전 백엔드 중지에 실패했습니다', error: error, stack: stack);
       }
       await Hive.close();
     };
@@ -130,7 +130,7 @@ Future<void> _initializeLocalData() async {
     } catch (error, stack) {
       // 可选项失败时启动照常继续，但必须留下可检索的记录，否则一个永远
       // 打不开的可选 box 会以「某功能默默不生效」的形式表现出来。
-      AppLog.w('startup', '可选本地数据初始化失败，已跳过', error: error, stack: stack);
+      AppLog.w('startup', '선택적 로컬 데이터 초기화에 실패하여 건너뛰었습니다', error: error, stack: stack);
     }
   }
 
@@ -208,7 +208,7 @@ Future<void> _initializeLocalData() async {
   } catch (_) {
     // 监听连通性只为自动暂停下载；拿不到不构成启动失败，但值得留一条记录，
     // 否则「断网没自动暂停」会被当成下载器自己的 bug。
-    AppLog.w('startup', '连通性监听注册失败，自动暂停下载不可用');
+    AppLog.w('startup', '연결 상태 감지 등록에 실패하여 자동 다운로드 일시정지를 사용할 수 없습니다');
   }
   // 海报缓存的字节预算清扫：超额时删最旧的图。失败不影响任何页面。
   unawaited(PosterCache.instance.enforceBudget());
@@ -310,7 +310,7 @@ class _FqAppState extends State<FqApp> {
                       ),
                     );
                   },
-                  title: '页屿',
+                  title: '예위',
                   debugShowCheckedModeBanner: false,
                   // OLED 纯黑只在深色下生效（浅色时 createTheme 直接忽略）。
                   theme: _theme(Brightness.light, eink: eink, oled: oled),
@@ -425,14 +425,14 @@ class _AppBootstrapState extends State<AppBootstrap> {
                 else
                   const CircularProgressIndicator(),
                 const SizedBox(height: 16),
-                Text(_failed ? '无法读取本地数据' : '正在读取本地数据…'),
+                Text(_failed ? '로컬 데이터를 읽을 수 없습니다' : '로컬 데이터를 읽는 중…'),
                 if (_failed) ...[
                   const SizedBox(height: 8),
-                  const Text('请检查设备可用空间后重试。', textAlign: TextAlign.center),
+                  const Text('기기의 남은 저장 공간을 확인한 뒤 다시 시도하세요.', textAlign: TextAlign.center),
                   const SizedBox(height: 16),
                   OutlinedButton(
                     onPressed: _initialize,
-                    child: const Text('重试'),
+                    child: const Text('재시도'),
                   ),
                 ],
               ],
@@ -568,7 +568,7 @@ class _RootShellState extends State<RootShell> {
                       color: Theme.of(context).colorScheme.error,
                     ),
                   const SizedBox(height: 16),
-                  Text(_backendError == null ? '正在启动本地服务...' : '启动失败'),
+                  Text(_backendError == null ? '로컬 서비스를 시작하는 중...' : '시작 실패'),
                   TextButton.icon(
                     onPressed: () => Navigator.push(
                       context,
@@ -592,7 +592,7 @@ class _RootShellState extends State<RootShell> {
                     const SizedBox(height: 12),
                     OutlinedButton(
                       onPressed: _startBackend,
-                      child: const Text('重试'),
+                      child: const Text('재시도'),
                     ),
                   ],
                 ],
@@ -678,8 +678,8 @@ class _RootShellState extends State<RootShell> {
             else
               const UnsupportedFeaturePage(
                 icon: Icons.movie_outlined,
-                title: '短剧暂不支持',
-                description: '当前平台没有内置视频播放器。搜书、书架和阅读可以正常使用。',
+                title: '숏드라마는 아직 지원되지 않습니다',
+                description: '현재 플랫폼에는 내장 동영상 플레이어가 없습니다. 책 검색, 책장, 읽기는 정상적으로 사용할 수 있습니다.',
               ),
             // 空书架上的「去书城找书」切回首页 tab；收藏空态的「找短剧」
             // 切到短剧 tab。

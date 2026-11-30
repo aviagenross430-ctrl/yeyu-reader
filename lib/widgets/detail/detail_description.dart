@@ -22,7 +22,7 @@ class DetailDescription extends StatefulWidget {
     super.key,
     required this.text,
     this.desktop = false,
-    this.title = '简介',
+    this.title = '소개',
   });
 
   @override
@@ -63,7 +63,7 @@ class _DetailDescriptionState extends State<DetailDescription> {
           padding: const EdgeInsets.symmetric(horizontal: homeGutter),
           child: widget.text.isEmpty
               ? Text(
-                  '暂无简介',
+                  '소개가 없습니다',
                   style: style.copyWith(color: scheme.onSurfaceVariant),
                 )
               : LayoutBuilder(
@@ -115,7 +115,7 @@ class _DetailDescriptionState extends State<DetailDescription> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 AppText(
-                                  _expanded ? '收起' : '展开全部',
+                                  _expanded ? '접기' : '모두 펼치기',
                                   style: const TextStyle(
                                     fontSize: 13,
                                     height: 1.5,

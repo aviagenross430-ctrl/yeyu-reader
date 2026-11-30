@@ -32,7 +32,7 @@ String mediaLengthLabel(MediaItem item) {
     case 'video':
     case 'manju':
       final episodes = int.tryParse(item.ep.trim());
-      if (episodes != null && episodes > 0) return '共$episodes集';
+      if (episodes != null && episodes > 0) return '총 $episodes회';
   }
   return '';
 }

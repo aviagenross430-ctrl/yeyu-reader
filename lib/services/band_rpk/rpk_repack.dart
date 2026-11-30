@@ -69,13 +69,13 @@ class RpkRepackResult {
 
 /// 校验包名：与快应用/Android 的包名规则一致，至少两段。
 String? validatePackageName(String name) {
-  if (name.isEmpty) return '包名不能为空';
-  if (name.length > 120) return '包名过长';
+  if (name.isEmpty) return '패키지명을 입력하세요';
+  if (name.length > 120) return '패키지명이 너무 깁니다';
   final re = RegExp(r'^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$');
   if (!re.hasMatch(name)) {
-    return '只能包含字母、数字、下划线，用点分段，且每段以字母开头';
+    return '영문, 숫자, 밑줄만 사용할 수 있고 점으로 구분하며 각 구간은 영문자로 시작해야 합니다';
   }
-  if (name.split('.').any((s) => s.isEmpty)) return '不能出现连续的点';
+  if (name.split('.').any((s) => s.isEmpty)) return '점이 연속으로 올 수 없습니다';
   return null;
 }
 
@@ -84,7 +84,7 @@ RpkManifest readManifest(Uint8List bytes) {
   final zip = RpkZip.parse(stripSignBlock(bytes));
   final manifest = zip.readByName('manifest.json');
   if (manifest == null) {
-    throw const FormatException('这个包里没有 manifest.json，可能不是手环快应用包');
+    throw const FormatException('이 패키지에는 manifest.json이 없어서 밴드 퀵앱 패키지가 아닐 수 있습니다');
   }
   return RpkManifest.parse(manifest);
 }
@@ -110,7 +110,7 @@ RpkRepackResult repackRpk({
   final zip = RpkZip.parse(clean);
   final manifestBytes = zip.readByName('manifest.json');
   if (manifestBytes == null) {
-    throw const FormatException('这个包里没有 manifest.json，可能不是手环快应用包');
+    throw const FormatException('이 패키지에는 manifest.json이 없어서 밴드 퀵앱 패키지가 아닐 수 있습니다');
   }
   final manifest = RpkManifest.parse(manifestBytes);
   final targetPackage = (newPackage == null || newPackage.isEmpty)
@@ -123,25 +123,25 @@ RpkRepackResult repackRpk({
   final dropped = drop ?? const <String>{};
   final missingDrop = dropped.where((name) => !present.contains(name)).toList();
   if (missingDrop.isNotEmpty) {
-    throw FormatException('要删除的文件不在包里：${missingDrop.join('、')}');
+    throw FormatException('삭제할 파일이 패키지에 없습니다: ${missingDrop.join('、')}');
   }
   final added = write ?? const <String, Uint8List>{};
   final strict = replace ?? const <String, Uint8List>{};
   final missing = strict.keys.where((name) => !present.contains(name)).toList();
   if (missing.isNotEmpty) {
-    throw FormatException('要替换的文件不在包里：${missing.join('、')}');
+    throw FormatException('교체할 파일이 패키지에 없습니다: ${missing.join('、')}');
   }
   final overrides = <String, Uint8List>{...strict, ...added};
   final conflict = overrides.keys.where(dropped.contains).toList();
   if (conflict.isNotEmpty) {
-    throw FormatException('同一个文件不能既删除又写入：${conflict.join('、')}');
+    throw FormatException('같은 파일을 삭제하면서 쓸 수 없습니다: ${conflict.join('、')}');
   }
 
   // 1. 改包名：只替换第一个 "package" 的值，其余字节保持原样。
   final pattern = RegExp(r'("package"\s*:\s*")([^"]*)(")');
   final match = pattern.firstMatch(utf8.decode(manifestBytes, allowMalformed: true));
   if (match == null) {
-    throw const FormatException('manifest.json 里没有 package 字段');
+    throw const FormatException('manifest.json에 package 필드가 없습니다');
   }
   final text = utf8.decode(manifestBytes, allowMalformed: true);
   final patchedManifest = Uint8List.fromList(utf8.encode(
@@ -255,7 +255,7 @@ RpkRepackResult repackRpk({
   final signed = signZip(packaged, digests, key, certificate);
   // 生成的包必须能被同一套规则验回来：手环不会给第二次机会。
   if (selfCheck && !verifySignedRpk(signed)) {
-    throw StateError('签名自检未通过，已中止（不会产出装不上的包）');
+    throw StateError('서명 자체 검사에 실패하여 중단했습니다 (설치할 수 없는 패키지는 만들지 않습니다)');
   }
 
   return RpkRepackResult(

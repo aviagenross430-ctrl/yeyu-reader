@@ -268,7 +268,7 @@ class BandBookTransfer extends ChangeNotifier {
   }
 
   void _completeAll({String? error}) {
-    final exception = BandBookException(error ?? '会话已中断');
+    final exception = BandBookException(error ?? '세션이 중단되었습니다');
     void done(Completer<dynamic>? completer) {
       if (completer != null && !completer.isCompleted) {
         // ignore() 只抑制「无人 await 时的未捕获错误上报」，不吞掉
@@ -311,12 +311,12 @@ class BandBookTransfer extends ChangeNotifier {
     _handshake = null;
     if (pending != null && !pending.isCompleted) {
       pending.future.ignore();
-      pending.completeError(const BandBookException('握手超时，可尝试重启手机端'));
+      pending.completeError(const BandBookException('핸드셰이크 시간이 초과되었습니다. 휴대폰 앱을 다시 시작해 보세요'));
     }
     // 传输中失联要把在途等待打断，让重连循环接手（对齐手机侧
     // `setOnDisconnected { onError(...) }`）；空闲时不动 UI，下一次发送
     // 会自动再走一轮握手。
-    if (_sending) _completeAll(error: '手环失联，正在重连');
+    if (_sending) _completeAll(error: '밴드와 연결이 끊겨 다시 연결하는 중입니다');
   }
 
   void _onLinkEvent(BandLinkEvent event) {
@@ -329,13 +329,13 @@ class BandBookTransfer extends ChangeNotifier {
     _handshake = null;
     if (pending != null && !pending.isCompleted) {
       pending.future.ignore();
-      pending.completeError(const BandBookException('手环连接已断开'));
+      pending.completeError(const BandBookException('밴드 연결이 끊어졌습니다'));
     }
     // 传输中同样要打断在途等待，把控制权交回重连循环（对齐手环端
     // `setOnDisconnected { onError(...) }`）。
-    _completeAll(error: '手环连接已断开');
+    _completeAll(error: '밴드 연결이 끊어졌습니다');
     if (!_sending) {
-      _set(_state.copyWith(phase: BandTransferPhase.idle, label: '连接已断开'));
+      _set(_state.copyWith(phase: BandTransferPhase.idle, label: '연결이 끊어졌습니다'));
     }
   }
 
@@ -357,8 +357,8 @@ class BandBookTransfer extends ChangeNotifier {
         completer.future.ignore();
         completer.completeError(
           const BandBookException(
-            '握手超时：请确认手环上已打开配套手环端、小米运动健康保持后台运行'
-            '（若手环弹出「版本不兼容」，请安装与手机 a.b 一致的配套版本）',
+            '핸드셰이크 시간 초과: 밴드에서 짝이 맞는 밴드 앱이 열려 있고 샤오미 스포츠 헬스가 백그라운드에서 실행 중인지 확인하세요'
+            '(밴드에 "버전 비호환"이 표시되면 휴대폰의 a.b와 같은 짝 버전을 설치하세요)',
           ),
         );
       }
@@ -402,7 +402,7 @@ class BandBookTransfer extends ChangeNotifier {
     return _link.send(message).timeout(
       const Duration(seconds: 10),
       onTimeout: () =>
-          throw const BandBookException('消息发送超时：手环可能已失联'),
+          throw const BandBookException('메시지 전송 시간 초과: 밴드와 연결이 끊겼을 수 있습니다'),
     );
   }
 
@@ -466,7 +466,7 @@ class BandBookTransfer extends ChangeNotifier {
           if (type == 'error') {
             hit.finish(
               error: BandBookException(
-                message['message']?.toString() ?? '手环端执行失败',
+                message['message']?.toString() ?? '밴드 앱 실행 실패',
               ),
             );
           } else {
@@ -479,7 +479,7 @@ class BandBookTransfer extends ChangeNotifier {
         final failed = _pending.removeAt(0);
         failed.finish(
           error: BandBookException(
-            message['message']?.toString() ?? '手环端执行失败',
+            message['message']?.toString() ?? '밴드 앱 실행 실패',
           ),
         );
         return;
@@ -489,14 +489,14 @@ class BandBookTransfer extends ChangeNotifier {
       case 'ready':
         final usage = (message['usage'] as num?)?.toInt() ?? 0;
         if (usage > 25 * 1024 * 1024) {
-          _readyWait?.completeError(const BandBookException('手环存储空间不足'));
+          _readyWait?.completeError(const BandBookException('밴드 저장 공간이 부족합니다'));
           _readyWait = null;
         } else {
           _readyWait?.complete();
           _readyWait = null;
         }
       case 'error':
-        final text = message['message']?.toString() ?? '手环端报错';
+        final text = message['message']?.toString() ?? '밴드 앱 오류';
         _fail(text);
       case 'next_chunk':
         _chunkWait?.complete();
@@ -527,12 +527,12 @@ class BandBookTransfer extends ChangeNotifier {
         );
         _statusWait = null;
       case 'cancel':
-        _completeAll(error: '手环端已取消');
+        _completeAll(error: '밴드 앱에서 취소했습니다');
       case 'progress':
         final text = message['message']?.toString();
         if (text != null) _set(_state.copyWith(label: text));
       case 'success':
-        final text = message['message']?.toString() ?? '完成';
+        final text = message['message']?.toString() ?? '완료';
         _set(_state.copyWith(label: text));
       case 'storage_info':
         // 保活回包，无业务含义；走到这里已经顺带刷新了看门狗。
@@ -561,8 +561,8 @@ class BandBookTransfer extends ChangeNotifier {
           pending.future.ignore();
           pending.completeError(
             BandBookException(
-              '版本不兼容：手机 $phoneVersionName ↔ 手环 $bandVersionName'
-              '（a.b 必须一致，请安装配套手环端）',
+              '버전 비호환: 휴대폰 $phoneVersionName ↔ 밴드 $bandVersionName'
+              '(a.b가 일치해야 합니다. 짝이 맞는 밴드 앱을 설치하세요)',
             ),
           );
         }
@@ -576,7 +576,7 @@ class BandBookTransfer extends ChangeNotifier {
       if (pending != null && !pending.isCompleted) {
         pending.future.ignore();
         pending.completeError(
-          BandBookException('手环端版本过低（$version < $minBandVersion），请更新手环端'),
+          BandBookException('밴드 앱 버전이 너무 낮습니다 ($version < $minBandVersion). 밴드 앱을 업데이트하세요'),
         );
       }
       return;
@@ -592,7 +592,7 @@ class BandBookTransfer extends ChangeNotifier {
           _state.copyWith(
             phase: BandTransferPhase.ready,
             bandVersion: _bandVersion,
-            label: '已连接',
+            label: '연결됨',
           ),
         );
       }
@@ -625,7 +625,7 @@ class BandBookTransfer extends ChangeNotifier {
       _set(
         const BandTransferState(
           phase: BandTransferPhase.connecting,
-          label: '正在查找手环（请确保小米运动健康后台运行）…',
+          label: '밴드를 찾는 중 (샤오미 스포츠 헬스가 백그라운드에서 실행 중인지 확인하세요)…',
         ),
       );
     }
@@ -636,7 +636,7 @@ class BandBookTransfer extends ChangeNotifier {
           BandTransferState(
             phase: BandTransferPhase.handshaking,
             device: device,
-            label: '${device.name}：正在打开手环端并握手…',
+            label: '${device.name}: 밴드 앱을 열고 핸드셰이크 중…',
           ),
         );
       }
@@ -646,7 +646,7 @@ class BandBookTransfer extends ChangeNotifier {
           phase: BandTransferPhase.ready,
           device: device,
           bandVersion: _bandVersion,
-          label: '已连接',
+          label: '연결됨',
           downloading: false,
         ),
       );
@@ -680,8 +680,8 @@ class BandBookTransfer extends ChangeNotifier {
     } catch (_) {
       // 手环可能已经掉线：本地状态照样要收尾。
     }
-    _completeAll(error: '已取消传输');
-    _set(_state.copyWith(phase: BandTransferPhase.ready, label: '已取消'));
+    _completeAll(error: '전송이 취소되었습니다');
+    _set(_state.copyWith(phase: BandTransferPhase.ready, label: '취소됨'));
   }
 
   /// 查询手环上这本书的既有进度（增量同步的依据）。
@@ -723,7 +723,7 @@ class BandBookTransfer extends ChangeNotifier {
   }) {
     return _serialize(() async {
       if (_sending) {
-        throw const BandBookException('传输进行中，请稍后再试');
+        throw const BandBookException('전송이 진행 중입니다. 잠시 후 다시 시도하세요');
       }
       await _ensureConnected();
       final pending = _PendingCommand(accepts);
@@ -732,7 +732,7 @@ class BandBookTransfer extends ChangeNotifier {
         if (pending.completer.isCompleted) return;
         _pending.remove(pending);
         pending.completer.completeError(
-          BandBookException('手环未响应：${payload['stat']}'),
+          BandBookException('밴드 무응답: ${payload['stat']}'),
         );
       });
       try {
@@ -768,7 +768,7 @@ class BandBookTransfer extends ChangeNotifier {
     if (_sending) return false;
     final all = chapterTitles.length;
     if (all == 0) {
-      _fail('这本书没有可传的章节');
+      _fail('이 책에는 전송할 챕터가 없습니다');
       return false;
     }
 
@@ -777,7 +777,7 @@ class BandBookTransfer extends ChangeNotifier {
         if (index >= 0 && index < all) index,
     }.toList()..sort();
     if (queue.isEmpty) {
-      _fail('没有需要同步的章节');
+      _fail('동기화할 챕터가 없습니다');
       return false;
     }
 
@@ -798,7 +798,7 @@ class BandBookTransfer extends ChangeNotifier {
         device: _state.device,
         bandVersion: _state.bandVersion,
         totalChapters: queue.length,
-        label: '准备传输',
+        label: '전송 준비',
       ),
     );
 
@@ -823,7 +823,7 @@ class BandBookTransfer extends ChangeNotifier {
           attempt += 1;
           _set(
             _state.copyWith(
-              label: '连接中断，${retryDelay.inSeconds}s 后从第 ${_cursor + 1} 章续传',
+              label: '연결이 끊겼습니다. ${retryDelay.inSeconds}초 후 제 ${_cursor + 1} 장부터 이어서 전송합니다',
               retries: attempt,
               downloading: false,
             ),
@@ -843,7 +843,7 @@ class BandBookTransfer extends ChangeNotifier {
         _state.copyWith(
           phase: BandTransferPhase.finished,
           fraction: 1,
-          label: '传输完成',
+          label: '전송 완료',
           speed: '',
           sentChapters: _queue.length,
           downloading: false,
@@ -851,7 +851,7 @@ class BandBookTransfer extends ChangeNotifier {
       );
       return true;
     } on TimeoutException {
-      _fail('手环响应超时：请确认手环未休眠、且与手机保持连接');
+      _fail('밴드 응답 시간 초과: 밴드가 절전 상태가 아니고 휴대폰과 연결되어 있는지 확인하세요');
       return false;
     } catch (error) {
       if (_cancelled) return false;
@@ -897,7 +897,7 @@ class BandBookTransfer extends ChangeNotifier {
     await ready.future.timeout(_readyTimeout);
 
     while (_cursor < _queue.length) {
-      if (_cancelled) throw const BandBookException('已取消传输');
+      if (_cancelled) throw const BandBookException('전송이 취소되었습니다');
       final index = _queue[_cursor];
       _warmup(_cursor + 1);
 
@@ -940,7 +940,7 @@ class BandBookTransfer extends ChangeNotifier {
     final cached = _bodies[index];
     if (cached != null) return cached;
     final loader = _loader;
-    if (loader == null) throw const BandBookException('正文来源已失效');
+    if (loader == null) throw const BandBookException('본문 출처가 만료되었습니다');
     var future = _inflight[index];
     if (future == null) {
       future = loader(index).then((value) {
@@ -991,7 +991,7 @@ class BandBookTransfer extends ChangeNotifier {
     required int wordCount,
   }) async {
     for (var chunk = 0; chunk < chunks.length; chunk++) {
-      if (_cancelled) throw const BandBookException('已取消传输');
+      if (_cancelled) throw const BandBookException('전송이 취소되었습니다');
       final wait = _chunkWait = Completer<void>();
       await _send({
         'tag': _fileTag,
@@ -1064,13 +1064,13 @@ class BandBookTransfer extends ChangeNotifier {
 
   static String _describe(Object error) {
     if (error is BandBookException) return error.message;
-    return '传输失败：$error';
+    return '전송 실패: $error';
   }
 
   @override
   void dispose() {
     for (final pending in List<_PendingCommand>.from(_pending)) {
-      pending.finish(error: const BandBookException('传输层已释放'));
+      pending.finish(error: const BandBookException('전송 계층이 해제되었습니다'));
     }
     _pending.clear();
     _idleTimer?.cancel();

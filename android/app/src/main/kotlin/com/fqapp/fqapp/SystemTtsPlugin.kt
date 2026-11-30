@@ -147,10 +147,10 @@ class SystemTtsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventCha
                     // a new position replaces whatever the engine still holds.
                     val queue = call.argument<Boolean>("queue") == true
                     when {
-                        !ready -> result.error("not_ready", "朗读引擎尚未就绪", null)
+                        !ready -> result.error("not_ready", "낭독 엔진이 아직 준비되지 않았습니다", null)
                         text.isBlank() || text.length > TextToSpeech.getMaxSpeechInputLength() || id.isEmpty() ->
-                            result.error("invalid_text", "朗读片段为空或过长", null)
-                        !requestFocus() -> result.error("audio_focus", "其他应用正在使用音频，请稍后继续", null)
+                            result.error("invalid_text", "낭독 구간이 비어 있거나 너무 깁니다", null)
+                        !requestFocus() -> result.error("audio_focus", "다른 앱이 오디오를 사용 중입니다. 잠시 후 계속하세요", null)
                         else -> {
                             // 重新开始出声的时刻才打身份脉冲（见 pulseArmed）：
                             // 会话启动或暂停后续播各一次，朗读中途不打。
@@ -169,7 +169,7 @@ class SystemTtsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventCha
                             } else {
                                 liveIds.remove(id)
                                 stop()
-                                result.error("speak_failed", "引擎无法朗读，请检查引擎设置或网络", null)
+                                result.error("speak_failed", "엔진이 낭독할 수 없습니다. 엔진 설정이나 네트워크를 확인하세요", null)
                             }
                         }
                     }
@@ -191,7 +191,7 @@ class SystemTtsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventCha
         } catch (_: Exception) {
             if (call.method == "initialize") shutdown()
             if (call.method == "speak") stop()
-            result.error("tts_failed", "系统朗读不可用，请检查引擎设置后重试", null)
+            result.error("tts_failed", "시스템 낭독을 사용할 수 없습니다. 엔진 설정을 확인한 후 다시 시도하세요", null)
         }
     }
 
@@ -200,7 +200,7 @@ class SystemTtsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventCha
         val engine = call.argument<String>("engine")?.takeIf { it.isNotBlank() }
         val installed = engines()
         if (installed.isEmpty() || (engine != null && installed.none { it["package"] == engine })) {
-            result.error("no_engine", "未找到朗读引擎，请安装或重新选择系统 TTS 引擎", null)
+            result.error("no_engine", "낭독 엔진을 찾을 수 없습니다. 시스템 TTS 엔진을 설치하거나 다시 선택하세요", null)
             return
         }
         val rate = (call.argument<Number>("rate")?.toFloat() ?: 1f).coerceIn(0.5f, 3f)
@@ -208,7 +208,7 @@ class SystemTtsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventCha
         val token = generation
         timeout = Runnable {
             if (token == generation && pending != null) {
-                finishInitError("init_timeout", "朗读引擎启动超时，请打开引擎应用检查配置")
+                finishInitError("init_timeout", "낭독 엔진 시작 시간이 초과되었습니다. 엔진 앱을 열어 설정을 확인하세요")
             }
         }.also { main.postDelayed(it, 15000) }
         try {
@@ -219,12 +219,12 @@ class SystemTtsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventCha
                     val instance = tts
                     try {
                         if (status != TextToSpeech.SUCCESS || instance == null) {
-                            finishInitError("init_failed", "朗读引擎启动失败，请检查引擎配置")
+                            finishInitError("init_failed", "낭독 엔진 시작에 실패했습니다. 엔진 설정을 확인하세요")
                             return@post
                         }
                         // Do not silently read Chinese with an unrelated fallback language.
                         if (instance.setLanguage(Locale.SIMPLIFIED_CHINESE) < TextToSpeech.LANG_AVAILABLE) {
-                            finishInitError("language_missing", "引擎未提供中文语音，请在引擎中配置中文音色")
+                            finishInitError("language_missing", "엔진에 중국어 음성이 없습니다. 엔진에서 중국어 음색을 설정하세요")
                             return@post
                         }
                         instance.setAudioAttributes(attributes)
@@ -247,12 +247,12 @@ class SystemTtsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventCha
                         pending = null
                         reply?.success(TextToSpeech.getMaxSpeechInputLength())
                     } catch (_: Exception) {
-                        finishInitError("init_failed", "朗读引擎配置失败，请检查中文音色")
+                        finishInitError("init_failed", "낭독 엔진 설정에 실패했습니다. 중국어 음색을 확인하세요")
                     }
                 }
             }, engine)
         } catch (_: Exception) {
-            finishInitError("init_failed", "朗读引擎启动失败，请检查引擎配置")
+            finishInitError("init_failed", "낭독 엔진 시작에 실패했습니다. 엔진 설정을 확인하세요")
         }
     }
 
@@ -453,7 +453,7 @@ class SystemTtsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventCha
         timeout = null
         val reply = pending
         pending = null
-        reply?.error("cancelled", "已取消启动朗读", null)
+        reply?.error("cancelled", "낭독 시작이 취소되었습니다", null)
         stop()
         ready = false
         try { tts?.shutdown() } catch (_: Exception) { }

@@ -77,7 +77,7 @@ class _ReaderTapZoneEditorState extends State<_ReaderTapZoneEditor> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const ListTile(title: Text('选择动作'), enabled: false),
+                    const ListTile(title: Text('동작 선택'), enabled: false),
                     for (final action in ReaderTapZoneAction.values)
                       ListTile(
                         title: Text(action.label),
@@ -130,13 +130,13 @@ class _ReaderTapZoneEditorState extends State<_ReaderTapZoneEditor> {
                       const SizedBox(width: 4),
                       Expanded(
                         child: Text(
-                          '点击区域设置',
+                          '탭 영역 설정',
                           style: theme.textTheme.titleLarge
                               ?.copyWith(color: scheme.onSurface),
                         ),
                       ),
                       IconButton(
-                        tooltip: '关闭',
+                        tooltip: '끄기',
                         icon: const Icon(Icons.close),
                         onPressed: () => Navigator.pop(context),
                       ),
@@ -170,8 +170,8 @@ class _ReaderTapZoneEditorState extends State<_ReaderTapZoneEditor> {
                   const SizedBox(height: 8),
                   Text(
                     hasMenu
-                        ? '点九宫格换动作；至少保留一个菜单区域'
-                        : '没有菜单区域，完成时中间自动恢复为菜单',
+                        ? '9분할 칸을 눌러 동작을 바꾸세요. 메뉴 영역은 최소 하나를 남겨야 합니다'
+                        : '메뉴 영역이 없으면 완료할 때 가운데가 자동으로 메뉴로 복원됩니다',
                     style: theme.textTheme.bodySmall
                         ?.copyWith(color: scheme.onSurfaceVariant),
                   ),
@@ -183,7 +183,7 @@ class _ReaderTapZoneEditorState extends State<_ReaderTapZoneEditor> {
                         context,
                         ensureReaderTapZonesHaveMenu(_zones),
                       ),
-                      child: const Text('完成'),
+                      child: const Text('완료'),
                     ),
                   ),
                 ],
@@ -215,11 +215,11 @@ class _PresetButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        _button('默认', defaultReaderTapZones),
+        _button('기본', defaultReaderTapZones),
         const SizedBox(width: 12),
-        _button('单手模式', oneHandReaderTapZones),
+        _button('한 손 모드', oneHandReaderTapZones),
         const SizedBox(width: 12),
-        _button('全屏翻页', fullscreenReaderTapZones),
+        _button('전체 화면 넘김', fullscreenReaderTapZones),
       ],
     );
   }

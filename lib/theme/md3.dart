@@ -337,8 +337,8 @@ Future<bool?> md3ShowDialog({
   required BuildContext context,
   required String title,
   required String content,
-  String confirmLabel = '确定',
-  String cancelLabel = '取消',
+  String confirmLabel = '확인',
+  String cancelLabel = '취소',
   bool barrierDismissible = true,
 }) {
   return showDialog<bool>(

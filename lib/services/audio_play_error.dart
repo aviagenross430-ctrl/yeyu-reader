@@ -12,11 +12,11 @@ import 'api_client.dart';
 String? audioPlayErrorMessage(Object error, {bool switchedTone = false}) {
   final message = error is ApiException ? error.message : error.toString();
   if (message.contains('NO_THIS_TONE')) {
-    return switchedTone ? '本章该音色已下架，已为你换用其它音色' : '本章该音色已下架';
+    return switchedTone ? '이 챕터의 해당 음색이 내려가 다른 음색으로 바꿨습니다' : '이 챕터의 해당 음색이 내려갔습니다';
   }
   const reviewMarkers = <String>['审核', 'UNDER_REVIEW', 'AUDITING', 'REVIEWING'];
   for (final marker in reviewMarkers) {
-    if (message.contains(marker)) return '本章正在审核中，请先看其他章节';
+    if (message.contains(marker)) return '이 챕터는 심사 중입니다. 먼저 다른 챕터를 보세요';
   }
   return null;
 }

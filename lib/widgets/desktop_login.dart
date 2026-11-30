@@ -45,7 +45,7 @@ class DesktopLogin extends StatefulWidget {
 }
 
 class _DesktopLoginState extends State<DesktopLogin> {
-  String _hint = '请在番茄官方网页完成登录和验证，再点击“读取书架”。账号只用于读取。';
+  String _hint = 'Fanqie 공식 웹페이지에서 로그인과 인증을 마친 뒤 "책장 읽기"를 누르세요. 계정은 읽기에만 사용됩니다.';
   bool _reading = false;
   StreamSubscription<String>? _navigation;
   @override
@@ -66,7 +66,7 @@ class _DesktopLoginState extends State<DesktopLogin> {
             'zijieapi.com',
           ].any((host) => uri.host == host || uri.host.endsWith('.$host'))) {
         unawaited(DesktopLogin._controller.stop());
-        if (mounted) setState(() => _hint = '已阻止离开官方登录域名。');
+        if (mounted) setState(() => _hint = '공식 로그인 도메인을 벗어나는 것을 차단했습니다.');
       }
     });
     unawaited(
@@ -108,14 +108,14 @@ class _DesktopLoginState extends State<DesktopLogin> {
             ['sessionid', 'sessionid_ss', 'sid_tt'].contains(cookie['name']) &&
             (cookie['value'] as String? ?? '').isNotEmpty,
       )) {
-        if (mounted) setState(() => _hint = '尚未取得有效登录态，请先完成官方登录。');
+        if (mounted) setState(() => _hint = '유효한 로그인 상태를 얻지 못했습니다. 먼저 공식 로그인을 완료하세요.');
         return;
       }
       final value = cookies.map((c) => '${c['name']}=${c['value']}').join('; ');
       if (value.length > 12 * 1024) throw StateError('cookie size');
       if (mounted) Navigator.pop(context, value);
     } catch (_) {
-      if (mounted) setState(() => _hint = '无法读取官方登录态，请重试。');
+      if (mounted) setState(() => _hint = '공식 로그인 상태를 읽을 수 없습니다. 다시 시도하세요.');
     } finally {
       if (mounted) setState(() => _reading = false);
     }
@@ -135,7 +135,7 @@ class _DesktopLoginState extends State<DesktopLogin> {
               children: [
                 const Expanded(
                   child: Text(
-                    '番茄官方登录 · 只读导入',
+                    'Fanqie 공식 로그인 · 읽기 전용 가져오기',
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -161,7 +161,7 @@ class _DesktopLoginState extends State<DesktopLogin> {
                 const SizedBox(width: 16),
                 FilledButton(
                   onPressed: _reading ? null : _read,
-                  child: Text(_reading ? '正在读取…' : '读取书架'),
+                  child: Text(_reading ? '읽는 중…' : '책장 읽기'),
                 ),
               ],
             ),

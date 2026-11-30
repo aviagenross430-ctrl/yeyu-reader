@@ -82,7 +82,7 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
       if (mounted && generation == _generation) {
         setState(() {
           _loading = false;
-          _error = '无法读取缓存';
+          _error = '캐시를 읽을 수 없습니다';
         });
       }
     }
@@ -93,14 +93,14 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
         context: context,
         title: title,
         message: content,
-        confirmLabel: '删除',
+        confirmLabel: '삭제',
         destructive: true,
       );
 
   Future<void> _deleteDrama(CachedDramaSummary summary) async {
     if (!await _confirm(
-      '删除《${summary.drama.title}》的缓存',
-      '已下载的 ${summary.episodes.length} 集会从设备删除，联网后可重新缓存。',
+      '《${summary.drama.title}》 캐시 삭제',
+      '다운로드한 ${summary.episodes.length}개 회차가 기기에서 삭제되며, 인터넷에 연결하면 다시 캐시할 수 있습니다.',
     )) {
       return;
     }
@@ -108,12 +108,12 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
   }
 
   Future<void> _deleteEpisode(CachedEpisode episode) async {
-    if (!await _confirm('删除这一集', '联网后可重新缓存。')) return;
+    if (!await _confirm('이 회차 삭제', '인터넷에 연결하면 다시 캐시할 수 있습니다.')) return;
     await _store.removeEpisode(episode.itemId);
   }
 
   Future<void> _clearAll() async {
-    if (!await _confirm('清空全部离线缓存', '所有已下载的剧集会从设备删除，联网后可重新缓存。')) {
+    if (!await _confirm('모든 오프라인 캐시 비우기', '다운로드한 모든 회차가 기기에서 삭제되며, 인터넷에 연결하면 다시 캐시할 수 있습니다.')) {
       return;
     }
     for (final summary in _dramas) {
@@ -135,7 +135,7 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
               GlassMenuItem(
                 key: const ValueKey('dramas-pause-all'),
                 icon: CupertinoIcons.pause_circle,
-                label: '暂停全部下载',
+                label: '전체 다운로드 일시정지',
                 enabled: tasks.any(
                   (task) =>
                       task.status == DramaDownloadStatus.downloading ||
@@ -146,7 +146,7 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
               GlassMenuItem(
                 key: const ValueKey('dramas-resume-all'),
                 icon: CupertinoIcons.play_circle,
-                label: '继续全部下载',
+                label: '전체 다운로드 계속',
                 order: 1,
                 enabled: tasks.any(
                   (task) => task.status == DramaDownloadStatus.paused,
@@ -156,7 +156,7 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
               GlassMenuItem(
                 key: const ValueKey('dramas-clear-all'),
                 icon: CupertinoIcons.trash,
-                label: '清空全部缓存',
+                label: '전체 캐시 비우기',
                 order: 2,
                 enabled: _dramas.isNotEmpty,
                 onPressed: () => Navigator.pop(menu, _CacheAction.clear),
@@ -207,7 +207,7 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
           FeatureError(error),
           Align(
             alignment: Alignment.centerLeft,
-            child: TextButton(onPressed: _reload, child: const AppText('重试')),
+            child: TextButton(onPressed: _reload, child: const AppText('재시도')),
           ),
         ],
       );
@@ -222,17 +222,17 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
       padding: featurePadding(context),
       children: [
         ArchiveSection(
-          title: '本地存储',
+          title: '로컬 저장소',
           code: 'ARCHIVE / LOCAL STORAGE',
           subtitle: _dramas.isEmpty
               ? ''
-              : '已缓存 ${_dramas.length} 部 · 共 $episodeCount 集 · '
+              : '${_dramas.length}편 캐시됨 · 총 $episodeCount 회차 · '
                     '${formatCacheBytes(bytes)}',
         ),
         const SizedBox(height: 14),
         AppText(
-          '已下载的短剧可加密离线播放。「全部暂停/继续」只影响在途下载，'
-          '清理缓存不会删除书架里的剧集。',
+          '다운로드한 숏드라마는 암호화되어 오프라인으로 재생할 수 있습니다. "전체 일시정지/계속"은 진행 중인 다운로드에만 적용됩니다.'
+          '캐시를 정리해도 책장의 회차는 삭제되지 않습니다.',
           style: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -242,7 +242,7 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: AppText(
-              '暂无离线缓存',
+              '오프라인 캐시가 없습니다',
               style: Theme.of(context).textTheme.titleLarge,
             ),
           )
@@ -265,7 +265,7 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
         if (_dramas.isEmpty && tasks.isEmpty) ...[
           const SizedBox(height: 10),
           AppText(
-            '播放页「更多 → 离线缓存」选择想下载的集；下载的内容不会被自动清理。',
+            '재생 화면의 "더보기 → 오프라인 캐시"에서 받을 회차를 선택하세요. 다운로드한 내용은 자동으로 정리되지 않습니다.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
             ),
@@ -281,7 +281,7 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
     final tasks = _downloader.value;
     return ArchiveFeaturePage(
       key: const ValueKey('dramas-page'),
-      title: '短剧离线缓存',
+      title: '숏드라마 오프라인 캐시',
       code: 'ARCHIVE / LOCAL STORAGE',
       actions: [
         GlassMenuAnchor(
@@ -289,7 +289,7 @@ class _CachedDramasPageState extends State<CachedDramasPage> {
             builder: (anchor) => GlassIconButton(
               key: const ValueKey('dramas-more-actions'),
               icon: CupertinoIcons.ellipsis,
-              label: '更多缓存操作',
+              label: '더 많은 캐시 작업',
               onPressed: () => _openActions(anchor),
             ),
           ),

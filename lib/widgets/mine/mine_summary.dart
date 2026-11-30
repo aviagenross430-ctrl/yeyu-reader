@@ -63,7 +63,7 @@ class MineSummary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const ArchiveSection(title: '阅读总览', code: 'READING / AT A GLANCE'),
+        const ArchiveSection(title: '읽기 개요', code: 'READING / AT A GLANCE'),
         const SizedBox(height: 20),
         _statisticsArrival(
           context,
@@ -72,7 +72,7 @@ class MineSummary extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              AppText('本机累计 · 阅读时长', style: muted),
+              AppText('이 기기 누적 · 읽은 시간', style: muted),
               const SizedBox(height: 10),
               FittedBox(
                 fit: BoxFit.scaleDown,
@@ -95,34 +95,34 @@ class MineSummary extends StatelessWidget {
         const SizedBox(height: 24),
         _Metrics([
           _Metric(
-            '活跃天数',
+            '활동 일수',
             '$activeDays',
-            '天',
+            '일',
             key: const ValueKey('mine-metric-active-days'),
           ),
           if (stats.rank.isNotEmpty)
             _Metric(
-              '读过的书',
+              '읽은 책',
               '${stats.rank.length}',
-              '本',
+              '권',
               key: const ValueKey('mine-metric-books'),
             ),
           _Metric(
-            '连续阅读',
+            '연속 읽기',
             '${stats.streakDays(today)}',
-            '天',
+            '일',
             key: const ValueKey('mine-metric-streak'),
           ),
           _Metric(
-            '今日阅读',
+            '오늘 읽기',
             '${stats.minutesOn(today).round()}',
-            '分钟',
+            '분',
             key: const ValueKey('mine-metric-today'),
           ),
           _Metric(
-            '本周阅读',
+            '이번 주 읽기',
             '${stats.weekMinutes(today).round()}',
-            '分钟',
+            '분',
             key: const ValueKey('mine-metric-week'),
           ),
         ]),
@@ -147,8 +147,8 @@ class MineSummary extends StatelessWidget {
                     Expanded(
                       child: AppText(
                         peak == null
-                            ? '让下一次翻页成为起点'
-                            : '${peak.month}月${peak.day}日，是这段时间最投入的一天',
+                            ? '다음 페이지 넘기기를 시작점으로 삼아 보세요'
+                            : '${peak.month}월 ${peak.day}일이 이 기간에 가장 몰입한 날입니다',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
@@ -164,9 +164,9 @@ class MineSummary extends StatelessWidget {
                 const SizedBox(height: 7),
                 AppText(
                   ratio == null
-                      ? '尚未开始记录'
-                      : '近 16 周活跃占比 ${(ratio * 100).round()}%  ·  '
-                            '活跃日平均 ${formatReadingDuration(activeAverage)}',
+                      ? '아직 기록이 시작되지 않았습니다'
+                      : '최근 16주 활동 비율 ${(ratio * 100).round()}%  ·  '
+                            '활동일 평균 ${formatReadingDuration(activeAverage)}',
                   style: muted.copyWith(height: 1.7),
                 ),
               ],
@@ -288,21 +288,21 @@ class MineLibraryOverview extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppText(
-          '当前文库 · ${today.year}.${today.month}.${today.day}',
+          '현재 서재 · ${today.year}.${today.month}.${today.day}',
           style: muted,
         ),
         const SizedBox(height: 16),
         _Metrics([
           _Metric(
-            '藏书',
+            '장서',
             '$shelfBooks',
-            '本',
+            '권',
             key: const ValueKey('mine-metric-shelf'),
           ),
           _Metric(
-            '有阅读记录',
+            '읽기 기록 있음',
             '$readingBooks',
-            '本',
+            '권',
             key: const ValueKey('mine-metric-reading'),
           ),
         ]),

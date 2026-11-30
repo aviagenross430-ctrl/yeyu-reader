@@ -127,7 +127,7 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
       if (!mounted) return;
       setState(() {
         _loading = false;
-        _error = '加载书评失败，点击重试';
+        _error = '서평을 불러오지 못했습니다. 눌러서 다시 시도하세요';
       });
     }
   }
@@ -151,7 +151,7 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        _total > 0 ? '全部书评 · $_total' : '全部书评',
+                        _total > 0 ? '전체 서평 · $_total' : '전체 서평',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           color: palette.ink,
                         ),
@@ -170,7 +170,7 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
                   ),
                 ),
                 IconButton(
-                  tooltip: '关闭',
+                  tooltip: '끄기',
                   onPressed: () => Navigator.pop(context),
                   icon: Icon(LucideIcons.x, color: palette.muted, size: 20),
                 ),
@@ -184,8 +184,8 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
                 ? HomeStateView(
                     key: const Key('detail_reviews_state'),
                     icon: LucideIcons.message_square,
-                    title: _error ?? '暂无书评',
-                    actionLabel: _error != null ? '重试' : null,
+                    title: _error ?? '서평이 없습니다',
+                    actionLabel: _error != null ? '재시도' : null,
                     actionIcon: _error != null ? LucideIcons.refresh_cw : null,
                     onAction: _error != null ? _loadMore : null,
                     scrollable: true,
@@ -228,7 +228,7 @@ class _DetailReviewsSheetState extends State<DetailReviewsSheet> {
           constraints: const BoxConstraints(minHeight: 44),
           child: Center(
             child: Text(
-              '加载更多',
+              '더 불러오기',
               style: TextStyle(fontSize: 12, height: 1.2, color: palette.muted),
             ),
           ),

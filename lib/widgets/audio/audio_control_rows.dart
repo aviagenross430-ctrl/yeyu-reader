@@ -423,7 +423,7 @@ class AudioTransportRow extends StatelessWidget {
           children: [
             _LabeledIcon(
               icon: LucideIcons.list,
-              label: '目录',
+              label: '목차',
               onTap: onCatalog,
               theme: theme,
               width: sideWidth,
@@ -434,7 +434,7 @@ class AudioTransportRow extends StatelessWidget {
             const Spacer(),
             _BareIcon(
               icon: LucideIcons.skip_back,
-              tooltip: '上一章',
+              tooltip: '이전 챕터',
               onTap: onPrevious,
               theme: theme,
               iconSize: real ? realChapterIconSize : 24,
@@ -445,7 +445,7 @@ class AudioTransportRow extends StatelessWidget {
             SizedBox(width: gap),
             _BareIcon(
               icon: LucideIcons.skip_forward,
-              tooltip: '下一章',
+              tooltip: '다음 챕터',
               onTap: onNext,
               theme: theme,
               iconSize: real ? realChapterIconSize : 24,
@@ -457,7 +457,7 @@ class AudioTransportRow extends StatelessWidget {
             _LabeledIcon(
               key: const Key('audio_sleep'),
               icon: LucideIcons.timer,
-              label: sleepLabel ?? '定时',
+              label: sleepLabel ?? '타이머',
               onTap: onSleepTimer,
               theme: theme,
               active: sleepLabel != null,
@@ -488,7 +488,7 @@ class AudioTransportRow extends StatelessWidget {
       width: 60,
       height: 60,
       child: IconButton(
-        tooltip: playing ? '暂停' : '播放',
+        tooltip: playing ? '일시정지' : '재생',
         onPressed: ready ? onPlayPause : null,
         padding: EdgeInsets.zero,
         iconSize: real ? realPlayIconSize : 40,

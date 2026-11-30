@@ -165,7 +165,7 @@ class _DetailCommentTileState extends State<DetailCommentTile> {
           if (_failed) ...[
             const SizedBox(height: 8),
             Text(
-              '回复加载失败',
+              '답글을 불러오지 못했습니다',
               key: ValueKey('detail_reply_error_${comment.id}'),
               style: Theme.of(
                 context,
@@ -219,7 +219,7 @@ class _DetailCommentTileState extends State<DetailCommentTile> {
         Icon(LucideIcons.message_circle, size: 13, color: palette.muted),
         const SizedBox(width: 4),
         Text(
-          canOpen ? '回复 $label' : '$label',
+          canOpen ? '답글 $label' : '$label',
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: palette.muted),
@@ -237,7 +237,7 @@ class _DetailCommentTileState extends State<DetailCommentTile> {
     if (!canOpen) return row;
     return HomePressable(
       key: ValueKey('detail_reply_toggle_${comment.id}'),
-      semanticLabel: open ? '收起回复' : '查看 $label 条回复',
+      semanticLabel: open ? '답글 접기' : '답글 $label개 보기',
       onTap: () => unawaited(_toggle()),
       borderRadius: Md3Shape.smallRadius,
       child: Padding(
@@ -269,7 +269,7 @@ class _ReplyList extends StatelessWidget {
       return Padding(
         padding: const EdgeInsets.only(top: 8),
         child: Text(
-          '暂无回复',
+          '답글이 없습니다',
           style: Theme.of(
             context,
           ).textTheme.bodySmall?.copyWith(color: palette.muted),
@@ -292,7 +292,7 @@ class _ReplyList extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                '仅显示部分回复',
+                '일부 답글만 표시됩니다',
                 style: Theme.of(
                   context,
                 ).textTheme.labelSmall?.copyWith(color: palette.muted),

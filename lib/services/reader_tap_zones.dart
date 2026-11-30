@@ -8,22 +8,22 @@ enum ReaderTapZoneAction {
   none('无'),
 
   /// 打开 / 关闭控制栏。
-  menu('菜单'),
+  menu('메뉴'),
 
   /// 上一页。
-  prevPage('上一页'),
+  prevPage('이전 페이지'),
 
   /// 下一页。
-  nextPage('下一页'),
+  nextPage('다음 페이지'),
 
   /// 上一章。
-  prevChapter('上一章'),
+  prevChapter('이전 챕터'),
 
   /// 下一章。
-  nextChapter('下一章'),
+  nextChapter('다음 챕터'),
 
   /// 打开目录。
-  toc('目录');
+  toc('목차');
 
   const ReaderTapZoneAction(this.label);
 

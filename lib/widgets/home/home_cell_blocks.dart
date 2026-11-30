@@ -19,7 +19,7 @@ export 'home_stream_footer.dart';
 
 /// 「完整榜单」入口。
 class HomeBlockMore extends StatelessWidget {
-  const HomeBlockMore({super.key, required this.onTap, this.label = '完整榜单'});
+  const HomeBlockMore({super.key, required this.onTap, this.label = '전체 랭킹'});
 
   final VoidCallback onTap;
   final String label;
@@ -162,7 +162,7 @@ class _HomeRankCellState extends State<HomeRankCell> {
     if (books.isEmpty) return const SizedBox.shrink();
     final palette = HomePalette.of(context);
     final names = homeRankNames(cell);
-    final title = cell.name.isEmpty ? '排行榜' : cell.name;
+    final title = cell.name.isEmpty ? '랭킹' : cell.name;
     final stepped = palette.eink || MediaQuery.disableAnimationsOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

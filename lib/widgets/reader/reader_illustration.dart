@@ -120,9 +120,9 @@ class _ReaderIllustrationState extends State<ReaderIllustration> {
           appBar: AppBar(
             backgroundColor: chrome,
             foregroundColor: onChrome,
-            title: Text('插图', style: TextStyle(color: onChrome)),
+            title: Text('삽화', style: TextStyle(color: onChrome)),
             leading: IconButton(
-              tooltip: '关闭插图',
+              tooltip: '삽화 닫기',
               onPressed: () => navigator.pop(),
               icon: Icon(Icons.close, color: onChrome),
             ),
@@ -150,7 +150,7 @@ class _ReaderIllustrationState extends State<ReaderIllustration> {
   Widget build(BuildContext context) => Semantics(
     image: true,
     button: widget.allowFullscreen,
-    label: widget.image.alt.isEmpty ? '小说插图' : widget.image.alt,
+    label: widget.image.alt.isEmpty ? '소설 삽화' : widget.image.alt,
     child: GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: widget.allowFullscreen ? _open : null,
@@ -181,12 +181,12 @@ class _ReaderIllustrationState extends State<ReaderIllustration> {
             children: [
               Icon(failed ? Icons.broken_image : Icons.image),
               const SizedBox(height: 8),
-              Text(failed ? '插图加载失败' : '正在加载插图'),
+              Text(failed ? '삽화를 불러오지 못했습니다' : '삽화를 불러오는 중'),
               if (failed)
                 TextButton.icon(
                   onPressed: _retrying ? null : _retry,
                   icon: const Icon(Icons.refresh, size: 16),
-                  label: Text(_retrying ? '正在重试' : '重试插图'),
+                  label: Text(_retrying ? '재시도 중' : '삽화 다시 시도'),
                 ),
             ],
           ),

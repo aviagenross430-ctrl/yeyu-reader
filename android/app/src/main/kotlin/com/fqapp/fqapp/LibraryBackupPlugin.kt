@@ -79,19 +79,19 @@ class LibraryBackupPlugin : FlutterPlugin, ActivityAware,
             return
         }
         if (pending != null) {
-            result.error("BACKUP_BUSY", "备份文件正在处理", null)
+            result.error("BACKUP_BUSY", "백업 파일을 처리 중입니다", null)
             return
         }
         val activity = activityBinding?.activity
         if (activity == null) {
-            result.error("BACKUP_NO_ACTIVITY", "应用窗口不可用", null)
+            result.error("BACKUP_NO_ACTIVITY", "앱 창을 사용할 수 없습니다", null)
             return
         }
         val exporting = call.method == "exportFanqieCapture"
         val saving = call.method == "saveBackup" || exporting
         val bytes = if (saving) call.argument<ByteArray>("bytes") else null
         if (saving && (bytes == null || bytes.isEmpty() || bytes.size > MAX_BYTES)) {
-            result.error("BACKUP_SIZE", "备份为空或超过 16 MB", null)
+            result.error("BACKUP_SIZE", "백업이 비어 있거나 16 MB를 초과합니다", null)
             return
         }
         val parts = if (exporting) {
@@ -99,7 +99,7 @@ class LibraryBackupPlugin : FlutterPlugin, ActivityAware,
             if (supplied == null || supplied.size > MAX_PARTS ||
                 supplied.any { it !is String || !PART_NAME.matches(it) } ||
                 supplied.distinct().size != supplied.size) {
-                result.error("CAPTURE_PARTS", "采集分卷参数无效或不完整，请重新采集", null)
+                result.error("CAPTURE_PARTS", "수집 분할 매개변수가 유효하지 않거나 불완전합니다. 다시 수집하세요", null)
                 return
             }
             supplied.filterIsInstance<String>()
@@ -127,7 +127,7 @@ class LibraryBackupPlugin : FlutterPlugin, ActivityAware,
             activity.startActivityForResult(intent, request.requestCode)
         } catch (_: Exception) {
             pending = null
-            result.error("BACKUP_PICKER_UNAVAILABLE", "无法打开系统文件选择器", null)
+            result.error("BACKUP_PICKER_UNAVAILABLE", "시스템 파일 선택기를 열 수 없습니다", null)
         }
     }
 
@@ -142,7 +142,7 @@ class LibraryBackupPlugin : FlutterPlugin, ActivityAware,
         }
         ioExecutor.execute {
             val completed = runCatching {
-                require(uri.scheme == "content") { "不支持的文件来源" }
+                require(uri.scheme == "content") { "지원되지 않는 파일 출처입니다" }
                 if (request.bytes == null) readDocument(uri) else {
                     appContext.contentResolver.openOutputStream(uri, "wt")?.use { output ->
                         if (request.parts != null) {
@@ -176,7 +176,7 @@ class LibraryBackupPlugin : FlutterPlugin, ActivityAware,
                             output.write(request.bytes)
                             output.flush()
                         }
-                    } ?: error("无法写入所选文件")
+                    } ?: error("선택한 파일에 쓸 수 없습니다")
                     true
                 }
             }
@@ -188,9 +188,9 @@ class LibraryBackupPlugin : FlutterPlugin, ActivityAware,
                     onFailure = {
                         request.result.error(
                             "BACKUP_IO_FAILED",
-                            if (request.bytes == null) "读取失败，请选择不超过 16 MB 的备份文件"
-                            else if (request.parts != null) "采集导出未能完整写入，请重新导出并选择新文件"
-                            else "备份未能完整写入，请重新导出并使用新文件",
+                            if (request.bytes == null) "읽기에 실패했습니다. 16 MB 이하의 백업 파일을 선택하세요"
+                            else if (request.parts != null) "수집 내보내기가 완전히 기록되지 않았습니다. 다시 내보내고 새 파일을 선택하세요"
+                            else "백업이 완전히 기록되지 않았습니다. 다시 내보내고 새 파일을 사용하세요",
                             null,
                         )
                     },
@@ -207,11 +207,11 @@ class LibraryBackupPlugin : FlutterPlugin, ActivityAware,
             while (true) {
                 val count = input.read(buffer)
                 if (count < 0) break
-                require(output.size() + count <= MAX_BYTES) { "备份文件超过 16 MB" }
+                require(output.size() + count <= MAX_BYTES) { "백업 파일이 16 MB를 초과합니다" }
                 output.write(buffer, 0, count)
             }
             output.toByteArray()
-        } ?: error("无法读取所选文件")
+        } ?: error("선택한 파일을 읽을 수 없습니다")
 
     private fun captureFile(call: MethodCall, result: MethodChannel.Result) {
         val storing = call.method == "storeFanqieCapture" || call.method == "storeFanqieCapturePart"
@@ -219,14 +219,14 @@ class LibraryBackupPlugin : FlutterPlugin, ActivityAware,
         val bytes = if (storing) call.argument<ByteArray>("bytes") else null
         if (storing &&
             (bytes == null || bytes.isEmpty() || bytes.size > MAX_BYTES)) {
-            result.error("CAPTURE_SIZE", "采集文件为空或超过 16 MB", null)
+            result.error("CAPTURE_SIZE", "수집 파일이 비어 있거나 16 MB를 초과합니다", null)
             return
         }
         ioExecutor.execute {
             val completed = runCatching {
                 val directory = captureDirectory()
                 if (call.method == "readFanqieCapturePart") {
-                    val name = call.argument<String>("name") ?: error("缺少分卷名称")
+                    val name = call.argument<String>("name") ?: error("분할 이름이 없습니다")
                     check(name.matches(Regex("part-[0-9]+-[a-fA-F0-9-]+\\.json")))
                     val file = File(directory, name).canonicalFile
                     check(file.parentFile == directory.canonicalFile && file.isFile)
@@ -272,7 +272,7 @@ class LibraryBackupPlugin : FlutterPlugin, ActivityAware,
             mainHandler.post {
                 completed.fold(
                     onSuccess = { result.success(it) },
-                    onFailure = { result.error("CAPTURE_IO_FAILED", "本机采集文件读写失败，可尝试导出", null) },
+                    onFailure = { result.error("CAPTURE_IO_FAILED", "이 기기의 수집 파일 읽기/쓰기에 실패했습니다. 내보내기를 시도해 보세요", null) },
                 )
             }
         }
@@ -296,7 +296,7 @@ class LibraryBackupPlugin : FlutterPlugin, ActivityAware,
     private fun cancelPending() {
         val request = pending ?: return
         pending = null
-        request.result.error("BACKUP_INTERRUPTED", "文件操作已中断，请重新操作", null)
+        request.result.error("BACKUP_INTERRUPTED", "파일 작업이 중단되었습니다. 다시 시도하세요", null)
     }
 
     companion object {

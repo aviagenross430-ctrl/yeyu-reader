@@ -57,12 +57,12 @@ class _LibraryBackupPageState extends State<LibraryBackupPage> {
       setState(() {
         _error = true;
         _message = restoring
-            ? '恢复未完成，部分记录可能已写入。可重试同一文件，已存在的数据会保留。'
+            ? '복원이 완료되지 않았으며 일부 기록이 이미 저장되었을 수 있습니다. 같은 파일을 다시 시도할 수 있고, 이미 있는 데이터는 유지됩니다.'
             : switch (error) {
                 FormatException() => error.message,
-                PlatformException() => error.message ?? '文件操作失败，请重试',
-                MissingPluginException() => '当前运行环境不支持系统文件选择器',
-                _ => '无法完成操作，请确认本机数据已加载、存储空间充足后重试',
+                PlatformException() => error.message ?? '파일 작업에 실패했습니다. 다시 시도하세요',
+                MissingPluginException() => '현재 실행 환경은 시스템 파일 선택기를 지원하지 않습니다',
+                _ => '작업을 완료할 수 없습니다. 기기 데이터가 불러와졌는지, 저장 공간이 충분한지 확인한 후 다시 시도하세요',
               };
       });
     } finally {
@@ -88,7 +88,7 @@ class _LibraryBackupPageState extends State<LibraryBackupPage> {
     }
   }
 
-  Future<void> _export() => _run('正在导出，请在系统窗口选择保存位置…', () async {
+  Future<void> _export() => _run('내보내는 중입니다. 시스템 창에서 저장 위치를 선택하세요…', () async {
     final backup = await _service.capture();
     if (!mounted) return;
     final groupsReady = ShelfGroupStore.instance.isReady;
@@ -96,48 +96,48 @@ class _LibraryBackupPageState extends State<LibraryBackupPage> {
     if (!mounted) return;
     setState(() {
       _message = saved
-          ? '备份文件已保存：${_counts(backup)}。\n'
-                '将这个文件传到新手机，在本页选择导入即可。'
-                '${backup.excludedLocalRecords > 0 ? '\n已排除 ${backup.excludedLocalRecords} 条本地书籍相关记录。' : ''}'
-                '${groupsReady ? '' : '\n本次备份不含书架分组。'}'
-          : '已取消导出';
+          ? '백업 파일이 저장되었습니다: ${_counts(backup)}.\n'
+                '이 파일을 새 휴대폰으로 옮긴 뒤 이 화면에서 가져오기를 선택하세요.'
+                '${backup.excludedLocalRecords > 0 ? '\n로컬 도서 관련 기록 ${backup.excludedLocalRecords}건을 제외했습니다.' : ''}'
+                '${groupsReady ? '' : '\n이번 백업에는 책장 그룹이 포함되어 있지 않습니다.'}'
+          : '내보내기를 취소했습니다';
     });
   });
 
-  Future<void> _pick() => _run('请选择备份文件，读取后会显示预览…', () async {
+  Future<void> _pick() => _run('백업 파일을 선택하세요. 읽은 후 미리보기가 표시됩니다…', () async {
     setState(() => _preview = null);
     final backup = await _service.pick();
     if (!mounted) return;
     setState(() {
       _preview = backup;
-      if (backup == null) _message = '已取消选择';
+      if (backup == null) _message = '선택이 취소되었습니다';
     });
   });
 
   Future<void> _restore() async {
     final backup = _preview;
     if (backup == null) return;
-    await _run('正在恢复，请稍候…', () async {
+    await _run('복원 중입니다. 잠시만 기다려 주세요…', () async {
       final result = await _service.restore(backup);
       if (!mounted) return;
       setState(() {
         _preview = null;
         final groups = backup.groupsIncluded
-            ? '、${result.groups} 个分组（${result.assignments} 条分类归属）'
+            ? ', 그룹 ${result.groups}개 (분류 소속 ${result.assignments}건)'
             : '';
         _message =
-            '恢复完成：新增 ${result.shelf} 条收藏、${result.history} 条进度、'
-            '${result.episodes} 集已看标记$groups。\n'
-            '保留本机已有收藏/进度 '
-            '${backup.shelf.length + backup.history.length - result.shelf - result.history} 条。';
+            '복원 완료: 즐겨찾기 ${result.shelf}건, 진행 기록 ${result.history}건을 추가했고, '
+            '시청 표시 ${result.episodes}회차$groups.\n'
+            '이 기기에 이미 있던 즐겨찾기/진행 기록 '
+            '${backup.shelf.length + backup.history.length - result.shelf - result.history}건은 유지했습니다.';
       });
     }, restoring: true);
   }
 
   static String _counts(LibraryBackup backup) =>
-      '${backup.shelf.length} 条收藏、${backup.history.length} 条进度、'
-      '${backup.episodeCount} 集已看标记'
-      '${backup.groupsIncluded ? '、${backup.groupCount} 个分组（${backup.assignmentCount} 条分类归属）' : ''}';
+      '즐겨찾기 ${backup.shelf.length}건, 진행 기록 ${backup.history.length}건, '
+      '시청 표시 ${backup.episodeCount}회차'
+      '${backup.groupsIncluded ? ', 그룹 ${backup.groupCount}개 (분류 소속 ${backup.assignmentCount}건)' : ''}';
 
   @override
   Widget build(BuildContext context) {
@@ -154,22 +154,22 @@ class _LibraryBackupPageState extends State<LibraryBackupPage> {
     return PopScope(
       canPop: enabled,
       child: ArchiveFeaturePage(
-        title: '备份与导入',
+        title: '백업 및 가져오기',
         code: 'SYSTEM / DATA TRANSFER',
         canPop: enabled,
         child: ListView(
           key: const ValueKey('backup-scroll'),
           padding: featurePadding(context),
           children: [
-            AppText('书架随你走', style: theme.textTheme.headlineSmall),
+            AppText('책장을 어디든 가져가세요', style: theme.textTheme.headlineSmall),
             const SizedBox(height: 12),
             AppText(
-              '备份本机收藏与进度，或从番茄带回书架。只补充缺失的收藏与进度，'
-              '保留本机已有记录。',
+              '이 기기의 즐겨찾기와 진행 기록을 백업하거나 Fanqie에서 책장을 가져옵니다. 없는 즐겨찾기와 진행 기록만 보충하며,'
+              '이 기기에 이미 있는 기록은 유지합니다.',
               style: muted,
             ),
             const SizedBox(height: 24),
-            const ArchiveSection(title: '本机数据', code: 'BACKUP / LOCAL'),
+            const ArchiveSection(title: '이 기기 데이터', code: 'BACKUP / LOCAL'),
             const SizedBox(height: 14),
             ContentPanel(
               child: Column(
@@ -178,23 +178,23 @@ class _LibraryBackupPageState extends State<LibraryBackupPage> {
                   FilledButton.tonal(
                     key: const ValueKey('backup-export'),
                     onPressed: enabled ? _export : null,
-                    child: const AppText('导出备份'),
+                    child: const AppText('백업 내보내기'),
                   ),
                   FilledButton.tonal(
                     key: const ValueKey('backup-import'),
                     onPressed: enabled ? _pick : null,
-                    child: AppText(preview == null ? '从备份文件恢复' : '重新选择其他备份文件'),
+                    child: AppText(preview == null ? '백업 파일에서 복원' : '다른 백업 파일 다시 선택'),
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 24),
-            const ArchiveSection(title: '其他来源', code: 'BACKUP / OTHER SOURCES'),
+            const ArchiveSection(title: '다른 출처', code: 'BACKUP / OTHER SOURCES'),
             const SizedBox(height: 14),
             FeatureEntry(
               key: const ValueKey('backup-fanqie'),
-              title: '导入番茄书架',
-              subtitle: '网页登录、最近采集和旧版历史文件',
+              title: 'Fanqie 책장 가져오기',
+              subtitle: '웹 로그인, 최근 수집, 이전 버전 기록 파일',
               icon: LucideIcons.book_open,
               onTap: enabled
                   ? () => Navigator.push(
@@ -209,7 +209,7 @@ class _LibraryBackupPageState extends State<LibraryBackupPage> {
               const SizedBox(height: 28),
               ArchiveSection(
                 key: _previewKey,
-                title: '恢复预览',
+                title: '복원 미리보기',
                 code: 'BACKUP / MERGED PREVIEW',
               ),
               const SizedBox(height: 14),
@@ -218,7 +218,7 @@ class _LibraryBackupPageState extends State<LibraryBackupPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppText(
-                      '备份于 $exportedAt',
+                      '백업 시각 $exportedAt',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -228,14 +228,14 @@ class _LibraryBackupPageState extends State<LibraryBackupPage> {
                     const SizedBox(height: 14),
                     AppText(
                       preview.groupsIncluded
-                          ? '只补充缺失的收藏、进度与分组，保留本机已有分组与记录。已看剧集会合并，可重复导入。'
-                          : '只补充缺失的收藏与进度，保留本机已有记录。已看剧集会合并，可重复导入。',
+                          ? '없는 즐겨찾기, 진행 기록, 그룹만 보충하며 이 기기에 있는 그룹과 기록은 유지합니다. 시청한 회차는 병합되며 여러 번 가져와도 됩니다.'
+                          : '없는 즐겨찾기와 진행 기록만 보충하며 이 기기에 있는 기록은 유지합니다. 시청한 회차는 병합되며 여러 번 가져와도 됩니다.',
                       style: theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant),
                     ),
                     if (preview.excludedLocalRecords > 0) ...[
                       const SizedBox(height: 8),
                       AppText(
-                        '此备份不含 ${preview.excludedLocalRecords} 条本地书籍记录。',
+                        '이 백업에는 로컬 도서 기록 ${preview.excludedLocalRecords}건이 포함되어 있지 않습니다.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -245,7 +245,7 @@ class _LibraryBackupPageState extends State<LibraryBackupPage> {
                     FilledButton(
                       key: const ValueKey('backup-restore'),
                       onPressed: enabled ? _restore : null,
-                      child: const AppText('确认恢复到本机'),
+                      child: const AppText('이 기기로 복원 확인'),
                     ),
                   ],
                 ),
@@ -275,7 +275,7 @@ class _LibraryBackupPageState extends State<LibraryBackupPage> {
             ContentPanel(
               child: ExpansionTile(
                 title: AppText(
-                  '备份包含哪些内容？',
+                  '백업에는 무엇이 포함되나요?',
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: scheme.onSurface,
                   ),
@@ -284,10 +284,10 @@ class _LibraryBackupPageState extends State<LibraryBackupPage> {
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                 children: [
                   AppText(
-                    '包含在线小说、听书、漫画、短剧和漫剧的收藏、已保存进度、'
-                    '已看剧集与书架分组。\n\n'
-                    '本地 TXT / EPUB 原文件、下载缓存、阅读时长、划线和应用设置需另行保留。\n\n'
-                    '导出前请退出阅读或暂停播放，让当前进度保存；换手机时传输备份文件，再在这里恢复。',
+                    '온라인 소설, 오디오북, 만화, 숏드라마, 만화극의 즐겨찾기, 저장된 진행 기록,'
+                    '시청한 회차, 책장 그룹이 포함됩니다.\n\n'
+                    '로컬 TXT / EPUB 원본 파일, 다운로드 캐시, 읽은 시간, 밑줄, 앱 설정은 따로 보관해야 합니다.\n\n'
+                    '내보내기 전에 읽기를 종료하거나 재생을 일시정지해 현재 진행 기록을 저장하세요. 휴대폰을 바꿀 때는 백업 파일을 옮긴 뒤 여기서 복원하세요.',
                     style: muted,
                   ),
                 ],
@@ -312,11 +312,11 @@ class _PreviewCounts extends StatelessWidget {
     runSpacing: 12,
     children: [
       _count(context, '收藏', backup.shelf.length),
-      _count(context, '进度', backup.history.length),
-      _count(context, '已看剧集', backup.episodeCount),
+      _count(context, '진행', backup.history.length),
+      _count(context, '시청한 회차', backup.episodeCount),
       if (backup.groupsIncluded) ...[
-        _count(context, '分组', backup.groupCount),
-        _count(context, '归属', backup.assignmentCount),
+        _count(context, '그룹', backup.groupCount),
+        _count(context, '소속', backup.assignmentCount),
       ],
     ],
   );

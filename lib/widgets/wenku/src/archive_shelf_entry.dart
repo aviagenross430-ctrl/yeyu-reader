@@ -58,8 +58,8 @@ class ArchiveShelfEntry {
       return ep.isEmpty ? null : ep;
     }
     return switch (item.creationStatus) {
-      0 => '已完结',
-      1 => '连载中',
+      0 => '완결',
+      1 => '연재 중',
       _ => null,
     };
   }
@@ -78,7 +78,7 @@ class ArchiveShelfEntry {
       status = ep.isEmpty
           ? null
           : _episodeCountPattern.hasMatch(ep)
-          ? '全$ep集'
+          ? '전 $ep회'
           : ep;
     } else {
       status = statusLabel;
@@ -92,7 +92,7 @@ class ArchiveShelfEntry {
 
   /// Badges for the cover face: update/cache state, then the source label.
   List<String> get coverBadges => [
-    if (updated) '更新' else if (cached) '缓存',
+    if (updated) '업데이트' else if (cached) '캐시',
     if (sourceLabel case final label? when label.isNotEmpty) label,
   ];
 
@@ -112,12 +112,12 @@ class ArchiveShelfEntry {
   /// A read entry with neither a chapter label nor a chapter total has no
   /// progress to report; it returns '' rather than inventing a fifth state.
   String get progressText {
-    if (!read) return '尚未开始阅读';
-    if (finished) return '已读完';
+    if (!read) return '아직 읽기를 시작하지 않았습니다';
+    if (finished) return '완독';
     final label = chapterLabel;
     if (label != null && label.isNotEmpty) return label;
     final total = totalChapters;
-    if (total != null && total > 0) return '共$total章';
+    if (total != null && total > 0) return '총 $total 챕터';
     return '';
   }
 }
@@ -127,12 +127,12 @@ final RegExp _episodeCountPattern = RegExp(r'^[0-9]+$');
 /// The source/kinds label shown on the cover and in the wide information pane.
 String? archiveSourceLabel(MediaItem item, {required bool local}) {
   if (local) return '本地';
-  if (item.source == 'shuqi') return '书旗';
+  if (item.source == 'shuqi') return 'Shuqi';
   return switch (item.kind) {
     'video' => '短剧',
     'manju' => '漫剧',
     'manga' => '漫画',
     'audio' => '听书',
-    _ => '番茄',
+    _ => 'Fanqie',
   };
 }

@@ -118,14 +118,14 @@ class _DetailDirectorySheetState extends State<DetailDirectorySheet> {
                       children: [
                         Expanded(
                           child: Text(
-                            '目录',
+                            '목차',
                             style: Theme.of(context).textTheme.headlineSmall
                                 ?.copyWith(color: palette.ink),
                           ),
                         ),
                         IconButton(
                           key: const Key('detail_directory_close'),
-                          tooltip: '关闭目录',
+                          tooltip: '목차 닫기',
                           onPressed: () => Navigator.pop(context),
                           style: IconButton.styleFrom(
                             backgroundColor: palette.soft,
@@ -137,7 +137,7 @@ class _DetailDirectorySheetState extends State<DetailDirectorySheet> {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '共 ${widget.chapters.length} ${widget.chapterUnit}',
+                      '총 ${widget.chapters.length} ${widget.chapterUnit}',
                       style: TextStyle(color: palette.muted, fontSize: 12),
                     ),
                     const SizedBox(height: 20),
@@ -149,7 +149,7 @@ class _DetailDirectorySheetState extends State<DetailDirectorySheet> {
                       textInputAction: TextInputAction.search,
                       style: TextStyle(color: palette.ink, fontSize: 14),
                       decoration: InputDecoration(
-                        hintText: '搜索章节名称或序号',
+                        hintText: '챕터 이름이나 번호 검색',
                         hintStyle: TextStyle(color: palette.muted),
                         filled: true,
                         fillColor: Theme.of(
@@ -167,7 +167,7 @@ class _DetailDirectorySheetState extends State<DetailDirectorySheet> {
                         suffixIcon: _search.text.isEmpty
                             ? null
                             : IconButton(
-                                tooltip: '清空搜索',
+                                tooltip: '검색 지우기',
                                 onPressed: _clearSearch,
                                 icon: Icon(
                                   LucideIcons.x,
@@ -193,8 +193,8 @@ class _DetailDirectorySheetState extends State<DetailDirectorySheet> {
                         Expanded(
                           child: Text(
                             _search.text.trim().isEmpty
-                                ? '全部章节'
-                                : '找到 ${_visible.length} ${widget.chapterUnit}',
+                                ? '전체 챕터'
+                                : '${_visible.length} ${widget.chapterUnit} 찾음',
                             style: TextStyle(
                               color: palette.muted,
                               fontSize: 12,
@@ -218,7 +218,7 @@ class _DetailDirectorySheetState extends State<DetailDirectorySheet> {
                             size: 16,
                           ),
                           label: Text(
-                            _reversed ? '倒序' : '正序',
+                            _reversed ? '역순' : '정순',
                             style: const TextStyle(fontSize: 12),
                           ),
                         ),
@@ -240,13 +240,13 @@ class _DetailDirectorySheetState extends State<DetailDirectorySheet> {
                       Icon(LucideIcons.search, color: palette.muted, size: 30),
                       const SizedBox(height: 14),
                       Text(
-                        '没有找到匹配章节',
+                        '일치하는 챕터를 찾을 수 없습니다',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: palette.ink, fontSize: 16),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        '换个名称，或输入章节序号',
+                        '다른 이름으로 검색하거나 챕터 번호를 입력하세요',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: palette.muted, fontSize: 12),
                       ),
@@ -255,7 +255,7 @@ class _DetailDirectorySheetState extends State<DetailDirectorySheet> {
                         style: TextButton.styleFrom(
                           foregroundColor: palette.accentText,
                         ),
-                        child: const Text('清空搜索'),
+                        child: const Text('검색 지우기'),
                       ),
                     ],
                   ),

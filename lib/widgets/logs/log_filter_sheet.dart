@@ -10,9 +10,9 @@ class LogFilterSelection {
 }
 
 String logTimeWindowLabel(Duration? window) {
-  if (window == null) return '不限时间';
-  if (window.inMinutes < 60) return '最近 ${window.inMinutes} 分钟';
-  return '最近 ${window.inHours} 小时';
+  if (window == null) return '시간 제한 없음';
+  if (window.inMinutes < 60) return '최근 ${window.inMinutes}분';
+  return '최근 ${window.inHours}시간';
 }
 
 /// 日志筛选面板内容：由 `showHomeSheet` 提供标题、拖拽柄与滚动。
@@ -35,11 +35,11 @@ class _LogFilterSheetState extends State<LogFilterSheet> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _section('日志级别'),
+        _section('로그 수준'),
         const SizedBox(height: 8),
         _levelChips(),
         const SizedBox(height: 20),
-        _section('时间范围'),
+        _section('시간 범위'),
         const SizedBox(height: 8),
         _windowChips(),
         const SizedBox(height: 24),
@@ -52,7 +52,7 @@ class _LogFilterSheetState extends State<LogFilterSheet> {
     spacing: 8,
     runSpacing: 0,
     children: [
-      _chip('全部级别', _level == null, () => setState(() => _level = null)),
+      _chip('모든 수준', _level == null, () => setState(() => _level = null)),
       for (final level in LogLevel.values)
         _chip(
           level.label,
@@ -93,7 +93,7 @@ class _LogFilterSheetState extends State<LogFilterSheet> {
           _level = null;
           _timeWindow = null;
         }),
-        child: const Text('重置'),
+        child: const Text('초기화'),
       ),
       const SizedBox(width: 12),
       Expanded(
@@ -102,7 +102,7 @@ class _LogFilterSheetState extends State<LogFilterSheet> {
             context,
             LogFilterSelection(level: _level, timeWindow: _timeWindow),
           ),
-          child: const Text('应用筛选'),
+          child: const Text('필터 적용'),
         ),
       ),
     ],

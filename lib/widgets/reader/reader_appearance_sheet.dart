@@ -125,7 +125,7 @@ class _ReaderAppearanceSheetState
 
   static const _spacingPresets = <_SpacingPreset>[
     (
-      label: '紧凑',
+      label: '촘촘하게',
       key: 'reader-spacing-compact',
       lineHeight: 1.5,
       paragraphSpacing: 6,
@@ -133,7 +133,7 @@ class _ReaderAppearanceSheetState
       verticalPadding: 8,
     ),
     (
-      label: '标准',
+      label: '표준',
       key: 'reader-spacing-standard',
       lineHeight: 1.8,
       paragraphSpacing: 12,
@@ -141,7 +141,7 @@ class _ReaderAppearanceSheetState
       verticalPadding: 16,
     ),
     (
-      label: '宽松',
+      label: '넓게',
       key: 'reader-spacing-loose',
       lineHeight: 2.1,
       paragraphSpacing: 20,
@@ -238,8 +238,8 @@ class _ReaderAppearanceSheetState
     final preset = _displayPreset;
     return ReaderSettingsSheetFrame(
       preset: preset,
-      title: '阅读设置',
-      closeTooltip: '关闭排版设置',
+      title: '읽기 설정',
+      closeTooltip: '레이아웃 설정 닫기',
       scrollKey: const ValueKey('reader-appearance-scroll'),
       onClose: flushPreferences,
       children: [
@@ -256,7 +256,7 @@ class _ReaderAppearanceSheetState
   }
 
   Widget _brightnessRow() => ReaderSettingsRow(
-    label: '亮度',
+    label: '밝기',
     child: LayoutBuilder(
       builder: (context, constraints) {
         final slider = Slider(
@@ -266,11 +266,11 @@ class _ReaderAppearanceSheetState
           max: 1,
           onChanged: _setBrightness,
           onChangeEnd: (_) => widget.onBrightnessEnd(),
-          semanticFormatterCallback: (level) => '亮度 ${(level * 100).round()}%',
+          semanticFormatterCallback: (level) => '밝기 ${(level * 100).round()}%',
         );
         final follow = FilterChip(
           key: const ValueKey('reader-follow-system'),
-          label: const Text('跟随系统'),
+          label: const Text('시스템 설정 따르기'),
           selected: value.followSystemBrightness,
           onSelected: (_) => _toggleFollowSystem(),
           visualDensity: VisualDensity.compact,
@@ -294,7 +294,7 @@ class _ReaderAppearanceSheetState
   );
 
   Widget _fontSizeRow() => ReaderSettingsRow(
-    label: '字号',
+    label: '글자 크기',
     child: _FontSizeStepper(
       value: value.fontSize,
       onChanged: (size) =>
@@ -303,7 +303,7 @@ class _ReaderAppearanceSheetState
   );
 
   Widget _backgroundRow(ReaderThemePreset preset) => ReaderSettingsRow(
-    label: '背景',
+    label: '배경',
     child: LayoutBuilder(
       builder: (context, constraints) {
         final count = ReaderThemePreset.values.length;
@@ -324,7 +324,7 @@ class _ReaderAppearanceSheetState
   Widget _backgroundLockNotice(ReaderThemePreset preset) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
     child: Text(
-      widget.einkOverride ? '全局墨水屏模式已开启，背景跟随全局设置' : '全局 OLED 纯黑已开启，背景跟随全局设置',
+      widget.einkOverride ? '전체 E-ink 모드가 켜져 있어 배경은 전체 설정을 따릅니다' : '전체 OLED 순흑이 켜져 있어 배경은 전체 설정을 따릅니다',
       style: Theme.of(context).textTheme.bodySmall?.copyWith(
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
@@ -332,7 +332,7 @@ class _ReaderAppearanceSheetState
   );
 
   Widget _spacingRow() => ReaderSettingsRow(
-    label: '间距',
+    label: '간격',
     child: ReaderSettingsChipRow(
       children: [
         for (final option in _spacingPresets)
@@ -372,19 +372,19 @@ class _ReaderAppearanceSheetState
           icon: widget.autoTurnActive
               ? LucideIcons.circle_pause
               : LucideIcons.circle_play,
-          label: widget.autoTurnActive ? '停止自动翻页' : '自动翻页',
+          label: widget.autoTurnActive ? '자동 넘김 중지' : '자동 넘김',
           onTap: _toggleAutoTurn,
         ),
         _actionButton(
           key: const ValueKey('reader-font-picker'),
           icon: LucideIcons.type,
-          label: '字体',
+          label: '글꼴',
           onTap: _openFontPicker,
         ),
         _actionButton(
           key: const ValueKey('reader-more-appearance'),
           icon: LucideIcons.sliders_horizontal,
-          label: '更多设置',
+          label: '더보기 설정',
           trailing: true,
           onTap: _openMore,
         ),
@@ -433,14 +433,14 @@ class _ReaderAppearanceSheetState
     return Semantics(
       selected: selected,
       button: true,
-      label: '${choice.label}阅读背景',
+      label: '${choice.label} 읽기 배경',
       child: SizedBox(
         width: diameter,
         height: diameter,
         child: ChoiceChip(
           key: ValueKey('reader-theme-${choice.name}'),
           label: Text(
-            '阅',
+            '읽',
             style: TextStyle(
               color: choice.textColor,
               fontSize: diameter * 13 / 38,
@@ -515,7 +515,7 @@ class _FontSizeStepper extends StatelessWidget {
       key: const ValueKey('reader-font-size'),
       child: Row(
         children: [
-          end(glyph: 'A−', fontSize: 14, delta: -1, tooltip: '减小字号'),
+          end(glyph: 'A−', fontSize: 14, delta: -1, tooltip: '글자 크기 줄이기'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Text(
@@ -523,7 +523,7 @@ class _FontSizeStepper extends StatelessWidget {
               style: TextStyle(color: preset.accentColor, fontSize: 13),
             ),
           ),
-          end(glyph: 'A+', fontSize: 20, delta: 1, tooltip: '增大字号'),
+          end(glyph: 'A+', fontSize: 20, delta: 1, tooltip: '글자 크기 키우기'),
         ],
       ),
     );

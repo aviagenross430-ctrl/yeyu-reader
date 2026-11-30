@@ -307,7 +307,7 @@ class MediaItem {
           _firstString(bd, ['title', 'name', 'raw_book_name', 'book_name']) ??
           _firstString(item, ['book_name']) ??
           _firstString(item, ['cell_name']) ??
-          '未知',
+          '알 수 없음',
       cover:
           _firstString(item, [
             'series_cover',

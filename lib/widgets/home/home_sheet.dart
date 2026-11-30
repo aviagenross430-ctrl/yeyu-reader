@@ -13,7 +13,7 @@ class HomeSheetFrame extends StatelessWidget {
     super.key,
     required this.title,
     required this.children,
-    this.closeTooltip = '关闭',
+    this.closeTooltip = '끄기',
     this.closeKey,
     this.onClose,
     this.maxHeightFactor = 0.82,
@@ -145,7 +145,7 @@ Future<T?> showHomeSheet<T>({
     shape: const RoundedRectangleBorder(borderRadius: Md3Shape.sheetTop),
     builder: (sheetContext) => HomeSheetFrame(
       title: title,
-      closeTooltip: closeTooltip ?? '关闭',
+      closeTooltip: closeTooltip ?? '끄기',
       maxHeightFactor: maxHeightFactor,
       contentPadding: contentPadding,
       showHandle: false,

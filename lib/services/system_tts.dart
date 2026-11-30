@@ -68,11 +68,11 @@ class SystemTts {
   static Future<void> openSettings() => _call<void>('settings');
 
   static String errorMessage(Object error) => switch (error) {
-    PlatformException(:final message) => message ?? '系统朗读失败，请检查引擎配置',
-    MissingPluginException() => '当前平台不支持系统朗读',
-    TimeoutException() => '朗读响应超时，请重试或更换引擎',
+    PlatformException(:final message) => message ?? '시스템 낭독에 실패했습니다. 엔진 설정을 확인하세요',
+    MissingPluginException() => '현재 플랫폼은 시스템 낭독을 지원하지 않습니다',
+    TimeoutException() => '낭독 응답 시간이 초과되었습니다. 다시 시도하거나 엔진을 바꾸세요',
     StateError(:final message) => message,
-    _ => '无法加载正文或朗读引擎，请重试',
+    _ => '본문 또는 낭독 엔진을 불러올 수 없습니다. 다시 시도하세요',
   };
 }
 
@@ -160,7 +160,7 @@ class SystemTtsBook {
     final chapter = chapters[index];
     final loader = textLoader;
     if (localOnly) {
-      if (loader == null) throw StateError('本地书籍正文不可用');
+      if (loader == null) throw StateError('로컬 책 본문을 사용할 수 없습니다');
       return ChapterContent.fromCacheText(await loader(chapter));
     }
     try {
@@ -178,7 +178,7 @@ class SystemTtsBook {
     if (loader != null) {
       return ChapterContent.fromCacheText(await loader(chapter));
     }
-    if (request?.isCancelled ?? false) throw BackendRequestAborted('已停止朗读');
+    if (request?.isCancelled ?? false) throw BackendRequestAborted('낭독이 중지되었습니다');
     return ApiClient.instance.withCancellation(
       request ?? BackendRequest(),
       () => ApiClient.instance.chapterContent(chapter.itemId),
@@ -334,7 +334,7 @@ class SystemTtsPlayback extends ChangeNotifier with WidgetsBindingObserver {
             const Duration(seconds: 30),
             onTimeout: () {
               request.cancel();
-              throw TimeoutException('正文加载超时');
+              throw TimeoutException('본문 불러오기 시간이 초과되었습니다');
             },
           );
       if (closed || token != _generation) return;
@@ -343,7 +343,7 @@ class SystemTtsPlayback extends ChangeNotifier with WidgetsBindingObserver {
           .whereType<ChapterParagraph>()
           .map((p) => p.text)
           .join('\n');
-      if (_text.trim().isEmpty) throw StateError('本章没有可朗读的文字');
+      if (_text.trim().isEmpty) throw StateError('이 챕터에는 낭독할 글이 없습니다');
       _offset = _safeOffset(_offset.clamp(0, _text.length));
       loading = false;
       if (wantPlay) {
@@ -497,7 +497,7 @@ class SystemTtsPlayback extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     if (value['type'] == 'engine_stopped') {
-      unawaited(_fail(StateError('朗读引擎已停止，请重试')));
+      unawaited(_fail(StateError('낭독 엔진이 중지되었습니다. 다시 시도하세요')));
       return;
     }
     if (value['type'] == 'focus_resume') {
@@ -551,7 +551,7 @@ class SystemTtsPlayback extends ChangeNotifier with WidgetsBindingObserver {
         }
         _schedulePump(_generation);
       case 'error':
-        unawaited(_fail(StateError('引擎朗读失败，请检查音色或网络后重试')));
+        unawaited(_fail(StateError('엔진 낭독에 실패했습니다. 음색이나 네트워크를 확인한 후 다시 시도하세요')));
     }
   }
 
@@ -664,7 +664,7 @@ class SystemTtsPlayback extends ChangeNotifier with WidgetsBindingObserver {
         } else {
           await NativePlayer.startListenForeground(
             title: book.title,
-            episode: '系统朗读 · ${chapter.title}',
+            episode: '시스템 낭독 · ${chapter.title}',
             coverUrl: book.coverUrl,
             playing: wantPlay && !loading && error == null,
             hasPrev: index > 0,

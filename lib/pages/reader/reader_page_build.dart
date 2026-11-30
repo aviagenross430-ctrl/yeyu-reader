@@ -289,7 +289,7 @@ extension _ReaderPageBuild on _ReaderPageState {
                   alignment: Alignment.centerLeft,
                   child: IconButton(
                     key: const ValueKey('reader-back-entry'),
-                    tooltip: '返回书籍',
+                    tooltip: '책으로 돌아가기',
                     icon: const Icon(CupertinoIcons.back),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
@@ -321,7 +321,7 @@ extension _ReaderPageBuild on _ReaderPageState {
                   _chapterEndParagraph() != null)
                 IconButton(
                   key: const ValueKey('reader-toolbar-chapter-comments'),
-                  tooltip: '本章评论',
+                  tooltip: '챕터 댓글',
                   icon: const Icon(CupertinoIcons.chat_bubble),
                   onPressed: () => unawaited(
                     _showIdeas(focusParaIndex: _chapterEndParagraph()),
@@ -333,7 +333,7 @@ extension _ReaderPageBuild on _ReaderPageState {
                   final inShelfNow = inShelf(_shelfEntry);
                   return IconButton(
                     key: const ValueKey('reader-shelf-button'),
-                    tooltip: inShelfNow ? '已在书架' : '加入书架',
+                    tooltip: inShelfNow ? '책장에 있음' : '책장에 추가',
                     icon: Icon(
                       inShelfNow
                           ? CupertinoIcons.bookmark_fill
@@ -346,7 +346,7 @@ extension _ReaderPageBuild on _ReaderPageState {
               ),
               IconButton(
                 key: const ValueKey('reader-collapse-menu'),
-                tooltip: '收起阅读菜单',
+                tooltip: '읽기 메뉴 접기',
                 icon: const Icon(CupertinoIcons.chevron_up),
                 onPressed: _toggleControls,
               ),
@@ -394,7 +394,7 @@ extension _ReaderPageBuild on _ReaderPageState {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            _error ?? '加载失败',
+            _error ?? '불러오기 실패',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: textColor ?? Theme.of(context).colorScheme.error,
@@ -403,7 +403,7 @@ extension _ReaderPageBuild on _ReaderPageState {
           const SizedBox(height: 12),
           OutlinedButton(
             onPressed: () => _load(startAtEnd: _requestedStartAtEnd),
-            child: const Text('重试'),
+            child: const Text('재시도'),
           ),
           // 空版权页和暂不可用章节不应把整本书困在重试页。
           Wrap(
@@ -411,10 +411,10 @@ extension _ReaderPageBuild on _ReaderPageState {
             spacing: 12,
             children: [
               if (_index > 0)
-                TextButton(onPressed: _prev, child: const Text('上一章')),
-              TextButton(onPressed: _showDirectory, child: const Text('目录')),
+                TextButton(onPressed: _prev, child: const Text('이전 챕터')),
+              TextButton(onPressed: _showDirectory, child: const Text('목차')),
               if (_index < widget.chapters.length - 1)
-                TextButton(onPressed: _next, child: const Text('下一章')),
+                TextButton(onPressed: _next, child: const Text('다음 챕터')),
             ],
           ),
         ],

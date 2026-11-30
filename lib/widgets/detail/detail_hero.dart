@@ -112,7 +112,7 @@ class DetailHero extends StatelessWidget {
     final rank = detail?.rankLabel ?? '';
     final latest = lastChapterTitle?.trim() ?? '';
     final updating = detail?.creationStatus == 1 && latest.isNotEmpty
-        ? '更新至 $latest'
+        ? '$latest까지 업데이트'
         : '';
     final tags = detail?.tags ?? const <String>[];
     return [
@@ -265,7 +265,7 @@ class _MetaLine extends StatelessWidget {
       if (name.isNotEmpty)
         canOpen
             ? HomePressable(
-                semanticLabel: '查看 $name 的主页',
+                semanticLabel: '$name의 홈 보기',
                 onTap: onOpenAuthor!,
                 borderRadius: BorderRadius.circular(4),
                 child: Text(
@@ -317,7 +317,7 @@ class _RatingLine extends StatelessWidget {
     if (score.isEmpty && readers.isEmpty) return const SizedBox.shrink();
     final readLabel = readers.isEmpty
         ? ''
-        : (readers.endsWith('在读') ? readers : '$readers人在读');
+        : (readers.endsWith('在读') ? readers : '$readers명 읽는 중');
     return Padding(
       padding: EdgeInsets.zero,
       child: Row(

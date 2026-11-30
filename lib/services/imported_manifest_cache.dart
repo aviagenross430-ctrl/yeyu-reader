@@ -42,7 +42,7 @@ class ImportedManifestCache<T extends Object> {
     final cached = this[id];
     if (cached != null) return cached;
     final loaded = await load();
-    if (loaded == null) throw const FileSystemException('找不到本地书籍');
+    if (loaded == null) throw const FileSystemException('로컬 책을 찾을 수 없습니다');
     this[id] = loaded;
     return loaded;
   }
@@ -74,7 +74,7 @@ ImportedBook? _importedBookFromManifest(
     chapters.add(
       Chapter(
         itemId: id,
-        title: value['title']?.toString() ?? '第${chapters.length + 1}章',
+        title: value['title']?.toString() ?? '제${chapters.length + 1}장',
         volumeName: '',
       ),
     );

@@ -123,7 +123,7 @@ class LibraryBackup {
 
   factory LibraryBackup.decode(Uint8List bytes) {
     if (bytes.length > maxBytes) {
-      throw const FormatException('备份文件超过 16 MB');
+      throw const FormatException('백업 파일이 16 MB를 초과했습니다');
     }
     dynamic raw;
     try {
@@ -131,16 +131,16 @@ class LibraryBackup {
       if (text.startsWith('\uFEFF')) text = text.substring(1);
       raw = jsonDecode(text);
     } on FormatException {
-      throw const FormatException('文件不是有效的 UTF-8 JSON 备份');
+      throw const FormatException('유효한 UTF-8 JSON 백업 파일이 아닙니다');
     }
     return LibraryBackup._fromJson(_map(raw));
   }
 
   factory LibraryBackup._fromJson(Map<String, dynamic> raw) {
     if (raw['format'] != _format || raw['version'] != 1) {
-      throw const FormatException('不是受支持的 FQApp 备份，请使用兼容版本导出的文件');
+      throw const FormatException('지원되는 FQApp 백업이 아닙니다. 호환 버전에서 내보낸 파일을 사용하세요');
     }
-    final createdAt = _integer(raw['createdAt'], '备份时间', 8640000000000000);
+    final createdAt = _integer(raw['createdAt'], '백업 시각', 8640000000000000);
     final shelf = <ShelfRecord>[];
     final shelfKeys = <String>{};
     for (final value in _list(raw['shelf'])) {
@@ -157,25 +157,25 @@ class LibraryBackup {
         source: record['source'] == null
             ? ShelfIdentity.fanqie
             : _source(record['source']),
-        intro: _text(record['intro'], '简介'),
+        intro: _text(record['intro'], '소개'),
         categories: _categories(record['categories']),
         creationStatus: record['creationStatus'] == null
             ? -1
-            : _integer(record['creationStatus'], '连载状态', 2147483647),
+            : _integer(record['creationStatus'], '연재 상태', 2147483647),
         wordNumber: record['wordNumber'] == null
             ? 0
-            : _integer(record['wordNumber'], '字数', 2147483647),
+            : _integer(record['wordNumber'], '글자 수', 2147483647),
         seriesId: common['seriesId'] as String?,
         episodeId: common['episodeId'] as String?,
       );
       if (!shelfKeys.add(ShelfStore.keyOf(item))) {
-        throw const FormatException('备份中有重复的收藏');
+        throw const FormatException('백업에 중복된 즐겨찾기가 있습니다');
       }
       shelf.add(
         ShelfRecord(
           item: item,
           addedAt: DateTime.fromMillisecondsSinceEpoch(
-            _integer(record['addedAt'], '收藏时间', 8640000000000000),
+            _integer(record['addedAt'], '즐겨찾기 시각', 8640000000000000),
           ),
         ),
       );
@@ -186,7 +186,7 @@ class LibraryBackup {
       final record = _map(value);
       final clean = _common(record);
       if (!historyKeys.add('${clean['kind']}:${clean['id']}')) {
-        throw const FormatException('备份中有重复的进度');
+        throw const FormatException('백업에 중복된 진행 기록이 있습니다');
       }
       for (final key in ['bookId', 'chapterId', 'toneId']) {
         if (record[key] != null && record[key] != '') {
@@ -217,20 +217,20 @@ class LibraryBackup {
             ? 10
             : 1e12;
         if (value is! num || !value.isFinite || value < 0 || value > max) {
-          throw FormatException('备份字段 $key 无效');
+          throw FormatException('백업 필드 $key이(가) 유효하지 않습니다');
         }
         clean[key] = value.toDouble();
       }
       if (record['positionUnit'] != null) {
         if (record['positionUnit'] != 'comic-page' ||
             clean['kind'] != 'manga') {
-          throw const FormatException('不支持的漫画进度单位');
+          throw const FormatException('지원되지 않는 만화 진행 단위입니다');
         }
         clean['positionUnit'] = 'comic-page';
       }
       for (final key in ['autoAdvance', 'completed', 'fanqieImported']) {
         if (record[key] == null) continue;
-        if (record[key] is! bool) throw FormatException('备份字段 $key 无效');
+        if (record[key] is! bool) throw FormatException('백업 필드 $key이(가) 유효하지 않습니다');
         clean[key] = record[key];
       }
       history.add(Map.unmodifiable(clean));
@@ -240,13 +240,13 @@ class LibraryBackup {
     for (final value in _list(raw['watched'])) {
       final record = _map(value);
       final id = _id(record['id']);
-      if (watched.containsKey(id)) throw const FormatException('备份中有重复的已看记录');
+      if (watched.containsKey(id)) throw const FormatException('백업에 중복된 시청 기록이 있습니다');
       final episodes = _map(record['episodes']);
       count += episodes.length;
-      if (count > _maxEpisodes) throw const FormatException('已看剧集超过 100000 条');
+      if (count > _maxEpisodes) throw const FormatException('시청한 회차가 100000개를 초과했습니다');
       watched[id] = Map.unmodifiable({
         for (final entry in episodes.entries)
-          _id(entry.key): _integer(entry.value, '已看时间', 8640000000000000),
+          _id(entry.key): _integer(entry.value, '시청 시간', 8640000000000000),
       });
     }
     return LibraryBackup._(
@@ -256,7 +256,7 @@ class LibraryBackup {
       watched: Map.unmodifiable(watched),
       excludedLocalRecords: _integer(
         raw['excludedLocalRecords'] ?? 0,
-        '排除条数',
+        '제외 개수',
         2147483647,
       ),
       groups: _groups(raw['groups']),
@@ -280,7 +280,7 @@ class LibraryBackup {
     // the unknown top-level key, so the version number does not change.
     if (groups.isNotEmpty) payload['groups'] = groups;
     final bytes = Uint8List.fromList(utf8.encode(jsonEncode(payload)));
-    if (bytes.length > maxBytes) throw const FormatException('备份数据超过 16 MB');
+    if (bytes.length > maxBytes) throw const FormatException('백업 데이터가 16 MB를 초과했습니다');
     return bytes;
   }
 
@@ -309,7 +309,7 @@ class LibraryBackup {
   static Map<String, dynamic> _groups(dynamic value) {
     if (value == null) return const {};
     if (value is Map && value.isEmpty) return const {};
-    if (value is! Map) throw const FormatException('分类数据格式有误');
+    if (value is! Map) throw const FormatException('분류 데이터 형식이 올바르지 않습니다');
     final valid = ShelfGroupStore.validateOrganization(value);
     // An explicit but empty organization is the same as no groups (D-B1):
     // never make restore require a ready group store for it.
@@ -322,7 +322,7 @@ class LibraryBackup {
 
   static String _source(dynamic value) {
     if (value is! String || !ShelfIdentity.isValidSource(value)) {
-      throw const FormatException('备份字段 source 无效');
+      throw const FormatException('백업 필드 source가 유효하지 않습니다');
     }
     return value;
   }
@@ -330,7 +330,7 @@ class LibraryBackup {
   static String _text(dynamic value, String label) {
     if (value == null) return '';
     if (value is! String || value.length > 8192) {
-      throw FormatException('备份字段 $label 无效或过长');
+      throw FormatException('백업 필드 $label이(가) 유효하지 않거나 너무 깁니다');
     }
     return value;
   }
@@ -338,12 +338,12 @@ class LibraryBackup {
   static List<String> _categories(dynamic value) {
     if (value == null) return const [];
     if (value is! List || value.length > _maxCategories) {
-      throw const FormatException('备份字段 categories 无效或过多');
+      throw const FormatException('백업 필드 categories가 유효하지 않거나 너무 많습니다');
     }
     final result = <String>[];
     for (final entry in value) {
       if (entry is! String || entry.length > 256) {
-        throw const FormatException('备份字段 categories 无效或过长');
+        throw const FormatException('백업 필드 categories가 유효하지 않거나 너무 깁니다');
       }
       if (entry.isNotEmpty) result.add(entry);
     }
@@ -351,12 +351,12 @@ class LibraryBackup {
   }
 
   static Map<String, dynamic> _common(Map<String, dynamic> raw) {
-    if (!_kinds.contains(raw['kind'])) throw const FormatException('备份含未知作品类型');
+    if (!_kinds.contains(raw['kind'])) throw const FormatException('백업에 알 수 없는 작품 유형이 있습니다');
     final clean = <String, dynamic>{'id': _id(raw['id']), 'kind': raw['kind']};
     for (final key in ['title', 'cover', 'author', 'badge', 'ep']) {
       final value = raw[key] ?? '';
       if (value is! String || value.length > 8192) {
-        throw FormatException('备份字段 $key 无效或过长');
+        throw FormatException('백업 필드 $key이(가) 유효하지 않거나 너무 깁니다');
       }
       clean[key] = key == 'cover' ? _portableCover(value) : value;
     }
@@ -380,26 +380,26 @@ class LibraryBackup {
     if (value is! String ||
         !_idPattern.hasMatch(value) ||
         value.startsWith('local_')) {
-      throw const FormatException('备份含无效作品标识或本地书籍记录');
+      throw const FormatException('백업에 유효하지 않은 작품 식별자 또는 로컬 도서 기록이 있습니다');
     }
     return value;
   }
 
   static int _integer(dynamic value, String label, int max) {
     if (value is! int || value < 0 || value > max) {
-      throw FormatException('备份字段 $label 无效');
+      throw FormatException('백업 필드 $label이(가) 유효하지 않습니다');
     }
     return value;
   }
 
   static Map<String, dynamic> _map(dynamic value) {
-    if (value is! Map<String, dynamic>) throw const FormatException('备份记录格式无效');
+    if (value is! Map<String, dynamic>) throw const FormatException('백업 기록 형식이 유효하지 않습니다');
     return value;
   }
 
   static List<dynamic> _list(dynamic value) {
     if (value is! List || value.length > _maxRecords) {
-      throw const FormatException('备份列表无效或超过 10000 条');
+      throw const FormatException('백업 목록이 유효하지 않거나 10000개를 초과했습니다');
     }
     return value;
   }

@@ -60,7 +60,7 @@ part 'library_shelf_widgets.dart';
 
 /// 顶栏一级 tab 的官方文案（amg.xml 的 SlidingTabLayout；顺序同官方
 /// 书架页：书架 / 历史 / 收藏）。官方还有「圈子」，本地无此功能不设。
-const _tabTitles = ['书架', '浏览历史', '收藏'];
+const _tabTitles = ['책장', '시청 기록', '收藏'];
 
 /// 官方分工：书架 tab 只放书籍类，追剧 / 追漫的视频类只进「收藏」tab
 /// （与短剧页收藏频道同一批 [ShelfStore] 数据）。
@@ -69,9 +69,9 @@ bool _isVideoKind(String kind) => kind == 'video' || kind == 'manju';
 /// 「更多」菜单只保留 fqapp 有数据源的入口。版式已移进视图弹层
 /// （design §1.3 #10），菜单不再承载 switchGrid/switchDouble/switchList。
 enum _MenuAction {
-  importBook('导入图书', CupertinoIcons.arrow_down_doc),
-  cachedBooks('离线缓存', CupertinoIcons.tray_arrow_down),
-  clearHistory('清空历史', CupertinoIcons.trash);
+  importBook('도서 가져오기', CupertinoIcons.arrow_down_doc),
+  cachedBooks('오프라인 캐시', CupertinoIcons.tray_arrow_down),
+  clearHistory('기록 비우기', CupertinoIcons.trash);
 
   const _MenuAction(this.label, this.icon);
 
@@ -251,7 +251,7 @@ mixin _LibraryPageStateBase on State<LibraryPage>, WidgetsBindingObserver {
       // Rebuild the rows: `cached` is folded into each entry at load time.
       _load();
     } catch (error, stack) {
-      AppLog.w('shelf', '离线缓存扫描失败', error: error, stack: stack);
+      AppLog.w('shelf', '오프라인 캐시 검사에 실패했습니다', error: error, stack: stack);
       if (mounted) setState(() => _cacheScanFailed = true);
     }
   }

@@ -63,12 +63,12 @@ class DownloadsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
         val ctx = context
         if (ctx == null) {
-            result.error("no_context", "导出通道未附着到引擎", null)
+            result.error("no_context", "내보내기 채널이 엔진에 연결되지 않았습니다", null)
             return
         }
         val data = bytes
         if (data == null) {
-            result.error("bad_args", "导出内容为空", null)
+            result.error("bad_args", "내보낼 내용이 비어 있습니다", null)
             return
         }
         val fileName = sanitize(call.argument<String>("fileName").orEmpty())
@@ -80,7 +80,7 @@ class DownloadsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             }
             main.post {
                 if (answer == null) {
-                    result.error("write_failed", "无法写入系统下载目录", null)
+                    result.error("write_failed", "시스템 다운로드 폴더에 쓸 수 없습니다", null)
                 } else {
                     result.success(answer)
                 }
@@ -103,10 +103,10 @@ class DownloadsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             val uri: Uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, pending)
-                ?: throw IOException("MediaStore 拒绝了导出条目")
+                ?: throw IOException("MediaStore가 내보내기 항목을 거부했습니다")
             try {
                 val out = resolver.openOutputStream(uri, "w")
-                    ?: throw IOException("无法打开导出目标")
+                    ?: throw IOException("내보내기 대상을 열 수 없습니다")
                 out.use {
                     it.write(bytes)
                     it.flush()

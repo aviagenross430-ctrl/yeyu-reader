@@ -33,7 +33,7 @@ extension _ReaderJoinedContent on _ReaderPageState {
     final loaded = await _chapterText(chapter);
     final content = ChapterContent.fromCacheText(loaded.text);
     if (content.withoutLeadingTitle(chapter.title).isEmpty) {
-      throw ApiException('正文为空');
+      throw ApiException('본문이 비어 있습니다');
     }
     await _replacementStore.load();
     final replacement =

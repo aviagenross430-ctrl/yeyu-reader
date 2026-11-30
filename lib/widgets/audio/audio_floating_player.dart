@@ -346,7 +346,7 @@ class _AudioFloatingPlayerState extends State<AudioFloatingPlayer>
             const SizedBox(width: 2),
             _button(
               key: ValueKey("${widget.keyPrefix}-more"),
-              label: '更多选项',
+              label: '더 많은 옵션',
               width: 26,
               onTap: widget.canMore ? more : null,
               child: Opacity(

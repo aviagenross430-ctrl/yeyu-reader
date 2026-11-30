@@ -278,7 +278,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                     ),
                     if (docked)
                       IconButton(
-                        tooltip: '收起面板',
+                        tooltip: '패널 접기',
                         visualDensity: VisualDensity.compact,
                         onPressed: () => setState(() => _dockCollapsed = true),
                         icon: const Icon(Icons.view_sidebar),
@@ -287,7 +287,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '共 ${c.episodes.length} 集 · ${c.episodeLabel}',
+                  '총 ${c.episodes.length}회 · ${c.episodeLabel}',
                   style: const TextStyle(color: Colors.white60),
                 ),
                 if (c.synopsis.isNotEmpty) ...[
@@ -313,27 +313,27 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
               if (c.onOpenSeriesDetail != null)
                 TextButton(
                   onPressed: c.onOpenSeriesDetail,
-                  child: const Text('作品详情'),
+                  child: const Text('작품 상세'),
                 ),
               if (c.onComments != null)
                 TextButton(
                   onPressed: c.onComments,
-                  child: Text('评论 ${c.commentCount}'),
+                  child: Text('댓글 ${c.commentCount}'),
                 ),
               if (c.onOpenOfflineCache != null)
                 TextButton(
                   onPressed: c.onOpenOfflineCache,
-                  child: const Text('下载'),
+                  child: const Text('다운로드'),
                 ),
               if (c.onOpenListenMode != null)
                 TextButton(
                   onPressed: c.onOpenListenMode,
-                  child: const Text('听剧'),
+                  child: const Text('드라마 듣기'),
                 ),
               if (c.onOpenRelatedSeries != null)
                 TextButton(
                   onPressed: c.onOpenRelatedSeries,
-                  child: const Text('同系列'),
+                  child: const Text('같은 시리즈'),
                 ),
             ],
           ),
@@ -355,7 +355,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                 children: [
                   ActionChip(
                     avatar: const Icon(Icons.my_location, size: 14),
-                    label: const Text('当前集'),
+                    label: const Text('현재 회차'),
                     labelStyle: const TextStyle(fontSize: 12),
                     visualDensity: VisualDensity.compact,
                     materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -564,7 +564,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                 Row(
                                   children: [
                                     IconButton(
-                                      tooltip: '上一集',
+                                      tooltip: '이전 회차',
                                       onPressed: c.currentIndex > 0
                                           ? () => c.onSelectEpisode(
                                               c.currentIndex - 1,
@@ -573,7 +573,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                       icon: const Icon(Icons.skip_previous),
                                     ),
                                     IconButton(
-                                      tooltip: '快退 10 秒',
+                                      tooltip: '10초 뒤로',
                                       onPressed: _ready
                                           ? () => _seek(
                                               position -
@@ -583,7 +583,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                       icon: const Icon(Icons.replay_10),
                                     ),
                                     IconButton(
-                                      tooltip: '播放 / 暂停（空格）',
+                                      tooltip: '재생 / 일시정지 (스페이스)',
                                       onPressed: _ready ? _toggle : null,
                                       icon: Icon(
                                         c.playing
@@ -592,7 +592,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                       ),
                                     ),
                                     IconButton(
-                                      tooltip: '快进 10 秒',
+                                      tooltip: '10초 앞으로',
                                       onPressed: _ready
                                           ? () => _seek(
                                               position +
@@ -602,7 +602,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                       icon: const Icon(Icons.forward_10),
                                     ),
                                     IconButton(
-                                      tooltip: '下一集',
+                                      tooltip: '다음 회차',
                                       onPressed:
                                           c.currentIndex + 1 < c.episodes.length
                                           ? () => c.onSelectEpisode(
@@ -614,7 +614,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                     const Spacer(),
                                     if (c.onToggleDanmaku != null)
                                       IconButton(
-                                        tooltip: '弹幕',
+                                        tooltip: '탄막',
                                         onPressed: c.onToggleDanmaku,
                                         icon: Icon(
                                           c.danmakuEnabled
@@ -624,7 +624,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                       ),
                                     if (c.onDanmakuSettingsChanged != null)
                                       IconButton(
-                                        tooltip: '弹幕设置',
+                                        tooltip: '탄막 설정',
                                         onPressed: () => showDialog<void>(
                                           context: context,
                                           builder: (_) => Dialog(
@@ -642,7 +642,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                         icon: const Icon(Icons.tune),
                                       ),
                                     PopupMenuButton<double>(
-                                      tooltip: '倍速',
+                                      tooltip: '배속',
                                       initialValue: _rate,
                                       onSelected: (v) {
                                         setState(() => _rate = v);
@@ -664,7 +664,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                     if (c.qualityVariants.isNotEmpty &&
                                         c.onQualitySelected != null)
                                       PopupMenuButton<int>(
-                                        tooltip: '清晰度',
+                                        tooltip: '화질',
                                         onSelected: (i) => c.onQualitySelected!(
                                           c.qualityVariants[i],
                                         ),
@@ -683,11 +683,11 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                         ],
                                         child: const Padding(
                                           padding: EdgeInsets.all(8),
-                                          child: Text('清晰度'),
+                                          child: Text('화질'),
                                         ),
                                       ),
                                     IconButton(
-                                      tooltip: '静音',
+                                      tooltip: '음소거',
                                       onPressed: () {
                                         setState(
                                           () => _volume = _volume == 0 ? 1 : 0,
@@ -723,7 +723,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                       icon: const Icon(Icons.playlist_play),
                                     ),
                                     IconButton(
-                                      tooltip: '全屏（F / Esc）',
+                                      tooltip: '전체 화면 (F / Esc)',
                                       onPressed: _full,
                                       icon: Icon(
                                         full
@@ -773,7 +773,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                     // 收起后还能从原位置把面板叫回来。
                                     if (canDock && !docked)
                                       IconButton(
-                                        tooltip: '展开面板',
+                                        tooltip: '패널 펼치기',
                                         onPressed: () {
                                           setState(
                                             () => _dockCollapsed = false,
@@ -791,7 +791,7 @@ class _DesktopVideoChromeState extends State<DesktopVideoChrome> {
                                       ),
                                     if (!canDock)
                                       IconButton(
-                                        tooltip: '选集与作品信息',
+                                        tooltip: '회차 선택 및 작품 정보',
                                         onPressed: _showCatalog,
                                         icon: const Icon(Icons.view_list),
                                       ),

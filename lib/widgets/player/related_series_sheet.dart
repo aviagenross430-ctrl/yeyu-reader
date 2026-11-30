@@ -27,7 +27,7 @@ class RelatedSeriesBlock extends StatefulWidget {
     required this.seriesId,
     this.loader,
     this.onSelected,
-    this.title = '同系列剧',
+    this.title = '같은 시리즈 드라마',
     this.dark = false,
     this.cardExtent,
   });
@@ -133,7 +133,7 @@ class _RelatedSeriesBlockState extends State<RelatedSeriesBlock> {
               style: OutlinedButton.styleFrom(
                 foregroundColor: dark ? Colors.white : palette.accentText,
               ),
-              child: const Text('重试'),
+              child: const Text('재시도'),
             ),
           ],
         ),
@@ -144,7 +144,7 @@ class _RelatedSeriesBlockState extends State<RelatedSeriesBlock> {
         padding: const EdgeInsets.symmetric(vertical: 24),
         child: Center(
           child: Text(
-            '暂无可切换的同系列剧',
+            '전환할 수 있는 같은 시리즈 드라마가 없습니다',
             style: TextStyle(color: _mutedColor(palette)),
           ),
         ),
@@ -240,10 +240,10 @@ class _RelatedSeriesBlockState extends State<RelatedSeriesBlock> {
             ),
             Text(
               item.unavailable
-                  ? '暂不可播放'
+                  ? '지금은 재생할 수 없습니다'
                   : item.episodeCount > 0
-                  ? '共 ${item.episodeCount} 集'
-                  : '查看剧集',
+                  ? '총 ${item.episodeCount}회'
+                  : '회차 보기',
               style: Theme.of(
                 context,
               ).textTheme.bodySmall?.copyWith(color: _mutedColor(palette)),
@@ -273,7 +273,7 @@ class RelatedSeriesSheet extends StatelessWidget {
   static Future<RelatedSeries?> show(BuildContext context, String seriesId) =>
       showHomeSheet<RelatedSeries>(
         context: context,
-        title: '同系列剧',
+        title: '같은 시리즈 드라마',
         children: [RelatedSeriesBlock(seriesId: seriesId, title: '')],
       );
 
@@ -290,7 +290,7 @@ class RelatedSeriesSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => HomeSheetFrame(
-    title: '同系列剧',
+    title: '같은 시리즈 드라마',
     children: [
       RelatedSeriesBlock(seriesId: seriesId, loader: loader, title: ''),
     ],
@@ -315,7 +315,7 @@ class _RelatedSeriesPanel extends StatelessWidget {
       children: [
         // 与选集抽屉/视频设置/弹幕设置同一标题行。
         PlayerSidePanelHeader(
-          title: '同系列剧',
+          title: '같은 시리즈 드라마',
           onClose: () => Navigator.pop(context),
         ),
         Expanded(

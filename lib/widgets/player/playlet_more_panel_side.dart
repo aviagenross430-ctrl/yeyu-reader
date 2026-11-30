@@ -214,7 +214,7 @@ class PlayletMorePanelSide extends StatelessWidget {
       if (onFillScreenChanged != null)
         PlayerSidePanelTile(
           tileKey: 'player-more-fill',
-          label: '画面撑满',
+          label: '화면 가득 채우기',
           icon: 'fill',
           active: fillScreen,
           stateKey: 'player-more-fill-switch',
@@ -223,7 +223,7 @@ class PlayletMorePanelSide extends StatelessWidget {
       if (onDefaultMuteChanged != null)
         PlayerSidePanelTile(
           tileKey: 'player-more-mute',
-          label: '默认静音',
+          label: '기본 음소거',
           icon: 'mute',
           active: defaultMute,
           stateKey: 'player-more-mute-switch',
@@ -232,7 +232,7 @@ class PlayletMorePanelSide extends StatelessWidget {
       if (onToggleDanmaku != null)
         PlayerSidePanelTile(
           tileKey: 'player-more-danmaku',
-          label: '弹幕',
+          label: '탄막',
           icon: 'danmaku',
           active: danmakuEnabled,
           stateKey: 'player-more-danmaku-switch',
@@ -241,26 +241,26 @@ class PlayletMorePanelSide extends StatelessWidget {
       if (onToggleClearScreen != null)
         PlayerSidePanelTile(
           tileKey: 'player-more-clear',
-          label: clearScreen ? '退出清屏' : '清屏播放',
+          label: clearScreen ? '화면 정리 종료' : '화면 정리 재생',
           icon: clearScreen ? 'clear_exit' : 'clear',
           onTap: onToggleClearScreen,
         ),
       if (onOpenListenMode != null)
         PlayerSidePanelTile(
           tileKey: 'player-more-listen',
-          label: '听视频',
+          label: '영상 듣기',
           icon: 'listen',
           onTap: onOpenListenMode,
         ),
       // 离线缓存暂无后端链路，点了关面板并提示——不留静默死入口。
       PlayerSidePanelTile(
         tileKey: 'player-more-download',
-        label: '离线缓存',
+        label: '오프라인 캐시',
         icon: 'download',
         onTap:
             onOpenOfflineCache ??
             () {
-              PlayerToast.show(context, '离线缓存暂未支持');
+              PlayerToast.show(context, '오프라인 캐시는 아직 지원되지 않습니다');
               Navigator.pop(context);
             },
       ),
@@ -269,14 +269,14 @@ class PlayletMorePanelSide extends StatelessWidget {
       if (danmakuSettings)
         PlayerSidePanelRow(
           rowKey: 'player-more-danmaku_settings',
-          label: '弹幕设置',
+          label: '탄막 설정',
           icon: 'danmaku_settings',
           onTap: () => onStep(PlayerSidePanelRoute.danmakuSettings),
         ),
       if (fontScale)
         PlayerSidePanelRow(
           rowKey: 'player-more-font',
-          label: '字体大小',
+          label: '글자 크기',
           icon: 'font',
           value: fontScaleLabel,
           onTap: () => onStep(PlayerSidePanelRoute.fontScale),
@@ -289,7 +289,7 @@ class PlayletMorePanelSide extends StatelessWidget {
         key: const ValueKey('player-more-panel'),
         children: [
           PlayerSidePanelHeader(
-            title: '视频设置',
+            title: '영상 설정',
             onClose: () => Navigator.pop(context),
           ),
           Expanded(

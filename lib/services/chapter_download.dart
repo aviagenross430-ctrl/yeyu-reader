@@ -130,7 +130,7 @@ class ChapterDownload extends ValueNotifier<ChapterDownloadState> {
               ? ChapterContent.fromCacheText(text)
               : ChapterContent.fromPlainText(text, illustrationsChecked: false);
           if (fetched.withoutLeadingTitle(chapter.title).isEmpty) {
-            throw StateError('章节正文为空');
+            throw StateError('챕터 본문이 비어 있습니다');
           }
           // A reader refresh may have completed while the batch was fetching.
           final latest = await cache.read(
@@ -171,15 +171,15 @@ class ChapterDownload extends ValueNotifier<ChapterDownloadState> {
         total: chapters.length,
         incompleteImages: incompleteImages,
         message: incompleteImages == 0
-            ? '缓存完成，可从书架的离线缓存入口继续阅读'
-            : '已保存 $completed/${chapters.length} 章，其中 $incompleteImages 章插图未更新，联网后可重试',
+            ? '캐시가 완료되었습니다. 책장의 오프라인 캐시에서 계속 읽을 수 있습니다'
+            : '$completed/${chapters.length} 챕터를 저장했으며 그중 $incompleteImages 챕터의 삽화는 업데이트되지 않았습니다. 인터넷에 연결한 후 다시 시도할 수 있습니다',
       );
     } catch (_) {
       if (_alive(job)) {
         value = ChapterDownloadState(
           completed: completed,
           total: chapters.length,
-          message: '缓存未完成，已保存 $completed/${chapters.length} 章。检查网络后可重试',
+          message: '캐시가 완료되지 않았으며 $completed/${chapters.length} 챕터를 저장했습니다. 네트워크를 확인한 후 다시 시도할 수 있습니다',
         );
       }
     }
@@ -193,7 +193,7 @@ class ChapterDownload extends ValueNotifier<ChapterDownloadState> {
       completed: state.completed,
       total: state.total,
       incompleteImages: state.incompleteImages,
-      message: '已停止缓存，已保存的章节会保留',
+      message: '캐시를 중단했으며 저장된 챕터는 유지됩니다',
     );
   }
 

@@ -8,7 +8,7 @@ const audioDownloadConnectTimeout = Duration(seconds: 10);
 const audioDownloadReadTimeout = Duration(seconds: 20);
 
 String audioDownloadFailureReason(Exception error) =>
-    error is TimeoutException ? '下载超时' : error.toString();
+    error is TimeoutException ? '다운로드 시간이 초과되었습니다' : error.toString();
 
 bool isRetryableAudioDownloadFailure(String reason) {
   if (reason == '无效的章节或音色' ||
@@ -196,7 +196,7 @@ Future<int> transferDownload({
       source.height < 0 ||
       source.keyHex.length > 128 ||
       DownloadRecord.fromMap(record.toMap()) == null) {
-    throw const DownloadTransferFailure('下载来源或记录无效');
+    throw const DownloadTransferFailure('다운로드 출처 또는 기록이 유효하지 않습니다');
   }
   final oldLength = await files.length(files.part) ?? 0;
   run.check();
@@ -291,13 +291,13 @@ Future<int> transferDownload({
         run.entry = null;
         await files.delete(files.part);
         progress(0, null);
-        throw const DownloadTransferFailure('续传越界');
+        throw const DownloadTransferFailure('이어받기 범위를 벗어났습니다');
       }
       if (response.statusCode != 200 && !validRange) {
-        throw DownloadTransferFailure('下载失败（HTTP ${response.statusCode}）');
+        throw DownloadTransferFailure('다운로드 실패 (HTTP ${response.statusCode})');
       }
       if (encoding != null && encoding.toLowerCase() != 'identity') {
-        throw const DownloadTransferFailure('下载响应编码无效');
+        throw const DownloadTransferFailure('다운로드 응답 인코딩이 유효하지 않습니다');
       }
       final total = validRange ? range.total : response.contentLength;
       if (total <= 0) {
@@ -311,7 +311,7 @@ Future<int> transferDownload({
         await run.sink!.flush();
         await run.closeIO();
         progress(0, null);
-        throw const DownloadTransferFailure('服务器未提供有效的文件总长度');
+        throw const DownloadTransferFailure('서버가 유효한 전체 파일 길이를 제공하지 않았습니다');
       }
       final allowance = validRange ? range.end - range.start + 1 : total;
       final identity = source.identity(
@@ -359,7 +359,7 @@ Future<int> transferDownload({
       await for (final chunk in response.timeout(readTimeout)) {
         run.check();
         if (chunk.length > allowance - responseReceived) {
-          throw const DownloadTransferFailure('下载响应超过声明长度');
+          throw const DownloadTransferFailure('다운로드 응답이 선언된 길이를 초과했습니다');
         }
         responseReceived += chunk.length;
         sincePublish += chunk.length;
@@ -369,7 +369,7 @@ Future<int> transferDownload({
           final previous = await run.prefixReader!.read(compareCount);
           run.check();
           if (previous.length != compareCount) {
-            throw const DownloadTransferFailure('下载半成品在校验期间发生变化');
+            throw const DownloadTransferFailure('검증 중에 다운로드 임시 파일이 변경되었습니다');
           }
           var equal = 0;
           while (equal < compareCount && previous[equal] == chunk[equal]) {
@@ -393,7 +393,7 @@ Future<int> transferDownload({
         }
         final append = chunk.length - appendFrom;
         if (append > total - received) {
-          throw const DownloadTransferFailure('下载文件超过声明总长度');
+          throw const DownloadTransferFailure('다운로드 파일이 선언된 전체 길이를 초과했습니다');
         }
         if (append > 0) {
           await run.sink!.writeFrom(chunk, appendFrom);
@@ -407,14 +407,14 @@ Future<int> transferDownload({
       }
       run.check();
       if (responseReceived != allowance || !installed || received != total) {
-        throw const DownloadTransferFailure('下载不完整');
+        throw const DownloadTransferFailure('다운로드가 불완전합니다');
       }
       await run.sink!.flush();
       run.check();
       await run.closeIO();
       run.check();
       if (await files.length(files.part) != total) {
-        throw const DownloadTransferFailure('下载文件长度发生变化');
+        throw const DownloadTransferFailure('다운로드 파일 길이가 변경되었습니다');
       }
       run.check();
       progress(received, total);

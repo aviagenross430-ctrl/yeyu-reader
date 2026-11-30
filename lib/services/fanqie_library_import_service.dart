@@ -36,7 +36,7 @@ class FanqieLibraryImportService {
   }) async {
     final parser = FanqieLibraryImport();
     void checkCancelled() {
-      if (request.isCancelled) throw BackendRequestAborted('请求已取消');
+      if (request.isCancelled) throw BackendRequestAborted('요청이 취소되었습니다');
     }
 
     if (capture.parts.isEmpty) {
@@ -123,7 +123,7 @@ class FanqieLibraryImportService {
   }
 
   Future<({int shelf, int history})> merge(FanqieImportPreview preview) async {
-    if (!ShelfStore.instance.isReady) throw StateError('书架尚未初始化');
+    if (!ShelfStore.instance.isReady) throw StateError('책장이 아직 초기화되지 않았습니다');
     final history = await LibraryStore.instance.mergeFanqie(preview.records);
     final shelf = await ShelfStore.instance.mergeFanqie([
       for (final record in preview.records)
@@ -131,7 +131,7 @@ class FanqieLibraryImportService {
           item: MediaItem(
             id: record['id'] as String,
             title: (record['title'] as String).isEmpty
-                ? '未知作品'
+                ? '알 수 없는 작품'
                 : record['title'] as String,
             cover: record['cover'] as String,
             author: record['author'] as String,

@@ -70,20 +70,20 @@ class ShelfEmptyState extends StatelessWidget {
   Widget build(BuildContext context) => _archiveNotice(
     context,
     icon: Icons.menu_book,
-    title: '书架暂无书籍',
-    message: '去书城发现海量故事，随时随地畅读',
+    title: '책장에 책이 없습니다',
+    message: '서점에서 수많은 이야기를 발견하고 언제 어디서나 읽어 보세요',
     actions: [
       FilledButton.icon(
         key: const Key('shelf-browse-button'),
         icon: const Icon(Icons.explore),
-        label: const AppText('去书城找书'),
+        label: const AppText('서점에서 책 찾기'),
         onPressed: onBrowse,
       ),
       if (onCachedBooks != null)
         TextButton(
           key: const Key('shelf-cached-books-button'),
           onPressed: onCachedBooks,
-          child: const AppText('查看离线缓存'),
+          child: const AppText('오프라인 캐시 보기'),
         ),
     ],
   );
@@ -110,7 +110,7 @@ class ShelfCollectionEmptyState extends StatelessWidget {
       FilledButton.icon(
         key: const Key('collection-find-drama-button'),
         icon: const Icon(Icons.movie),
-        label: const AppText('找短剧'),
+        label: const AppText('숏드라마 찾기'),
         onPressed: onFindDrama,
       ),
     ],
@@ -148,7 +148,7 @@ class ShelfFilteredEmptyState extends StatelessWidget {
       TextButton(
         key: const Key('shelf-clear-filters'),
         onPressed: onClearFilters,
-        child: const AppText('清除筛选'),
+        child: const AppText('필터 해제'),
       ),
     ],
   );

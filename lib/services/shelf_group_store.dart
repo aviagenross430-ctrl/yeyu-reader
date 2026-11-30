@@ -98,7 +98,7 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
       } on FormatException {
         await _quarantine(box, raw);
       } catch (error, stack) {
-        AppLog.w('shelf_group', '读取书架分类失败，按空处理', error: error, stack: stack);
+        AppLog.w('shelf_group', '책장 분류를 읽지 못해 빈 것으로 처리합니다', error: error, stack: stack);
         await _quarantine(box, raw);
       }
       if (valid != null) _adopt(valid);
@@ -121,7 +121,7 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
       try {
         await box.close();
       } catch (error, stack) {
-        AppLog.w('shelf_group', '关闭分类箱失败', error: error, stack: stack);
+        AppLog.w('shelf_group', '분류 상자를 닫지 못했습니다', error: error, stack: stack);
       }
     }
     await init();
@@ -132,9 +132,9 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
       final stamp = DateTime.now().millisecondsSinceEpoch;
       await box.put('$documentKey.corrupt-$stamp', raw);
       await box.flush();
-      AppLog.w('shelf_group', '分类文档损坏，原文已保留为 $documentKey.corrupt-$stamp');
+      AppLog.w('shelf_group', '분류 문서가 손상되어 원본을 $documentKey.corrupt-$stamp로 보존했습니다');
     } catch (error, stack) {
-      AppLog.w('shelf_group', '分类文档损坏，且副本未能保留', error: error, stack: stack);
+      AppLog.w('shelf_group', '분류 문서가 손상되었고 사본도 보존하지 못했습니다', error: error, stack: stack);
     }
   }
 
@@ -161,14 +161,14 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
   }
 
   String nameOf(String category) {
-    if (category == all) return '全部书籍';
-    if (category == unfiled) return '未分类';
+    if (category == all) return '전체 도서';
+    if (category == unfiled) return '미분류';
     final author = shelfCategoryAuthor(category);
-    if (author != null) return '作者 · $author';
+    if (author != null) return '저자 · $author';
     if (_hasVisibleGroup(category)) {
       return _groups[category]!['name'] as String;
     }
-    return '全部书籍';
+    return '전체 도서';
   }
 
   bool matches(MediaItem item, String category) =>
@@ -201,14 +201,14 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
     return _organize(() async {
       final box = _requireBox();
       if (trimmed.isEmpty || trimmed.length > 30) {
-        throw const FormatException('分类名称需要 1～30 个字');
+        throw const FormatException('분류 이름은 1~30자여야 합니다');
       }
       if (groups.values.contains(trimmed)) {
-        throw const FormatException('已有同名分类');
+        throw const FormatException('같은 이름의 분류가 이미 있습니다');
       }
       if (groups.length >= maxVisibleGroups ||
           _groups.length >= maxGroupRecords) {
-        throw const FormatException('分类记录已满，请合并现有分类');
+        throw const FormatException('분류 기록이 가득 찼습니다. 기존 분류를 합치세요');
       }
       final next = _copyOrganization(exportOrganization());
       final at = _stamp();
@@ -228,12 +228,12 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
     return _organize(() async {
       final box = _requireBox();
       if (!_hasVisibleGroup(id) || trimmed.isEmpty || trimmed.length > 30) {
-        throw const FormatException('分类名称需要 1～30 个字');
+        throw const FormatException('분류 이름은 1~30자여야 합니다');
       }
       if (groups.entries.any(
         (entry) => entry.key != id && entry.value == trimmed,
       )) {
-        throw const FormatException('已有同名分类');
+        throw const FormatException('같은 이름의 분류가 이미 있습니다');
       }
       final next = _copyOrganization(exportOrganization());
       (next['groups'] as Map<String, dynamic>)[id] = {
@@ -269,11 +269,11 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
     return _organize(() async {
       final box = _requireBox();
       if (group != unfiled && !_hasVisibleGroup(group)) {
-        throw const FormatException('请选择有效分类');
+        throw const FormatException('유효한 분류를 선택하세요');
       }
       for (final key in keys) {
         if (ShelfIdentity.parseContentKey(key) == null) {
-          throw const FormatException('作品标识无效');
+          throw const FormatException('작품 식별자가 유효하지 않습니다');
         }
       }
       if (keys.isEmpty) return;
@@ -289,7 +289,7 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
       }
       if (!changed) return;
       if (assignments.length > maxAssignments) {
-        throw const FormatException('分类记录已满，请合并现有分类');
+        throw const FormatException('분류 기록이 가득 찼습니다. 기존 분류를 합치세요');
       }
       await _commit(box, next);
     });
@@ -402,7 +402,7 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
       if (visibleGroups > maxVisibleGroups ||
           nextGroups.length > maxGroupRecords ||
           nextAssignments.length > maxAssignments) {
-        throw const FormatException('分类记录已满，请合并现有分类');
+        throw const FormatException('분류 기록이 가득 찼습니다. 기존 분류를 합치세요');
       }
 
       if (addedGroups == 0 && addedAssignments == 0) {
@@ -435,7 +435,7 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
         input['assignments'] is! Map ||
         (input['groups'] as Map).length > maxGroups ||
         (input['assignments'] as Map).length > maxAssignments) {
-      throw const FormatException('分类数据格式有误');
+      throw const FormatException('분류 데이터 형식이 올바르지 않습니다');
     }
     final result = <String, dynamic>{
       'version': 1,
@@ -456,7 +456,7 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
           value['at'] is! int ||
           (value['at'] as int) < 0 ||
           value.containsKey('deleted') && value['deleted'] is! bool) {
-        throw const FormatException('分类数据格式有误');
+        throw const FormatException('분류 데이터 형식이 올바르지 않습니다');
       }
       groups[key] = {
         'name': (value['name'] as String).trim(),
@@ -477,7 +477,7 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
           !_isAssignmentGroup(value['group'] as String) ||
           value['at'] is! int ||
           (value['at'] as int) < 0) {
-        throw const FormatException('分类书籍格式有误');
+        throw const FormatException('분류 도서 형식이 올바르지 않습니다');
       }
       assignments[key] = {
         'group': value['group'] as String,
@@ -519,7 +519,7 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
 
   Box<dynamic> _requireBox() {
     final box = _box;
-    if (box == null || !box.isOpen) throw StateError('分类尚未初始化');
+    if (box == null || !box.isOpen) throw StateError('분류가 아직 초기화되지 않았습니다');
     return box;
   }
 
@@ -615,7 +615,7 @@ class ShelfGroupStore implements ShelfCategoryMatcher {
           '${random.nextInt(0x100000000).toRadixString(36)}';
       if (!_groups.containsKey(id)) return id;
     }
-    throw const FormatException('分类标识生成失败，请重试');
+    throw const FormatException('분류 식별자 생성에 실패했습니다. 다시 시도하세요');
   }
 
   static Map<String, dynamic> _copyOrganization(Map<String, dynamic> value) => {

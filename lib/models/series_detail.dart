@@ -44,7 +44,7 @@ class CastMember {
   }
 
   /// `张楸梓 饰 林汐`, or just the name when no role is known.
-  String get label => role.isEmpty ? actor : '$actor 饰 $role';
+  String get label => role.isEmpty ? actor : '$actor ($role 역)';
 
   static CastMember? fromRaw(dynamic raw) {
     if (raw is! Map) return null;

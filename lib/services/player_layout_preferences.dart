@@ -8,21 +8,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 enum PlayerLayoutMode {
   immersive(
     storageName: 'immersive',
-    label: '沉浸式',
-    shortLabel: '沉浸式',
-    description: '保持现在的全屏刷剧，不显示下半区面板',
+    label: '몰입형',
+    shortLabel: '몰입형',
+    description: '지금처럼 전체 화면으로 시청하며 아래쪽 패널을 표시하지 않습니다',
   ),
   auto(
     storageName: 'auto',
-    label: '自动适配布局',
-    shortLabel: '自动分屏',
-    description: '宽窗口竖版剧展开侧栏，横版剧优先画面；窄竖屏横版片源上下分栏',
+    label: '자동 레이아웃',
+    shortLabel: '자동 분할 화면',
+    description: '넓은 창에서는 세로형 드라마에 사이드바를 펼치고 가로형 드라마는 화면을 우선하며, 좁은 세로 화면에서 가로형 영상은 위아래로 나눕니다',
   ),
   split(
     storageName: 'split',
-    label: '始终分屏',
-    shortLabel: '始终分屏',
-    description: '竖屏上下分栏，横屏左右分栏',
+    label: '항상 분할 화면',
+    shortLabel: '항상 분할 화면',
+    description: '세로 화면은 위아래로, 가로 화면은 좌우로 나눕니다',
   );
 
   const PlayerLayoutMode({

@@ -303,7 +303,7 @@ class RelatedWork {
       final videos = cell['video_data'];
       if (videos is List) {
         for (final entry in videos) {
-          final work = _work(entry, kind: 'video', label: '改编短剧');
+          final work = _work(entry, kind: 'video', label: '각색 숏드라마');
           if (work != null) works.add(work);
         }
       }

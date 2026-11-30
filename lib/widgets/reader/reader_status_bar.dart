@@ -67,8 +67,8 @@ class ReaderStatusBar extends StatelessWidget {
           children: [
             if (paged && !compact) ...[
               Text(
-                '第 ${chapterIndex + 1} / $chapterCount 章 · '
-                '本章 ${pageIndex == null ? '—' : pageIndex! + 1} / ${pageCount ?? '—'} 页',
+                '제 ${chapterIndex + 1} / $chapterCount 장 · '
+                '이번 챕터 ${pageIndex == null ? '—' : pageIndex! + 1} / ${pageCount ?? '—'} 페이지',
                 key: const ValueKey('reader-page-number'),
                 textAlign: TextAlign.center,
                 style: textStyle,
@@ -104,13 +104,13 @@ class ReaderStatusBar extends StatelessWidget {
               else if (!compact && !paged)
                 Flexible(
                   child: Text(
-                    '${chapterIndex + 1} / $chapterCount 章',
+                    '${chapterIndex + 1} / $chapterCount 장',
                     style: textStyle,
                   ),
                 ),
               Expanded(
                 child: Text(
-                  '全书 ${(progress.clamp(0, 1) * 100).toStringAsFixed(1)}%',
+                  '전체 ${(progress.clamp(0, 1) * 100).toStringAsFixed(1)}%',
                   key: const ValueKey('reader-progress'),
                   textAlign: TextAlign.end,
                   style: textStyle,

@@ -24,7 +24,7 @@ class BandBookmark {
     if (raw is! Map) return null;
     final chapter = raw['chapterIndex'];
     return BandBookmark(
-      name: raw['name']?.toString() ?? '书签',
+      name: raw['name']?.toString() ?? '책갈피',
       chapterIndex: chapter is num ? chapter.toInt() : null,
       offsetInChapter: (raw['offsetInChapter'] as num?)?.toInt() ?? 0,
       time: (raw['time'] as num?)?.toInt() ?? 0,

@@ -224,15 +224,15 @@ class _PlayerSplitPanelState extends State<PlayerSplitPanel> {
     final meta = _meta();
     final actions = <Widget>[
       if (widget.onOpenSeriesDetail != null)
-        _action('作品详情', widget.onOpenSeriesDetail, palette),
+        _action('작품 상세', widget.onOpenSeriesDetail, palette),
       if (widget.onOpenRelatedSeries != null)
-        _action('同系列', widget.onOpenRelatedSeries, palette),
+        _action('같은 시리즈', widget.onOpenRelatedSeries, palette),
       if (widget.onOpenListenMode != null)
-        _action('听剧', widget.onOpenListenMode, palette),
+        _action('드라마 듣기', widget.onOpenListenMode, palette),
       if (widget.onOpenDownload != null)
-        _action('下载', widget.onOpenDownload, palette),
+        _action('다운로드', widget.onOpenDownload, palette),
       if (widget.relateBook != null && widget.onOpenRelateBook != null)
-        _action('原著', widget.onOpenRelateBook, palette),
+        _action('원작', widget.onOpenRelateBook, palette),
     ];
     final content = Padding(
       padding: EdgeInsets.fromLTRB(16, sideBySide ? 8 : 12, 12, 6),
@@ -341,7 +341,7 @@ class _PlayerSplitPanelState extends State<PlayerSplitPanel> {
     }
     if (widget.episodes.isNotEmpty &&
         !widget.episodeLabel.contains('${widget.episodes.length}集')) {
-      parts.add('全${widget.episodes.length}集');
+      parts.add('전 ${widget.episodes.length}회');
     }
     return parts.join(' · ');
   }
@@ -401,11 +401,11 @@ class _PlayerSplitPanelState extends State<PlayerSplitPanel> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            _tabButton('简介', 0, palette),
+            _tabButton('소개', 0, palette),
             _tabButton(
               _shownCommentTotal > 0
-                  ? '评论 ${formatCount(_shownCommentTotal)}'
-                  : '评论',
+                  ? '댓글 ${formatCount(_shownCommentTotal)}'
+                  : '댓글',
               1,
               palette,
             ),
@@ -574,7 +574,7 @@ class _PlayerSplitPanelState extends State<PlayerSplitPanel> {
     final count = widget.episodes.length;
     if (count == 0) return '';
     final current = widget.currentIndex.clamp(0, count - 1) + 1;
-    return '第$current/$count集';
+    return '제 $current/$count회';
   }
 
   /// 行高跟随字号：2x 字号下 14sp 文本约 28 高，固定 34 会溢出。

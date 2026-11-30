@@ -48,7 +48,7 @@ enum SkeletonLayout {
 
 /// Feedback for an existing page being updated, not a substitute for its data.
 class RefreshProgress extends StatelessWidget {
-  const RefreshProgress({super.key, this.label = '正在刷新'});
+  const RefreshProgress({super.key, this.label = '새로고침 중'});
   final String label;
 
   @override
@@ -81,7 +81,7 @@ class LoadingSkeleton extends StatelessWidget {
     super.key,
     required this.layout,
     this.topInset = 0,
-    this.label = '正在加载',
+    this.label = '불러오는 중',
   });
   final SkeletonLayout layout;
   final double topInset;
@@ -348,7 +348,7 @@ class LibrarySkeleton extends StatelessWidget {
   final BookGridDensity gridDensity;
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '正在翻开文库',
+    label: '서재를 펼치는 중',
     liveRegion: true,
     container: true,
     explicitChildNodes: true,
@@ -629,7 +629,7 @@ class SearchSkeleton extends StatelessWidget {
   final String? status;
   @override
   Widget build(BuildContext context) => Semantics(
-    label: status ?? '正在找故事',
+    label: status ?? '이야기를 찾는 중',
     liveRegion: true,
     child: ClipRect(
       child: OverflowBox(
@@ -668,7 +668,7 @@ class BookCollectionSkeleton extends StatelessWidget {
   const BookCollectionSkeleton({
     super.key,
     this.rows = 3,
-    this.label = '正在载入书籍',
+    this.label = '책을 불러오는 중',
     this.grid = false,
     this.gridDensity = const BookGridDensity.auto(),
   });
@@ -733,7 +733,7 @@ class DetailSkeleton extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox(
     height: 310,
     width: double.infinity,
-    child: LoadingSkeleton(layout: SkeletonLayout.detail, label: '正在打开这本书'),
+    child: LoadingSkeleton(layout: SkeletonLayout.detail, label: '이 책을 여는 중'),
   );
 }
 
@@ -743,7 +743,7 @@ class InlineSkeleton extends StatelessWidget {
     super.key,
     this.width = double.infinity,
     this.height = 18,
-    this.label = '正在加载信息',
+    this.label = '정보를 불러오는 중',
   });
   final double width;
   final double height;
@@ -766,13 +766,13 @@ class ReaderSkeleton extends StatelessWidget {
     width: double.infinity,
     child: LoadingSkeleton(
       layout: vertical ? SkeletonLayout.readerVertical : SkeletonLayout.reader,
-      label: '正在加载正文',
+      label: '본문을 불러오는 중',
     ),
   );
 }
 
 class BookRowSkeleton extends StatelessWidget {
-  const BookRowSkeleton({super.key, this.label = '正在载入书籍'});
+  const BookRowSkeleton({super.key, this.label = '책을 불러오는 중'});
   final String label;
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -783,7 +783,7 @@ class BookRowSkeleton extends StatelessWidget {
 }
 
 class BookGridSkeleton extends StatelessWidget {
-  const BookGridSkeleton({super.key, this.label = '正在载入书籍'});
+  const BookGridSkeleton({super.key, this.label = '책을 불러오는 중'});
   final String label;
 
   @override

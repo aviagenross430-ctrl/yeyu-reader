@@ -42,7 +42,7 @@ class AudioAdvanceBanner extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '$seconds 秒后播放下一集',
+                  '$seconds초 후 다음 회차를 재생합니다',
                   key: const Key('audio_advance_countdown'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -50,7 +50,7 @@ class AudioAdvanceBanner extends StatelessWidget {
                 ),
               ),
               Semantics(
-                label: '取消自动播放下一集',
+                label: '다음 회차 자동 재생 취소',
                 button: true,
                 child: TextButton(
                   key: const Key('audio_advance_cancel'),
@@ -65,7 +65,7 @@ class AudioAdvanceBanner extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
-                  child: const Text('取消'),
+                  child: const Text('취소'),
                 ),
               ),
             ],

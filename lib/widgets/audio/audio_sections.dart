@@ -81,7 +81,7 @@ class AudioTopBar extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             child: _HeaderIconButton(
-              tooltip: '收起',
+              tooltip: '접기',
               icon: LucideIcons.chevron_down,
               iconSize: 24,
               height: height,
@@ -93,7 +93,7 @@ class AudioTopBar extends StatelessWidget {
           Align(
             alignment: Alignment.centerRight,
             child: _HeaderIconButton(
-              tooltip: '更多',
+              tooltip: '더보기',
               icon: LucideIcons.ellipsis_vertical,
               iconSize: 22,
               height: height,
@@ -328,7 +328,7 @@ class _AudioBookCardState extends State<AudioBookCard> {
                   height: 35,
                   child: HomePressable(
                     key: const Key('audio_book_bar'),
-                    semanticLabel: '查看目录',
+                    semanticLabel: '목차 보기',
                     onTap: widget.onOpenBook ?? () {},
                     borderRadius: BorderRadius.zero,
                     child: Container(
@@ -364,7 +364,7 @@ class _AudioBookCardState extends State<AudioBookCard> {
                 right: 8,
                 child: HomePressable(
                   key: const Key('audio_cover_switch'),
-                  semanticLabel: '切换音色',
+                  semanticLabel: '음색 전환',
                   onTap: widget.onSwitch ?? () {},
                   borderRadius: Md3Shape.mediumRadius,
                   child: Container(
@@ -415,7 +415,7 @@ class _AudioBookCardState extends State<AudioBookCard> {
           const SizedBox(height: 2),
           HomePressable(
             key: const Key('audio_book_bar'),
-            semanticLabel: '查看目录',
+            semanticLabel: '목차 보기',
             onTap: widget.onOpenBook ?? () {},
             borderRadius: Md3Shape.extraSmallRadius,
             child: SizedBox(
@@ -491,7 +491,7 @@ class _IntroSide extends StatelessWidget {
             right: 6,
             child: HomePressable(
               key: const Key('audio_cover_back'),
-              semanticLabel: '返回封面',
+              semanticLabel: '표지로 돌아가기',
               onTap: onBack,
               borderRadius: Md3Shape.mediumRadius,
               child: Container(
@@ -568,7 +568,7 @@ class AudioExcerpt extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = AudioPageThemeScope.of(context);
     return HomePressable(
-      semanticLabel: '章节试读',
+      semanticLabel: '챕터 미리 읽기',
       onTap: onTap ?? () {},
       borderRadius: Md3Shape.smallRadius,
       child: Padding(
@@ -624,7 +624,7 @@ class AudioRelatedRow extends StatelessWidget {
           final work = works[index];
           return HomePressable(
             key: ValueKey('audio_related_${work.kind}_${work.id}'),
-            semanticLabel: '${work.label}：${work.title}',
+            semanticLabel: '${work.label}: ${work.title}',
             onTap: () => onTap(work),
             borderRadius: Md3Shape.mediumRadius,
             child: Container(
@@ -1030,7 +1030,7 @@ class AudioProgressRow extends StatelessWidget {
       children: [
         _SkipIcon(
           icon: LucideIcons.rotate_ccw,
-          tooltip: '后退15秒',
+          tooltip: '15초 뒤로',
           onTap: onBack15,
         ),
         Expanded(
@@ -1055,7 +1055,7 @@ class AudioProgressRow extends StatelessWidget {
         ),
         _SkipIcon(
           icon: LucideIcons.rotate_cw,
-          tooltip: '前进15秒',
+          tooltip: '15초 앞으로',
           onTap: onForward15,
         ),
       ],
@@ -1104,7 +1104,7 @@ class AudioToneSection extends StatelessWidget {
 
   const AudioToneSection({
     super.key,
-    this.title = '智能朗读',
+    this.title = '스마트 낭독',
     required this.tones,
     required this.selectedId,
     required this.currentChapterTitle,
@@ -1145,7 +1145,7 @@ class AudioToneSection extends StatelessWidget {
           child: _AudioSectionCard(
             height: cardHeight,
             headerKey: const Key('audio-voice'),
-            semanticLabel: '选择音色',
+            semanticLabel: '음색 선택',
             title: title,
             onHeader: onShowVoices,
             body: ordered.isEmpty
@@ -1175,8 +1175,8 @@ class AudioToneSection extends StatelessWidget {
           child: _AudioSectionCard(
             height: cardHeight,
             headerKey: const Key('audio_read_along'),
-            semanticLabel: '边听边读',
-            title: '边听边读',
+            semanticLabel: '들으면서 읽기',
+            title: '들으면서 읽기',
             onHeader: onReadAlong,
             body: _ReadAlongBody(title: currentChapterTitle),
           ),
@@ -1264,7 +1264,7 @@ class _EmptyTones extends StatelessWidget {
       child: Align(
         alignment: Alignment.centerLeft,
         child: Text(
-          '暂无可选音色',
+          '선택할 수 있는 음색이 없습니다',
           style: TextStyle(color: theme.muted, fontSize: 12),
         ),
       ),
@@ -1320,7 +1320,7 @@ class AudioModeSwitch extends StatelessWidget {
         children: [
           _tab(
             key: const Key('audio_mode_tts'),
-            label: '智能朗读',
+            label: '스마트 낭독',
             selected: !realSelected,
             theme: theme,
             onTap: onSelectTts,
@@ -1333,7 +1333,7 @@ class AudioModeSwitch extends StatelessWidget {
           ),
           _tab(
             key: const Key('audio_mode_narrator'),
-            label: '真人讲书',
+            label: '실제 사람 낭독',
             selected: realSelected,
             theme: theme,
             onTap: onSelectNarrator,
@@ -1403,14 +1403,14 @@ class AudioVoiceRow extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 10, 12, 0),
       child: Semantics(
-        label: '选择音色',
+        label: '음색 선택',
         enabled: onTap != null,
         button: true,
         excludeSemantics: true,
         onTap: onTap,
         child: HomePressable(
           key: const Key('audio-voice'),
-          semanticLabel: '选择音色',
+          semanticLabel: '음색 선택',
           onTap: onTap ?? () {},
           borderRadius: Md3Shape.mediumRadius,
           child: Container(
@@ -1433,7 +1433,7 @@ class AudioVoiceRow extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    voiceLabel.isEmpty ? '暂无可选音色' : voiceLabel,
+                    voiceLabel.isEmpty ? '선택할 수 있는 음색이 없습니다' : voiceLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -1443,7 +1443,7 @@ class AudioVoiceRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                Text('声音', style: TextStyle(color: theme.muted, fontSize: 12)),
+                Text('소리', style: TextStyle(color: theme.muted, fontSize: 12)),
                 const SizedBox(width: 2),
                 Icon(LucideIcons.chevron_right, size: 14, color: theme.muted),
               ],
@@ -1487,7 +1487,7 @@ class _AudioIntroCardState extends State<AudioIntroCard> {
   Widget build(BuildContext context) {
     final theme = AudioPageThemeScope.of(context);
     final related = widget.related;
-    final summary = widget.summary.isEmpty ? '暂无简介' : widget.summary;
+    final summary = widget.summary.isEmpty ? '소개가 없습니다' : widget.summary;
     return ColoredBox(
       color: theme.card,
       child: SingleChildScrollView(
@@ -1501,7 +1501,7 @@ class _AudioIntroCardState extends State<AudioIntroCard> {
             Divider(height: 1, color: theme.line.withValues(alpha: 0.7)),
             const SizedBox(height: 10),
             Text(
-              '简介',
+              '소개',
               style: TextStyle(
                 color: theme.muted,
                 fontSize: 12,
@@ -1523,7 +1523,7 @@ class _AudioIntroCardState extends State<AudioIntroCard> {
                 child: Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    _expanded ? '收起' : '展开',
+                    _expanded ? '접기' : '펼치기',
                     style: TextStyle(
                       color: theme.accent,
                       fontSize: 12,
@@ -1536,7 +1536,7 @@ class _AudioIntroCardState extends State<AudioIntroCard> {
               const SizedBox(height: 10),
               HomePressable(
                 key: const Key('audio_intro_related'),
-                semanticLabel: '${related.label}：${related.title}',
+                semanticLabel: '${related.label}: ${related.title}',
                 onTap: () => widget.onOpenRelated?.call(related),
                 borderRadius: Md3Shape.smallRadius,
                 child: Row(

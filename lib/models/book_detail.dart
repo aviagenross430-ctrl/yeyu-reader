@@ -144,9 +144,9 @@ class BookDetail {
   bool get finished => creationStatus == 0;
 
   String get statusLabel => switch (creationStatus) {
-    0 => '完结',
-    1 => '连载中',
-    4 => '停更',
+    0 => '완결',
+    1 => '연재 중',
+    4 => '휴재',
     _ => '',
   };
 
@@ -257,9 +257,9 @@ Map<String, dynamic>? resolveDetailData(Map<String, dynamic> payload) {
 /// `1328318 -> 132.8万字`, `130000000 -> 1.3亿字`.
 String formatWordCount(int words) {
   if (words <= 0) return '';
-  if (words < 10000) return '$words字';
-  if (words < 100000000) return '${_trim(words / 10000)}万字';
-  return '${_trim(words / 100000000)}亿字';
+  if (words < 10000) return '$words자';
+  if (words < 100000000) return '${_trim(words / 10000)}만 자';
+  return '${_trim(words / 100000000)}억 자';
 }
 
 /// Formats a raw counter (`"79528"`) as `7.9万`, `5252634` as `525.3万`,
@@ -271,8 +271,8 @@ String formatCounter(String raw) {
   final value = int.tryParse(text);
   if (value == null) return text;
   if (value < 10000) return '$value';
-  if (value < 100000000) return '${_trim(value / 10000)}万';
-  return '${_trim(value / 100000000)}亿';
+  if (value < 100000000) return '${_trim(value / 10000)}만';
+  return '${_trim(value / 100000000)}억';
 }
 
 /// One decimal place, dropping a trailing `.0` so `31.0万` prints as `31万`.

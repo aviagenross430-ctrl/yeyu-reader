@@ -568,7 +568,7 @@ class _GlassOverlayRoute<T> extends PopupRoute<T>
       ? Colors.transparent
       : Colors.black.withValues(alpha: .16);
   @override
-  String get barrierLabel => '关闭弹层';
+  String get barrierLabel => '팝업 닫기';
 
   @override
   Widget buildPage(
@@ -971,7 +971,7 @@ Future<bool> confirmArchiveAction(
               GlassTextButton(
                 key: cancelKey,
                 onPressed: () => Navigator.pop(sheet, false),
-                child: const AppText('取消'),
+                child: const AppText('취소'),
               ),
             ],
           ),

@@ -28,7 +28,7 @@ class ComicChapterBar extends StatelessWidget {
   final VoidCallback? onNext;
 
   String get _pageLabel =>
-      pageCount == 0 ? '漫画阅读' : '第 ${visiblePage + 1} / $pageCount 页';
+      pageCount == 0 ? '만화 읽기' : '제 ${visiblePage + 1} / $pageCount 페이지';
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +47,7 @@ class ComicChapterBar extends StatelessWidget {
             child: Row(
               children: [
                 ComicChromeButton(
-                  tooltip: '上一章',
+                  tooltip: '이전 챕터',
                   icon: LucideIcons.skip_back,
                   onPressed: onPrevious,
                 ),
@@ -56,7 +56,7 @@ class ComicChapterBar extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '第 ${chapterIndex + 1} / $chapterCount 章',
+                        '제 ${chapterIndex + 1} / $chapterCount 장',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -81,7 +81,7 @@ class ComicChapterBar extends StatelessWidget {
                   ),
                 ),
                 ComicChromeButton(
-                  tooltip: '下一章',
+                  tooltip: '다음 챕터',
                   icon: LucideIcons.skip_forward,
                   onPressed: onNext,
                 ),

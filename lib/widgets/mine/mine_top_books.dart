@@ -42,15 +42,15 @@ class MineTopBooks extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ArchiveSection(
-          title: '读得最多',
+          title: '가장 많이 읽음',
           code: '05 / MOST READ',
-          subtitle: rank.isEmpty ? '' : '累计 ${rank.length} 本',
+          subtitle: rank.isEmpty ? '' : '누적 ${rank.length}권',
         ),
         if (rank.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 16),
             child: AppText(
-              '读过的书会按时长排在这里',
+              '읽은 책이 시간순으로 여기에 표시됩니다',
               style: TextStyle(
                 fontSize: 13,
                 height: 1.4,
@@ -94,7 +94,7 @@ Future<void> showMineRankSheet(
 ) async {
   await showHomeSheet<void>(
     context: context,
-    title: '全部 ${rank.length} 本',
+    title: '전체 ${rank.length}권',
     contentPadding: EdgeInsets.zero,
     children: [
       for (var i = 0; i < rank.length; i++)
@@ -179,8 +179,8 @@ String _meta(Map<String, dynamic> entry) {
   return [
     homeKindLabel(kind),
     if (episode != null)
-      isVideoKind(kind) ? '看到第${episode + 1}集' : '读到第${episode + 1}章',
-    if (time > 0) '最近 ${opened.month}月${opened.day}日',
+      isVideoKind(kind) ? '${episode + 1}회까지 시청' : '제 ${episode + 1} 장까지 읽음',
+    if (time > 0) '최근 ${opened.month}월 ${opened.day}일',
   ].join(' · ');
 }
 

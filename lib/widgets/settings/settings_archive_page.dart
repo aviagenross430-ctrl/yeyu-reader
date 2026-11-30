@@ -43,7 +43,7 @@ class SettingsArchivePage extends StatelessWidget {
         leading: canPop
             ? IconButton(
                 icon: const Icon(Icons.arrow_back),
-                tooltip: '返回',
+                tooltip: '뒤로',
                 onPressed: () => Navigator.maybePop(context),
               )
             : const SizedBox.shrink(),

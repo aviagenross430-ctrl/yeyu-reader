@@ -166,7 +166,7 @@ class ReaderFontLimitException implements Exception {
   const ReaderFontLimitException();
 
   @override
-  String toString() => '已导入字体数量达到上限';
+  String toString() => '가져온 글꼴 수가 한도에 도달했습니다';
 }
 
 /// Each imported file has a content-addressed path, so loaded families can be
@@ -241,7 +241,7 @@ class ReaderFonts {
     final file = File(path);
     final length = await file.length();
     if (length < 12 || length > 32 * 1024 * 1024) {
-      throw const FormatException('字体文件大小不受支持');
+      throw const FormatException('지원되지 않는 글꼴 파일 크기입니다');
     }
     final bytes = await file.readAsBytes();
     final loader = FontLoader(family)

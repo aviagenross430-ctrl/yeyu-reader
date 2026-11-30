@@ -59,9 +59,9 @@ class DanmakuSettings {
   /// `DanmakuLineSpace`：SINGLE(1)/QUARTER(2)/HALF(3)/THREE_QUARTER(4)
   /// 对应屏高占比；SINGLE 官方直接取 1 行。
   static const lineSpaceFactors = [1.0, 0.25, 0.5, 0.75];
-  static const speedLabels = ['慢', '较慢', '适中', '较快', '快'];
-  static const sizeLabels = ['小', '较小', '适中', '较大', '大'];
-  static const lineSpaceLabels = ['单行', '1/4屏', '1/2屏', '3/4屏'];
+  static const speedLabels = ['느림', '약간 느림', '보통', '약간 빠름', '빠름'];
+  static const sizeLabels = ['작게', '약간 작게', '보통', '약간 크게', '크게'];
+  static const lineSpaceLabels = ['한 줄', '1/4 화면', '1/2 화면', '3/4 화면'];
 
   double get speed => speedMultipliers[speedTier.clamp(1, 5) - 1];
   double get fontSize => textSizes[sizeTier.clamp(1, 5) - 1];
@@ -186,7 +186,7 @@ class _PlayletDanmakuSettingsPanelState
             )
           else
             PlayerSidePanelHeader(
-              title: '弹幕设置',
+              title: '탄막 설정',
               onClose: widget.onClose ?? () => Navigator.pop(context),
             ),
           // 横屏面板只有一块屏高（真机约 361dp），64dp 标题 + 六个设置项
@@ -203,7 +203,7 @@ class _PlayletDanmakuSettingsPanelState
                 children: [
                   _sliderRow(
                     key: 'danmaku-settings-opacity',
-                    label: '不透明度',
+                    label: '불투명도',
                     value: opacityProgress.clamp(0, 80).toDouble(),
                     max: 80,
                     label2: '${_settings.alphaPercent}%',
@@ -215,7 +215,7 @@ class _PlayletDanmakuSettingsPanelState
                   ),
                   _sliderRow(
                     key: 'danmaku-settings-speed',
-                    label: '弹幕速度',
+                    label: '탄막 속도',
                     value: (_settings.speedTier - 1).toDouble(),
                     max: 4,
                     divisions: 4,
@@ -226,7 +226,7 @@ class _PlayletDanmakuSettingsPanelState
                   ),
                   _sliderRow(
                     key: 'danmaku-settings-region',
-                    label: '显示区域',
+                    label: '표시 영역',
                     value: _regionValue,
                     max: 3,
                     divisions: 3,
@@ -235,7 +235,7 @@ class _PlayletDanmakuSettingsPanelState
                   ),
                   _sliderRow(
                     key: 'danmaku-settings-size',
-                    label: '字号',
+                    label: '글자 크기',
                     value: (_settings.sizeTier - 1).toDouble(),
                     max: 4,
                     divisions: 4,
@@ -258,7 +258,7 @@ class _PlayletDanmakuSettingsPanelState
                         alignment: Alignment.center,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         width: double.infinity,
-                        child: const Text('恢复默认', style: _labelStyle),
+                        child: const Text('기본값 복원', style: _labelStyle),
                       ),
                     ),
                   ),
@@ -275,7 +275,7 @@ class _PlayletDanmakuSettingsPanelState
       (widget.landscape ? _settings.lineSpaceTier : _settings.lineCount) - 1.0;
   String get _regionLabel => widget.landscape
       ? DanmakuSettings.lineSpaceLabels[_settings.lineSpaceTier - 1]
-      : '${_settings.lineCount}行';
+      : '${_settings.lineCount}줄';
 
   DanmakuSettings _withRegion(int tier) => _settings.copyWith(
     lineCount: widget.landscape ? null : tier,
@@ -296,7 +296,7 @@ class _PlayletDanmakuSettingsPanelState
       padding: const EdgeInsets.fromLTRB(16, 2, 10, 2),
       child: Row(
         children: [
-          const Expanded(child: Text('弹幕背景透明', style: _labelStyle)),
+          const Expanded(child: Text('탄막 배경 투명', style: _labelStyle)),
           Switch(
             key: const ValueKey('danmaku-settings-transparent'),
             value: _settings.transparentBackground,

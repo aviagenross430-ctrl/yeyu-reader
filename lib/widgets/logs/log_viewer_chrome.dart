@@ -8,8 +8,8 @@ import 'log_filter_sheet.dart';
 
 /// 日志来源：应用内环形缓冲，或核心落盘文件。
 enum LogSource {
-  app('应用'),
-  rust('核心');
+  app('적용'),
+  rust('코어');
 
   const LogSource(this.label);
   final String label;
@@ -84,7 +84,7 @@ class LogToolbar extends StatelessWidget {
       onChanged: onQueryChanged,
       style: TextStyle(color: palette.ink, fontSize: 14),
       decoration: InputDecoration(
-        hintText: '搜索标签或内容',
+        hintText: '태그 또는 내용 검색',
         hintStyle: TextStyle(color: palette.searchBarText, fontSize: 14),
         filled: true,
         fillColor: palette.searchBar,
@@ -93,7 +93,7 @@ class LogToolbar extends StatelessWidget {
         suffixIcon: query.isEmpty
             ? null
             : IconButton(
-                tooltip: '清除搜索',
+                tooltip: '검색 지우기',
                 icon: Icon(LucideIcons.x, size: 18, color: palette.muted),
                 onPressed: () {
                   controller.clear();
@@ -109,7 +109,7 @@ class LogToolbar extends StatelessWidget {
 
   Widget _filterButton() {
     return IconButton.filledTonal(
-      tooltip: '筛选日志',
+      tooltip: '로그 필터',
       onPressed: onPickFilters,
       icon: Badge(
         isLabelVisible: _filterCount > 0,
@@ -130,7 +130,7 @@ class LogToolbar extends StatelessWidget {
         const SizedBox(width: 8),
       ],
       HomeChip(
-        label: '播放诊断',
+        label: '재생 진단',
         selected: playerOnly,
         onTap: () => onTogglePlayerOnly(!playerOnly),
       ),
@@ -139,7 +139,7 @@ class LogToolbar extends StatelessWidget {
         HomeChip(
           label: level.label,
           selected: true,
-          semanticLabel: '清除级别筛选',
+          semanticLabel: '수준 필터 해제',
           onTap: onClearLevel,
         ),
       ],
@@ -148,7 +148,7 @@ class LogToolbar extends StatelessWidget {
         HomeChip(
           label: logTimeWindowLabel(window),
           selected: true,
-          semanticLabel: '清除时间筛选',
+          semanticLabel: '시간 필터 해제',
           onTap: onClearTimeWindow,
         ),
       ],
@@ -181,7 +181,7 @@ class LogFollowBar extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                '$count 条${following ? '' : ' · 已暂停'}',
+                '$count건${following ? '' : ' · 일시정지'}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodySmall?.copyWith(
@@ -197,10 +197,10 @@ class LogFollowBar extends StatelessWidget {
               ),
               label: Text(
                 following
-                    ? '实时跟随'
+                    ? '실시간 따라가기'
                     : pendingCount == 0
-                    ? '回到最新'
-                    : '新增 $pendingCount 条',
+                    ? '최신으로 이동'
+                    : '새 항목 $pendingCount건',
               ),
             ),
           ],

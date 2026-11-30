@@ -92,7 +92,7 @@ extension _ReaderPageChapterLoading on _ReaderPageState {
       final text = _chapterCache[chapter.itemId] ?? loaded.text;
       final content = ChapterContent.fromCacheText(text);
       if (content.withoutLeadingTitle(chapter.title).isEmpty) {
-        throw const ApiException('本章暂无可显示正文，可切换下一章或从目录选择其他章节');
+        throw const ApiException('이 챕터에는 표시할 본문이 없습니다. 다음 챕터로 넘기거나 목차에서 다른 챕터를 선택하세요');
       }
       final replacement = await _replaceContent(content, chapter.title);
       if (!mounted || generation != _loadGeneration) return;
@@ -123,7 +123,7 @@ extension _ReaderPageChapterLoading on _ReaderPageState {
         unawaited(EinkRefreshService.instance.requestRefresh());
       }
       if (replacement.error != null) {
-        _showMessage('本章替换失败，已显示原文：${replacement.error}');
+        _showMessage('이 챕터의 치환에 실패하여 원문을 표시합니다: ${replacement.error}');
       }
       unawaited(_prefetchAround(_index));
       unawaited(_loadIdeas(chapter, generation));
@@ -184,7 +184,7 @@ extension _ReaderPageChapterLoading on _ReaderPageState {
           : ChapterContent.fromPlainText(text, illustrationsChecked: true);
     }
     if (content.withoutLeadingTitle(chapter.title).isEmpty) {
-      throw const ApiException('本章暂无可显示正文，可切换下一章或从目录选择其他章节');
+      throw const ApiException('이 챕터에는 표시할 본문이 없습니다. 다음 챕터로 넘기거나 목차에서 다른 챕터를 선택하세요');
     }
     return content.toCacheText();
   }

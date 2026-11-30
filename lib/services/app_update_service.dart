@@ -35,7 +35,7 @@ class AppUpdateService {
   static const List<UpdateMirror> mirrors = [
     UpdateMirror(
       id: 'raw',
-      label: 'GitHub 官方',
+      label: 'GitHub 공식',
       build:
           'https://raw.githubusercontent.com/$repoOwner/$repoName/$repoRef/$filePath',
     ),
@@ -65,7 +65,7 @@ class AppUpdateService {
     ),
     UpdateMirror(
       id: 'moeyy',
-      label: 'Moeyy 加速',
+      label: 'Moeyy 가속',
       build:
           'https://github.moeyy.xyz/https://raw.githubusercontent.com/$repoOwner/$repoName/$repoRef/$filePath',
     ),
@@ -115,11 +115,11 @@ class AppUpdateService {
       body = await _fetcher(mirror.build);
       mirrorLabel = mirror.label;
     }
-    if (body == null) return UpdateCheckResult(error: '全部镜像均不可达', mirror: mirrorLabel);
+    if (body == null) return UpdateCheckResult(error: '모든 미러에 접근할 수 없습니다', mirror: mirrorLabel);
 
     final manifest = UpdateManifest.tryParse(body);
     if (manifest == null) {
-      return UpdateCheckResult(error: 'update.json 解析失败', mirror: mirrorLabel);
+      return UpdateCheckResult(error: 'update.json 분석에 실패했습니다', mirror: mirrorLabel);
     }
     return UpdateCheckResult(
       manifest: manifest,

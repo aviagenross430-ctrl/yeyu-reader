@@ -61,15 +61,15 @@ class AboutPage extends StatelessWidget {
           const _AboutHeading(),
           const SizedBox(height: 16),
           Text(
-            '页屿把小说、短剧、漫剧、漫画和听书聚到一起。'
-            '所有签名与解密都在你的手机本地完成，不依赖第三方服务。',
+            '예위는 소설, 숏드라마, 만화극, 만화, 오디오북을 한곳에 모았습니다.'
+            '모든 서명과 복호화는 휴대폰에서 로컬로 처리되며 외부 서비스에 의존하지 않습니다.',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
               height: 1.7,
             ),
           ),
           const SizedBox(height: 24),
-          const ArchiveSection(title: '应用信息', code: 'FQAPP / ABOUT'),
+          const ArchiveSection(title: '앱 정보', code: 'FQAPP / ABOUT'),
           const SizedBox(height: 14),
           ContentPanel(
             child: Column(
@@ -77,7 +77,7 @@ class AboutPage extends StatelessWidget {
               children: [
                 _InfoRow(
                   icon: LucideIcons.badge_check,
-                  title: '当前版本',
+                  title: '현재 버전',
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -98,7 +98,7 @@ class AboutPage extends StatelessWidget {
                 ),
                 _InfoRow(
                   icon: LucideIcons.user,
-                  title: '作者',
+                  title: '제작자',
                   trailing: Text(
                     'hrk_',
                     style: theme.textTheme.bodyMedium?.copyWith(
@@ -108,27 +108,27 @@ class AboutPage extends StatelessWidget {
                 ),
                 _InfoRow(
                   icon: LucideIcons.square_arrow_out_up_right,
-                  title: '检查更新',
-                  subtitle: '检查新版本与公告（经 update.json）',
+                  title: '업데이트 확인',
+                  subtitle: '새 버전과 공지 확인 (update.json 경유)',
                   onTap: () => checkUpdateNow(context, autoPrompt: false),
                 ),
                 _InfoRow(
                   icon: LucideIcons.scale,
-                  title: '开源许可',
-                  subtitle: 'GPL-3.0 与第三方组件许可',
+                  title: '오픈소스 라이선스',
+                  subtitle: 'GPL-3.0 및 서드파티 구성요소 라이선스',
                   onTap: () => showLicensePage(
                     context: context,
-                    applicationName: '页屿',
+                    applicationName: '예위',
                     applicationVersion: versionText,
                     applicationLegalese:
-                        '页屿基于 GPL-3.0 协议开源，第三方组件遵循其各自的许可协议。'
-                        '上游致谢：Wenku8 Flutter（界面来源与许可文本见 '
-                        'assets/licenses/wenku8）、fqapp、moye 弦电子书。',
+                        '예위는 GPL-3.0 라이선스로 공개된 오픈소스이며, 서드파티 구성요소는 각자의 라이선스를 따릅니다.'
+                        '업스트림 감사: Wenku8 Flutter (UI 출처와 라이선스 문구는 '
+                        'assets/licenses/wenku8 참고), fqapp, moye 弦电子书.',
                   ),
                 ),
                 _InfoRow(
                   icon: LucideIcons.code_xml,
-                  title: '源代码',
+                  title: '소스 코드',
                   subtitle: 'github.com/hrk666666/yeyu-reader',
                   onTap: () => _launchExternalUrl(
                     context,
@@ -137,8 +137,8 @@ class AboutPage extends StatelessWidget {
                 ),
                 _InfoRow(
                   icon: LucideIcons.message_square,
-                  title: '问题反馈',
-                  subtitle: '前往 GitHub Issues 提交',
+                  title: '문제 신고',
+                  subtitle: 'GitHub Issues에서 제출하기',
                   onTap: () => _launchExternalUrl(
                     context,
                     'https://github.com/hrk666666/yeyu-reader/issues',
@@ -148,14 +148,14 @@ class AboutPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
-          const ArchiveSection(title: '开发说明', code: 'CREDITS / ORIGIN'),
+          const ArchiveSection(title: '개발 정보', code: 'CREDITS / ORIGIN'),
           const SizedBox(height: 12),
           Text(
-            '基于 fqapp 1.4.0（GPL-3.0，原作者 ch6vip）二次开发；'
-            '界面排版参考 Wenku8 Flutter；'
-            '手环传书协议移植自 moye 弦电子书（开源）；'
-            '内容数据来自番茄小说官方接口。'
-            '二次开发：hrk_',
+            'fqapp 1.4.0 (GPL-3.0, 원작자 ch6vip)을 바탕으로 2차 개발했습니다.'
+            'UI 레이아웃은 Wenku8 Flutter를 참고했습니다.'
+            '밴드 책 전송 프로토콜은 moye 弦电子书(오픈소스)에서 이식했습니다.'
+            '콘텐츠 데이터는 Fanqie 소설 공식 인터페이스에서 가져옵니다.'
+            '2차 개발: hrk_',
             style: theme.textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
               height: 1.7,
@@ -164,7 +164,7 @@ class AboutPage extends StatelessWidget {
           const SizedBox(height: 24),
           Center(
             child: Text(
-              '仅限个人学习研究使用\n请遵守相关法律法规',
+              '개인 학습·연구 용도로만 사용할 수 있습니다\n관련 법규를 준수해 주세요',
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: scheme.onSurfaceVariant,
@@ -181,7 +181,7 @@ class AboutPage extends StatelessWidget {
   /// 版本行点按：把版本号写进剪贴板，并用 SnackBar 明示已复制。
   static void _copyVersion(BuildContext context) {
     unawaited(Clipboard.setData(const ClipboardData(text: versionText)));
-    md3ShowSnackBar(context, '已复制版本号');
+    md3ShowSnackBar(context, '버전 번호를 복사했습니다');
   }
 }
 
@@ -274,7 +274,7 @@ class _AboutHeading extends StatelessWidget {
     return Column(
       children: [
         AppText(
-          '页屿',
+          '예위',
           textAlign: TextAlign.center,
           style: theme.textTheme.headlineSmall?.copyWith(
             fontWeight: FontWeight.w500,
@@ -284,7 +284,7 @@ class _AboutHeading extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         AppText(
-          '小说 / 短剧 / 漫剧 / 漫画 / 听书聚合客户端',
+          '소설 / 숏드라마 / 만화극 / 만화 / 오디오북 통합 클라이언트',
           textAlign: TextAlign.center,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: scheme.onSurfaceVariant,
@@ -306,6 +306,6 @@ Future<void> _launchExternalUrl(BuildContext context, String url) async {
     // Report launch failures through the same visible fallback.
   }
   if (!launched && context.mounted) {
-    md3ShowSnackBar(context, '无法打开链接');
+    md3ShowSnackBar(context, '링크를 열 수 없습니다');
   }
 }

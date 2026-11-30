@@ -64,12 +64,12 @@ class BandRpkService {
 
   /// 让用户挑一个 rpk。返回 null 表示取消。
   Future<RpkSource?> pick() async {
-    const group = XTypeGroup(label: '手环安装包', extensions: <String>['rpk', 'zip']);
+    const group = XTypeGroup(label: '밴드 설치 패키지', extensions: <String>['rpk', 'zip']);
     final file = await openFile(acceptedTypeGroups: const <XTypeGroup>[group]);
     if (file == null) return null;
     final bytes = await file.readAsBytes();
     if (bytes.isEmpty) {
-      throw const FormatException('这个文件是空的');
+      throw const FormatException('이 파일은 비어 있습니다');
     }
     return RpkSource(name: file.name, bytes: bytes);
   }
@@ -86,9 +86,9 @@ class BandRpkService {
     String? newPackage,
     void Function(String stage)? onStage,
   }) async {
-    onStage?.call('准备签名密钥');
+    onStage?.call('서명 키 준비');
     final identity = await _keys.ensureIdentity();
-    onStage?.call('重新打包并签名');
+    onStage?.call('다시 패키징하고 서명');
     final manifest = inspect(source);
     final target = (newPackage == null || newPackage.isEmpty)
         ? null
@@ -125,12 +125,12 @@ class BandRpkService {
     if (kind == SeedEntryKind.unknown) {
       throw const SeedInjectException(
         SeedInjectError.unsupportedPackage,
-        '这个包里既没有 app.js 也没有 app.jsc，不像是手环快应用包。',
+        '이 패키지에는 app.js도 app.jsc도 없어서 밴드 퀵앱 패키지가 아닌 것 같습니다.',
       );
     }
-    onStage?.call('准备签名密钥');
+    onStage?.call('서명 키 준비');
     final identity = await _keys.ensureIdentity();
-    onStage?.call('生成入口并重签');
+    onStage?.call('진입점 생성 및 재서명');
     final target = (newPackage == null || newPackage.isEmpty) ? null : newPackage;
     final result = await compute(_seedInIsolate, <String, Object?>{
       'bytes': source.bytes,
@@ -184,13 +184,13 @@ class BandRpkService {
         'mime': 'application/octet-stream',
       });
     } on PlatformException catch (error) {
-      throw ExportWriteException(error.message ?? '写入失败');
+      throw ExportWriteException(error.message ?? '쓰기 실패');
     } on MissingPluginException {
-      throw const ExportWriteException('当前平台不支持导出到下载目录');
+      throw const ExportWriteException('현재 플랫폼은 다운로드 폴더로 내보내기를 지원하지 않습니다');
     }
     final path = result?['path'];
     if (path is! String || path.isEmpty) {
-      throw const ExportWriteException('系统未返回保存路径');
+      throw const ExportWriteException('시스템이 저장 경로를 반환하지 않았습니다');
     }
     return ExportTarget(path: path, isPublic: result?['public'] == true);
   }
@@ -267,7 +267,7 @@ Map<String, Object?> _seedInIsolate(Map<String, Object?> args) {
   if (manifestBytes == null) {
     throw const SeedInjectException(
       SeedInjectError.unsupportedPackage,
-      '这个包里没有 manifest.json，不像是手环快应用包',
+      '이 패키지에는 manifest.json이 없어서 밴드 퀵앱 패키지가 아닌 것 같습니다',
     );
   }
   final manifest =

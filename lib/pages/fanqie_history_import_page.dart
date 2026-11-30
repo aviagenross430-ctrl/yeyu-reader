@@ -45,7 +45,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
   BackendRequest? _request;
   bool _error = false;
   bool _loadingLatest = true;
-  String _previewSource = '最近采集';
+  String _previewSource = '최근 수집';
   bool _busy = false;
   String? _message;
   final _previewKey = GlobalKey();
@@ -84,11 +84,11 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
         _error = true;
         _message = switch (error) {
           FormatException() => error.message,
-          BackendRequestAborted() => '读取已取消，未导入本机',
-          MissingPluginException() => '当前环境不支持此操作，请使用 Android 应用',
+          BackendRequestAborted() => '읽기가 취소되어 이 기기에 가져오지 않았습니다',
+          MissingPluginException() => '현재 환경에서는 이 작업을 지원하지 않습니다. Android 앱을 사용하세요',
           // Never display raw platform/network exceptions containing account data.
-          PlatformException() => '登录或文件操作未完成，请重试',
-          _ => '操作未完成，请检查网络后重试。若正在合并，部分记录可能已写入，可重复导入。',
+          PlatformException() => '로그인 또는 파일 작업이 완료되지 않았습니다. 다시 시도하세요',
+          _ => '작업이 완료되지 않았습니다. 네트워크를 확인한 후 다시 시도하세요. 병합 중이었다면 일부 기록이 이미 저장되었을 수 있으며 다시 가져와도 됩니다.',
         };
       });
     } finally {
@@ -121,7 +121,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
   Future<void> _collect() => _run(() async {
     setState(() {
       _libraryPreview = null;
-      _captureProgress = '等待你在官方页面完成登录';
+      _captureProgress = '공식 페이지에서 로그인을 마치기를 기다리는 중';
     });
     final request = BackendRequest();
     _request = request;
@@ -144,7 +144,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
       });
     }
     if (capture == null || capture.sources.isEmpty) {
-      if (mounted) setState(() => _message = '采集已取消，未保存新文件');
+      if (mounted) setState(() => _message = '수집이 취소되어 새 파일이 저장되지 않았습니다');
       return;
     }
     // Keep the in-memory result available for export even if private storage
@@ -153,11 +153,11 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
       final saved = await _collector.save(capture);
       if (mounted) {
         setState(
-          () => _message = saved ? '书架数据已保存，解析后即可预览并导入' : '本机保存未完成，当前数据仍可导出',
+          () => _message = saved ? '책장 데이터가 저장되었습니다. 분석하면 미리 보고 가져올 수 있습니다' : '이 기기에 대한 저장이 완료되지 않았지만 현재 데이터는 내보낼 수 있습니다',
         );
       }
     } on PlatformException {
-      if (mounted) setState(() => _message = '本机保存失败，当前数据仍可导出');
+      if (mounted) setState(() => _message = '이 기기에 대한 저장에 실패했지만 현재 데이터는 내보낼 수 있습니다');
     }
   });
 
@@ -167,9 +167,9 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
     if (!mounted) return;
     setState(() {
       if (preview == null) {
-        _message = '已取消选择';
+        _message = '선택이 취소되었습니다';
       } else {
-        _previewSource = '历史文件';
+        _previewSource = '기록 파일';
         _libraryPreview = FanqieImportPreview(
           [
             for (final record in preview.validated.history)
@@ -200,7 +200,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
     final saved = await _collector.save(capture);
     if (mounted) {
       setState(
-        () => _message = saved ? '补取结果已保存，可导出完整分卷包；未修改本机书架' : '保存未完成，请先导出当前结果',
+        () => _message = saved ? '보충 결과가 저장되었습니다. 전체 분할 패키지를 내보낼 수 있으며, 이 기기의 책장은 수정되지 않았습니다' : '저장이 완료되지 않았습니다. 먼저 현재 결과를 내보내세요',
       );
     }
   });
@@ -217,7 +217,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
     if (mounted) {
       setState(() {
         _libraryPreview = preview;
-        _previewSource = '番茄书架';
+        _previewSource = 'Fanqie 책장';
       });
     }
   });
@@ -230,8 +230,8 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
       setState(() {
         _libraryPreview = null;
         _message =
-            '已合并书架 ${result.shelf} 本、历史 ${result.history} 本；'
-            '保留较新的本机阅读位置。重复导入不会产生重复书籍。';
+            '책장 ${result.shelf}권, 기록 ${result.history}권을 병합했습니다. '
+            '더 최신인 이 기기의 읽기 위치를 유지하며, 다시 가져와도 중복된 책이 생기지 않습니다.';
       });
     }
   });
@@ -249,7 +249,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
 
   Future<void> _logout() => _run(() async {
     await _service.clearSession();
-    if (mounted) setState(() => _message = '已退出本应用中的番茄网页登录，已采集的数据仍保留');
+    if (mounted) setState(() => _message = '앱 내 Fanqie 웹 로그인을 종료했으며, 수집한 데이터는 그대로 유지됩니다');
   });
 
   @override
@@ -268,7 +268,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
     return PopScope(
       canPop: !_busy,
       child: ArchiveFeaturePage(
-        title: '导入番茄书架',
+        title: 'Fanqie 책장 가져오기',
         code: 'MIGRATION / FANQIE',
         canPop: !_busy,
         actions: [_loginActions(enabled)],
@@ -277,15 +277,15 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
           padding: featurePadding(context),
           children: [
             AppText(
-              '书架和进度，一起带回来',
+              '책장과 진행 기록을 함께 가져오세요',
               style: textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 12),
-            AppText('从番茄读取小说，加入本机书架与历史。有章节记录的书，可以接着读。', style: muted),
+            AppText('Fanqie에서 소설을 읽어 와 이 기기의 책장과 기록에 추가합니다. 챕터 기록이 있는 책은 이어서 읽을 수 있습니다.', style: muted),
             const SizedBox(height: 24),
-            const ArchiveSection(title: '选择导入来源', code: 'MIGRATION / SOURCE'),
+            const ArchiveSection(title: '가져올 출처 선택', code: 'MIGRATION / SOURCE'),
             const SizedBox(height: 14),
             ContentPanel(
               child: Column(
@@ -294,12 +294,12 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                   GlassTextButton(
                     key: const ValueKey('fanqie-collect'),
                     onPressed: enabled ? _collect : null,
-                    child: const AppText('从番茄账号读取'),
+                    child: const AppText('Fanqie 계정에서 읽기'),
                   ),
                   GlassTextButton(
                     key: const ValueKey('fanqie-pick'),
                     onPressed: enabled ? _pick : null,
-                    child: const AppText('从历史文件导入'),
+                    child: const AppText('기록 파일에서 가져오기'),
                   ),
                 ],
               ),
@@ -318,7 +318,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                     Semantics(
                       liveRegion: true,
                       child: AppText(
-                        _captureProgress ?? '正在处理，请稍候…',
+                        _captureProgress ?? '처리 중입니다. 잠시만 기다려 주세요…',
                         style: muted,
                       ),
                     ),
@@ -327,7 +327,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                     if (_request != null)
                       GlassTextButton(
                         onPressed: _cancelRead,
-                        child: const AppText('取消读取'),
+                        child: const AppText('읽기 취소'),
                       ),
                   ],
                 ),
@@ -336,7 +336,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
             if (capture != null) ...[
               const SizedBox(height: 28),
               const ArchiveSection(
-                title: '最近一次采集',
+                title: '최근 수집',
                 code: 'MIGRATION / CAPTURED',
               ),
               const SizedBox(height: 14),
@@ -345,19 +345,19 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     AppText(
-                      '${capture.received} 个响应已保存 · 无需重新登录'
-                      '${capture.stopReason.isNotEmpty ? ' · 部分采集' : ''}',
+                      '응답 ${capture.received}개 저장됨 · 다시 로그인할 필요 없음'
+                      '${capture.stopReason.isNotEmpty ? ' · 일부 수집' : ''}',
                       style: muted,
                     ),
                     const SizedBox(height: 14),
                     GlassTextButton(
                       key: const ValueKey('fanqie-use-capture'),
                       onPressed: enabled ? _prepareLibrary : null,
-                      child: const AppText('使用已保存的书架数据'),
+                      child: const AppText('저장된 책장 데이터 사용'),
                     ),
                     ExpansionTile(
                       title: AppText(
-                        '采集详情与文件',
+                        '수집 상세 및 파일',
                         style: textTheme.bodyMedium?.copyWith(
                           color: scheme.onSurfaceVariant,
                         ),
@@ -368,7 +368,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                         if (capture.stopReason.isNotEmpty)
                           FeatureError(capture.stopReason),
                         AppText(
-                          '已保存 ${capture.parts.length} 个分卷，失败 ${capture.failed} 个响应。响应数量不是书籍数量。',
+                          '분할 파일 ${capture.parts.length}개가 저장되었고 응답 ${capture.failed}개가 실패했습니다. 응답 수는 책의 수가 아닙니다.',
                           style: small,
                         ),
                         for (final group in _captureSummary(capture).entries)
@@ -403,7 +403,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                             GlassTextButton(
                               compact: true,
                               onPressed: enabled ? _resumeMetadata : null,
-                              child: const AppText('补齐书籍资料'),
+                              child: const AppText('도서 정보 보충'),
                             ),
                             GlassTextButton(
                               compact: true,
@@ -415,13 +415,13 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                                       if (mounted) {
                                         setState(
                                           () => _message = saved
-                                              ? '原始数据文件已导出'
-                                              : '已取消导出',
+                                              ? '원본 데이터 파일을 내보냈습니다'
+                                              : '내보내기를 취소했습니다',
                                         );
                                       }
                                     })
                                   : null,
-                              child: const AppText('导出原始数据'),
+                              child: const AppText('원본 데이터 내보내기'),
                             ),
                           ],
                         ),
@@ -435,11 +435,11 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
               const SizedBox(height: 28),
               ArchiveSection(
                 key: _previewKey,
-                title: '导入预览 · $_previewSource',
+                title: '가져오기 미리보기 · $_previewSource',
                 code: 'MIGRATION / PREVIEW',
                 subtitle: parsed.records.isEmpty
                     ? ''
-                    : '共 ${parsed.records.length} 本',
+                    : '총 ${parsed.records.length}권',
               ),
               const SizedBox(height: 14),
               ContentPanel(
@@ -450,15 +450,15 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                       children: [
                         _previewCount(context, '小说', parsed.records.length),
                         const SizedBox(width: 14),
-                        _previewCount(context, '章节已定位', parsed.matched),
+                        _previewCount(context, '챕터 위치 확인됨', parsed.matched),
                         const SizedBox(width: 14),
-                        _previewCount(context, '待重试', parsed.unresolved),
+                        _previewCount(context, '재시도 대기', parsed.unresolved),
                       ],
                     ),
                     const SizedBox(height: 14),
-                    AppText('同时加入书架和历史，保留较新的本机阅读位置。', style: muted),
+                    AppText('책장과 기록에 함께 추가하며, 더 최신인 이 기기의 읽기 위치를 유지합니다.', style: muted),
                     const SizedBox(height: 8),
-                    AppText('未取得章节的作品从头开始；已定位的作品从对应章节开头续读。', style: small),
+                    AppText('챕터를 찾지 못한 작품은 처음부터 시작하고, 위치를 찾은 작품은 해당 챕터의 처음부터 이어서 읽습니다.', style: small),
                     const SizedBox(height: 16),
                     for (final record in parsed.records.take(6))
                       Padding(
@@ -473,7 +473,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                                 children: [
                                   AppText(
                                     (record['title'] as String).isEmpty
-                                        ? '未注明书名'
+                                        ? '제목 미표기'
                                         : record['title'] as String,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -485,8 +485,8 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                                   AppText(
                                     record['ep'] as String? ??
                                         (record['chapterId'] == null
-                                            ? '未取得阅读章节'
-                                            : '打开时重新匹配章节'),
+                                            ? '읽은 챕터를 찾지 못함'
+                                            : '열 때 챕터를 다시 매칭'),
                                     style: textTheme.bodySmall?.copyWith(
                                       color: scheme.onSurfaceVariant,
                                     ),
@@ -499,7 +499,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                       ),
                     if (parsed.records.length > 6)
                       AppText(
-                        '仅展示前 6 本，导入包含全部 ${parsed.records.length} 本小说',
+                        '처음 6권만 표시하며, 가져오기에는 소설 ${parsed.records.length}권이 모두 포함됩니다',
                         style: small,
                       ),
                     const SizedBox(height: 8),
@@ -508,7 +508,7 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
                       onPressed: enabled && parsed.records.isNotEmpty
                           ? _mergeLibrary
                           : null,
-                      child: AppText('导入 ${parsed.records.length} 本到书架和历史'),
+                      child: AppText('${parsed.records.length}권을 책장과 기록으로 가져오기'),
                     ),
                   ],
                 ),
@@ -525,8 +525,8 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
             ],
             const SizedBox(height: 24),
             AppText(
-              '只读取番茄数据，不向账号写入。网页登录状态保存在本应用中，可在右上角退出；'
-              '导出文件不含登录凭证。',
+              'Fanqie 데이터만 읽으며 계정에는 쓰지 않습니다. 웹 로그인 상태는 이 앱에 저장되며 오른쪽 위에서 로그아웃할 수 있습니다. '
+              '내보낸 파일에는 로그인 정보가 포함되지 않습니다.',
               style: small,
             ),
           ],
@@ -562,10 +562,10 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
 
   Widget _loginActions(bool enabled) => PopupMenuButton<String>(
     enabled: enabled,
-    tooltip: '登录管理',
+    tooltip: '로그인 관리',
     onSelected: (_) => _logout(),
     itemBuilder: (_) => [
-      const PopupMenuItem(value: 'logout', child: Text('退出网页登录')),
+      const PopupMenuItem(value: 'logout', child: Text('웹 로그인 종료')),
     ],
   );
 
@@ -600,22 +600,22 @@ class _FanqieHistoryImportPageState extends State<FanqieHistoryImportPage> {
 
   Map<String, String> _captureSummary(FanqieLibraryCapture capture) {
     const labels = {
-      'shelf_list': '书架列表',
-      'shelf_info': '书架完整信息',
-      'history': '阅读历史',
-      'progress_list': '进度列表',
-      'progress_batch': '按作品查询进度',
-      'folder_list': '文件夹列表',
-      'folder_detail': '文件夹内容',
-      'topping': '置顶信息',
-      'tabs': '书架标签',
-      'book_detail': '书籍详情',
+      'shelf_list': '책장 목록',
+      'shelf_info': '책장 전체 정보',
+      'history': '읽기 기록',
+      'progress_list': '진행 목록',
+      'progress_batch': '작품별 진행 조회',
+      'folder_list': '폴더 목록',
+      'folder_detail': '폴더 내용',
+      'topping': '상단 고정 정보',
+      'tabs': '책장 태그',
+      'book_detail': '도서 상세',
     };
     return {
       for (final entry in labels.entries)
         entry.value: [
           for (final status in ['received', 'failed', 'incomplete'])
-            '${{'received': '收到', 'failed': '失败', 'incomplete': '分页未完成'}[status]} '
+            '${{'received': '수신', 'failed': '실패', 'incomplete': '페이지 나누기가 완료되지 않았습니다'}[status]} '
                 '${capture.sources.where((s) => s['resource'] == entry.key && s['status'] == status).length}',
         ].join(' / '),
     };

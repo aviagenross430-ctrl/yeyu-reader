@@ -33,7 +33,7 @@ class ReaderPlayerPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = playing ? '暂停播放' : '继续播放';
+    final label = playing ? '재생 일시정지' : '재생 계속';
     // 页脚位（weak）以前是无底 + 半透明深字，在正文上常常糊成一片、看起来
     // 像「没有背景」。统一给胶囊实底，弱态也用实色字，深底上才读得清。
     final foreground = preset.playerText;
@@ -259,7 +259,7 @@ class _ReaderPlayerPillHostState extends State<ReaderPlayerPillHost> {
     if (!AudioPlaybackScope.togglePlayback(context, widget.bookId)) {
       ScaffoldMessenger.maybeOf(
         context,
-      )?.showSnackBar(const SnackBar(content: Text('当前播放尚未就绪，请稍后重试')));
+      )?.showSnackBar(const SnackBar(content: Text('현재 재생이 아직 준비되지 않았습니다. 잠시 후 다시 시도하세요')));
     }
   }
 

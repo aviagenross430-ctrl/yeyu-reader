@@ -119,7 +119,7 @@ class _BandSeedPageState extends State<BandSeedPage> {
     final source = _source;
     if (source == null) return;
     if (_selected.isEmpty) {
-      _toast('先选至少一本书');
+      _toast('먼저 책을 한 권 이상 선택하세요');
       return;
     }
     final target = _rename ? _packageController.text.trim() : null;
@@ -135,7 +135,7 @@ class _BandSeedPageState extends State<BandSeedPage> {
       _error = null;
       _packageError = null;
       _artifact = null;
-      _stage = '读取书稿';
+      _stage = '원고 읽기';
     });
     try {
       final chosen = _books.where((b) => _selected.contains(b.id)).toList();
@@ -143,7 +143,7 @@ class _BandSeedPageState extends State<BandSeedPage> {
       for (var i = 0; i < chosen.length; i++) {
         final book = chosen[i];
         if (mounted) {
-          setState(() => _stage = '读取《${book.title}》(${i + 1}/${chosen.length})');
+          setState(() => _stage = '《${book.title}》 읽는 중 (${i + 1}/${chosen.length})');
         }
         final chapters = <SeedSourceChapter>[];
         for (final chapter in book.chapters) {
@@ -201,7 +201,7 @@ class _BandSeedPageState extends State<BandSeedPage> {
     try {
       final target = await _service.saveToDownloads(artifact);
       if (!mounted) return;
-      _toast('已存到${_describe(target)}');
+      _toast('${_describe(target)}에 저장했습니다');
     } on ExportWriteException catch (error) {
       if (!mounted) return;
       _toast(error.message);
@@ -213,11 +213,11 @@ class _BandSeedPageState extends State<BandSeedPage> {
     if (artifact == null) return;
     final ok = await _service.shareFile(artifact);
     if (!mounted || ok) return;
-    _toast('没有可用的分享目标');
+    _toast('사용할 수 있는 공유 대상이 없습니다');
   }
 
   String _describe(ExportTarget target) =>
-      target.isPublic ? '下载目录：${target.path}' : target.path;
+      target.isPublic ? '다운로드 폴더: ${target.path}' : target.path;
 
   void _toast(String message) {
     if (!mounted) return;
@@ -231,7 +231,7 @@ class _BandSeedPageState extends State<BandSeedPage> {
     final theme = Theme.of(context);
     final manifest = _manifest;
     return Scaffold(
-      appBar: AppBar(title: const Text('内置书安装包')),
+      appBar: AppBar(title: const Text('내장 도서 설치 패키지')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
         children: <Widget>[
@@ -243,9 +243,9 @@ class _BandSeedPageState extends State<BandSeedPage> {
             _notice(
               theme,
               Icons.swap_horiz,
-              '入口是编译后的 app.jsc',
-              '没关系：出包时会把 app.jsc 换成带书数据的明文入口，页面字节码原样保留，'
-              '书架、阅读、设置都不变。',
+              '진입점은 컴파일된 app.jsc입니다',
+              '괜찮습니다. 패키지를 만들 때 app.jsc를 도서 데이터가 들어간 평문 진입점으로 바꾸고 페이지 바이트코드는 그대로 두므로,'
+              '책장, 읽기, 설정은 모두 그대로입니다.',
             ),
           ],
           const SizedBox(height: 12),
@@ -265,12 +265,12 @@ class _BandSeedPageState extends State<BandSeedPage> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.playlist_add_check),
-              label: Text(_busy ? (_stage ?? '处理中') : '生成内置书安装包'),
+              label: Text(_busy ? (_stage ?? '처리 중') : '내장 도서 설치 패키지 만들기'),
             ),
           ],
           if (_error != null) ...<Widget>[
             const SizedBox(height: 12),
-            _notice(theme, Icons.error_outline, '没能生成', _error!),
+            _notice(theme, Icons.error_outline, '생성하지 못했습니다', _error!),
           ],
           if (_artifact != null) ...<Widget>[
             const SizedBox(height: 12),
@@ -290,17 +290,17 @@ class _BandSeedPageState extends State<BandSeedPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text('装完打开就有书', style: theme.textTheme.titleMedium),
+            Text('설치 후 열면 바로 책이 있습니다', style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
-              '把本地书打进手环安装包，表上装好后首次打开自动写入，'
-              '不需要再连手机传书。已存在的书不会被覆盖。',
+              '로컬 책을 밴드 설치 패키지에 넣으면 설치 후 처음 열 때 자동으로 기록되므로,'
+              '다시 휴대폰에서 책을 전송할 필요가 없습니다. 이미 있는 책은 덮어쓰지 않습니다.',
               style: theme.textTheme.bodyMedium,
             ),
             const SizedBox(height: 8),
             Text(
-              '官方包也能塞：入口换成内置书入口，页面不变。'
-              '代价是没有传书通道，书只能靠重新出包装。建议一包不超过 14 万字，再多会吃紧手环内存。',
+              '공식 패키지에도 넣을 수 있습니다. 진입점을 내장 도서 진입점으로 바꾸며 페이지는 그대로입니다.'
+              '대신 책 전송 경로가 없어서 책은 패키지를 다시 만들어 설치해야만 바꿀 수 있습니다. 패키지 하나당 14만 자 이내를 권장하며, 더 많으면 밴드 메모리가 부족해집니다.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -320,15 +320,15 @@ class _BandSeedPageState extends State<BandSeedPage> {
         children: <Widget>[
           ListTile(
             leading: const Icon(Icons.folder_zip_outlined),
-            title: Text(source?.name ?? '还没有选择基座包'),
+            title: Text(source?.name ?? '기본 패키지를 아직 선택하지 않았습니다'),
             subtitle: Text(
               source == null
-                  ? '选择手环端 rpk（官方包也可以）'
-                  : '入口：${_entryKind == SeedEntryKind.plainJs ? 'app.js 明文' : 'app.jsc 字节码'}，出包时替换',
+                  ? '밴드용 rpk 선택 (공식 패키지도 가능)'
+                  : '진입점: ${_entryKind == SeedEntryKind.plainJs ? 'app.js 평문' : 'app.jsc 바이트코드'}, 패키지 생성 시 교체',
             ),
             trailing: TextButton(
               onPressed: _busy ? null : _pick,
-              child: Text(source == null ? '选择' : '换一个'),
+              child: Text(source == null ? '선택' : '바꾸기'),
             ),
           ),
         ],
@@ -348,14 +348,14 @@ class _BandSeedPageState extends State<BandSeedPage> {
       );
     }
     if (_booksError != null) {
-      return _notice(theme, Icons.error_outline, '读不到本地书', _booksError!);
+      return _notice(theme, Icons.error_outline, '로컬 책을 읽을 수 없습니다', _booksError!);
     }
     if (_books.isEmpty) {
       return _notice(
         theme,
         Icons.library_books_outlined,
-        '书架里还没有本地书',
-        '内置书只打包本地导入的书（TXT / EPUB）。先从书架导入，再回来做安装包。',
+        '책장에 로컬 책이 아직 없습니다',
+        '내장 도서는 로컬에서 가져온 책(TXT / EPUB)만 패키지에 넣습니다. 먼저 책장에서 가져온 뒤 돌아와서 설치 패키지를 만드세요.',
       );
     }
     final chapters = _selected
@@ -368,10 +368,10 @@ class _BandSeedPageState extends State<BandSeedPage> {
         children: <Widget>[
           ListTile(
             leading: const Icon(Icons.library_books_outlined),
-            title: const Text('选择要打进包里的书'),
+            title: const Text('패키지에 넣을 책 선택'),
             subtitle: Text(_selected.isEmpty
-                ? '共 ${_books.length} 本可选'
-                : '已选 ${_selected.length} 本 / $chapters 章'),
+                ? '선택 가능 ${_books.length}권'
+                : '${_selected.length}권 선택 / $chapters 챕터'),
           ),
           for (final book in _books)
             CheckboxListTile(
@@ -381,7 +381,7 @@ class _BandSeedPageState extends State<BandSeedPage> {
                   : (value) => _toggle(book.id, value ?? false),
               title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
               subtitle: Text(
-                '${book.author.isEmpty ? '佚名' : book.author} · ${book.chapters.length} 章',
+                '${book.author.isEmpty ? '작자 미상' : book.author} · ${book.chapters.length} 챕터',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -403,8 +403,8 @@ class _BandSeedPageState extends State<BandSeedPage> {
             onChanged: _busy
                 ? null
                 : (value) => setState(() => _rename = value),
-            title: const Text('改包名，与原版共存'),
-            subtitle: const Text('不改就只能顶掉手环上的原版页屿'),
+            title: const Text('패키지명 변경으로 원본과 공존'),
+            subtitle: const Text('변경하지 않으면 밴드의 원본 예위를 덮어쓰게 됩니다'),
           ),
           if (_rename)
             Padding(
@@ -413,9 +413,9 @@ class _BandSeedPageState extends State<BandSeedPage> {
                 controller: _packageController,
                 enabled: !_busy,
                 decoration: InputDecoration(
-                  labelText: '包名',
+                  labelText: '패키지명',
                   errorText: _packageError,
-                  helperText: '默认在原包名后加 .seed',
+                  helperText: '기본값은 원본 패키지명 뒤에 .seed를 붙입니다',
                 ),
                 onChanged: (value) {
                   final problem = validatePackageName(value.trim());
@@ -442,14 +442,14 @@ class _BandSeedPageState extends State<BandSeedPage> {
                 Icon(Icons.check_circle_outline, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('打包完成', style: theme.textTheme.titleMedium),
+                  child: Text('패키징 완료', style: theme.textTheme.titleMedium),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            _row(theme, '文件', artifact.fileName),
-            _row(theme, '大小', _formatSize(artifact.sizeBytes)),
-            _row(theme, '包名', artifact.renamed
+            _row(theme, '파일', artifact.fileName),
+            _row(theme, '크기', _formatSize(artifact.sizeBytes)),
+            _row(theme, '패키지명', artifact.renamed
                 ? '${artifact.oldPackage} → ${artifact.newPackage}'
                 : artifact.newPackage),
             const SizedBox(height: 12),
@@ -459,7 +459,7 @@ class _BandSeedPageState extends State<BandSeedPage> {
                   child: FilledButton.tonalIcon(
                     onPressed: _save,
                     icon: const Icon(Icons.download_outlined),
-                    label: const Text('存到下载'),
+                    label: const Text('다운로드에 저장'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -467,7 +467,7 @@ class _BandSeedPageState extends State<BandSeedPage> {
                   child: OutlinedButton.icon(
                     onPressed: _share,
                     icon: const Icon(Icons.ios_share),
-                    label: const Text('分享'),
+                    label: const Text('공유'),
                   ),
                 ),
               ],

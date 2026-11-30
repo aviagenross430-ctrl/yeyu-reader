@@ -8,7 +8,7 @@ class DesktopChapterSidebar extends StatefulWidget {
     required this.currentIndex,
     required this.onSelected,
     this.width = 248,
-    this.chapterUnit = '章',
+    this.chapterUnit = '장',
   });
   final double width;
   final String chapterUnit;
@@ -37,7 +37,7 @@ class _DesktopChapterSidebarState extends State<DesktopChapterSidebar> {
               padding: const EdgeInsets.all(16),
               child: TextField(
                 decoration: const InputDecoration(
-                  hintText: '搜索目录',
+                  hintText: '목차 검색',
                   prefixIcon: Icon(Icons.search),
                   isDense: true,
                 ),
@@ -46,7 +46,7 @@ class _DesktopChapterSidebarState extends State<DesktopChapterSidebar> {
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: Text('共 ${widget.chapters.length} ${widget.chapterUnit}'),
+              child: Text('총 ${widget.chapters.length} ${widget.chapterUnit}'),
             ),
             Expanded(
               child: ListView.builder(

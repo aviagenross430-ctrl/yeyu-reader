@@ -361,10 +361,10 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
     // 由数据驱动显隐，见 res/layout/cjs.xml:11 与 SeriesCommentView.java:479-491）。
     if (series.commentCount > 0) _commentCount = series.commentCount;
     final status = switch (series.status) {
-      1 => '已完结',
-      0 => '连载中',
-      3 => '今日更新',
-      4 => '断更',
+      1 => '완결',
+      0 => '연재 중',
+      3 => '오늘 업데이트',
+      4 => '휴재',
       _ => null,
     };
     final book = series.originalBook;
@@ -1817,7 +1817,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
       onQualitySelected: widget.shortSeries
           ? (variant) {
               // 官方 `bgw`：切换的 Toast 立即出，不等换流完成。
-              PlayerToast.show(context, '清晰度已成功切换至${variant.name}');
+              PlayerToast.show(context, '화질이 ${variant.name}(으)로 변경되었습니다');
               unawaited(_switchVariant(variant));
             }
           : null,
@@ -1994,7 +1994,7 @@ class _PlayerPageState extends State<PlayerPage> with WidgetsBindingObserver {
         if (_error == null && (waiting || _player!.buffering))
           PlayerLoadingFeedback(
             key: ValueKey('player-loading-$generation'),
-            label: waiting ? '正在加载第 ${_index + 1} 集' : null,
+            label: waiting ? '제 ${_index + 1} 회 불러오는 중' : null,
             onRetry: retry,
           ),
       ],

@@ -140,7 +140,7 @@ class PlayletMorePanelLight extends StatelessWidget {
                         context,
                         key: 'player-more-light-rate',
                         icon: 'more_rate',
-                        label: '倍速',
+                        label: '배속',
                         trailing: rateLabel,
                         onTap: () {
                           Navigator.pop(context);
@@ -160,7 +160,7 @@ class PlayletMorePanelLight extends StatelessWidget {
                             ),
                           ),
                         ),
-                        label: '清晰度',
+                        label: '화질',
                         trailing: qualityLabel,
                         onTap: () {
                           Navigator.pop(context);
@@ -173,7 +173,7 @@ class PlayletMorePanelLight extends StatelessWidget {
                         context,
                         key: 'player-more-light-clear',
                         icon: 'more_clear',
-                        label: clearScreen ? '退出清屏' : '清屏播放',
+                        label: clearScreen ? '화면 정리 종료' : '화면 정리 재생',
                         onTap: () {
                           onToggleClearScreen!();
                           Navigator.pop(context);
@@ -184,7 +184,7 @@ class PlayletMorePanelLight extends StatelessWidget {
                         context,
                         key: 'player-more-light-download',
                         icon: 'more_download',
-                        label: '离线缓存',
+                        label: '오프라인 캐시',
                         onTap: () {
                           Navigator.pop(context);
                           onOpenOfflineCache!();
@@ -195,7 +195,7 @@ class PlayletMorePanelLight extends StatelessWidget {
                         context,
                         key: 'player-more-light-download',
                         icon: 'more_download',
-                        label: '离线缓存',
+                        label: '오프라인 캐시',
                       ),
                   ]),
                   const SizedBox(height: 10),
@@ -205,7 +205,7 @@ class PlayletMorePanelLight extends StatelessWidget {
                         context,
                         key: 'player-more-light-listen',
                         icon: 'more_listen',
-                        label: '听视频',
+                        label: '영상 듣기',
                         onTap: () {
                           Navigator.pop(context);
                           onOpenListenMode!();
@@ -215,7 +215,7 @@ class PlayletMorePanelLight extends StatelessWidget {
                       _SwitchRow(
                         rowKey: 'player-more-light-danmaku',
                         icon: 'more_danmaku',
-                        label: '弹幕',
+                        label: '탄막',
                         toggled: danmakuEnabled,
                         onToggle: onToggleDanmaku!,
                         foreground: _foreground(context),
@@ -226,7 +226,7 @@ class PlayletMorePanelLight extends StatelessWidget {
                         context,
                         key: 'player-more-light-danmaku-settings',
                         icon: 'more_danmaku_settings',
-                        label: '弹幕设置',
+                        label: '탄막 설정',
                         onTap: () {
                           Navigator.pop(context);
                           onOpenDanmakuSettings!();
@@ -237,7 +237,7 @@ class PlayletMorePanelLight extends StatelessWidget {
                         context,
                         key: 'player-more-light-font',
                         icon: 'more_font',
-                        label: '字体大小',
+                        label: '글자 크기',
                         trailing: fontScaleLabel,
                         onTap: () {
                           Navigator.pop(context);
@@ -328,7 +328,7 @@ class PlayletMorePanelLight extends StatelessWidget {
     void onTap() {
       // 面板随后就关，提示先挂到根 Overlay 上：换成紧凑胶囊 Toast 后
       // 不再依赖 ScaffoldMessenger 的排队与时长。
-      PlayerToast.show(context, '$label暂未支持');
+      PlayerToast.show(context, '$label은(는) 아직 지원되지 않습니다');
       Navigator.pop(context);
     }
 

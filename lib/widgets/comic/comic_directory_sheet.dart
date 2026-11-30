@@ -19,7 +19,7 @@ Future<int?> showComicDirectorySheet({
   required int currentIndex,
 }) => showHomeSheet<int>(
   context: context,
-  title: '目录 · 共 ${chapters.length} 章',
+  title: '목차 · 총 ${chapters.length} 챕터',
   contentPadding: const EdgeInsets.fromLTRB(8, 4, 8, 16),
   children: [
     SizedBox(
@@ -94,7 +94,7 @@ class _ChapterRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: HomePressable(
         onTap: () => Navigator.pop(context, index),
-        semanticLabel: selected ? '${chapter.title}，当前章节' : chapter.title,
+        semanticLabel: selected ? '${chapter.title}, 현재 챕터' : chapter.title,
         borderRadius: Md3Shape.mediumRadius,
         child: Container(
           key: selected ? const Key('comic-directory-current') : null,

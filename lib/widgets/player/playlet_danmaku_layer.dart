@@ -55,8 +55,8 @@ double _validRate(double rate) =>
 /// 官方弹幕发送长度提示（VideoDanmakuSettingConfig）：
 /// 「弹幕最多输入%d个字」/「弹幕最少输入%d个字」。
 String danmakuLengthError(int length, {required int min, required int max}) {
-  if (length > max) return '弹幕最多输入$max个字';
-  if (length < min) return '弹幕最少输入$min个字';
+  if (length > max) return '탄막은 최대 $max자까지 입력할 수 있습니다';
+  if (length < min) return '탄막은 최소 $min자 이상 입력해야 합니다';
   return '';
 }
 

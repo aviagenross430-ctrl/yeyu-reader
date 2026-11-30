@@ -95,7 +95,7 @@ class CachedBook {
     if (chapters.isEmpty) return null;
     return CachedBook(
       id: raw['id'] as String,
-      title: raw['title']?.toString() ?? '未知书籍',
+      title: raw['title']?.toString() ?? '알 수 없는 책',
       cover: raw['cover']?.toString() ?? '',
       chapters: chapters,
     );
@@ -343,7 +343,7 @@ class ChapterCacheStore implements ChapterCache {
   }) => _serialize((box) async {
     if (bookId.isEmpty || chapterId.isEmpty || text.trim().isEmpty) return;
     final bytes = utf8.encode(text).length;
-    if (bytes > maxBytes) throw StateError('该章节超过缓存容量上限');
+    if (bytes > maxBytes) throw StateError('이 챕터는 캐시 용량 한도를 초과합니다');
     final key = _key(bookId, chapterId);
     final previous = await box.get(key);
     final previousValid = _isChapter(previous);

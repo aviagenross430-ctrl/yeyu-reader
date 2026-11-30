@@ -19,7 +19,7 @@ class SearchScoreFilter extends StatelessWidget {
   });
 
   static String labelFor(double value) =>
-      value == 0 ? '评分不限' : '${value.toStringAsFixed(0)} 分以上';
+      value == 0 ? '평점 제한 없음' : '${value.toStringAsFixed(0)}점 이상';
 
   @override
   Widget build(BuildContext context) {
@@ -28,9 +28,9 @@ class SearchScoreFilter extends StatelessWidget {
     final next = thresholds[(index + 1) % thresholds.length];
     return Semantics(
       container: true,
-      label: '评分筛选',
+      label: '평점 필터',
       value: labelFor(value),
-      hint: enabled ? '切换为${labelFor(next)}' : null,
+      hint: enabled ? '${labelFor(next)}(으)로 전환' : null,
       child: FilterChip(
         key: const Key('search-minimum-score'),
         label: Text(labelFor(value)),

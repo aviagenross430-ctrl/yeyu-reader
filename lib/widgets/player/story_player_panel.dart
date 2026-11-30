@@ -64,8 +64,8 @@ String episodeTileLabel({
   bool trailer = false,
   bool highlight = false,
 }) {
-  if (trailer) return '预告';
-  if (highlight) return '高光';
+  if (trailer) return '예고편';
+  if (highlight) return '하이라이트';
   return '${index + 1}';
 }
 
@@ -137,16 +137,16 @@ String seriesEpisodeLabel({
   bool unrealShortPlay = false,
   int durationSeconds = 0,
 }) {
-  if (unrealShortPlay) return '暂未上线';
+  if (unrealShortPlay) return '아직 공개되지 않았습니다';
   if (durationSeconds > 0 && count <= 1) {
     final minutes = (durationSeconds / 60).ceil();
-    if (minutes > 0) return '电影 · 共$minutes分钟';
+    if (minutes > 0) return '영화 · 총 $minutes분';
   }
   if (status == SeriesStatus.updating) {
-    if (motionComic) return '看到${currentIndex + 1}集/更新至$count集';
-    return '更新至$count集';
+    if (motionComic) return '${currentIndex + 1}회 시청 / $count회까지 업데이트';
+    return '$count회까지 업데이트';
   }
-  if (count > 0) return '已完结 共$count集';
+  if (count > 0) return '완결 · 총 $count회';
   return '';
 }
 
@@ -349,7 +349,7 @@ class _StoryPlayerPanelState extends State<StoryPlayerPanel> {
                           borderRadius: Md3Shape.extraSmallRadius,
                         ),
                         child: Text(
-                          '免费观看',
+                          '무료 시청',
                           style: text.labelSmall?.copyWith(
                             color: scheme.onTertiaryContainer,
                           ),
@@ -469,7 +469,7 @@ class _StoryPlayerPanelState extends State<StoryPlayerPanel> {
     if (index >= 0 &&
         index < widget.episodes.length &&
         widget.episodes[index].disabled) {
-      PlayerToast.show(context, '该选集暂时无法播放');
+      PlayerToast.show(context, '이 회차는 지금 재생할 수 없습니다');
       return;
     }
     widget.onSelectEpisode(index);
@@ -592,7 +592,7 @@ class _StoryPlayerPanelState extends State<StoryPlayerPanel> {
                               style: TextButton.styleFrom(
                                 foregroundColor: palette.accentText,
                               ),
-                              child: const Text('同系列'),
+                              child: const Text('같은 시리즈'),
                             ),
                         ],
                       ),
@@ -706,7 +706,7 @@ class _StoryPlayerPanelState extends State<StoryPlayerPanel> {
     if (widget.episodes.isEmpty) {
       return Center(
         key: const ValueKey('story-episodes'),
-        child: Text('暂无剧集', style: TextStyle(color: palette.muted)),
+        child: Text('회차가 없습니다', style: TextStyle(color: palette.muted)),
       );
     }
     return CustomScrollView(
@@ -754,8 +754,8 @@ class _StoryPlayerPanelState extends State<StoryPlayerPanel> {
     );
     return Semantics(
       key: ValueKey('story-episode-$index'),
-      label: '第 ${index + 1} 集',
-      value: active ? (widget.playing ? '正在播放' : '当前剧集') : null,
+      label: '제 ${index + 1} 회',
+      value: active ? (widget.playing ? '재생 중' : '현재 회차') : null,
       button: true,
       selected: active,
       excludeSemantics: true,
@@ -814,7 +814,7 @@ class _StoryPlayerPanelState extends State<StoryPlayerPanel> {
                       borderRadius: Md3Shape.smallRadius,
                     ),
                     child: Text(
-                      '新',
+                      '신',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: scheme.primary,
                       ),
@@ -919,7 +919,7 @@ class _StoryEpisodeDrawerState extends State<StoryEpisodeDrawer> {
                     alignment: Alignment.centerLeft,
                     child: IconButton(
                       key: const ValueKey('story-drawer-close'),
-                      tooltip: '关闭',
+                      tooltip: '끄기',
                       onPressed: widget.onClose,
                       icon: Icon(Icons.close, color: scheme.onSurface),
                     ),
@@ -942,7 +942,7 @@ class _StoryEpisodeDrawerState extends State<StoryEpisodeDrawer> {
                         style: TextButton.styleFrom(
                           foregroundColor: scheme.onSurface,
                         ),
-                        child: const Text('同系列'),
+                        child: const Text('같은 시리즈'),
                       ),
                     ),
                 ],
@@ -969,9 +969,9 @@ class _StoryEpisodeDrawerState extends State<StoryEpisodeDrawer> {
                       final watched = !active && widget.watched.contains(index);
                       return Semantics(
                         key: ValueKey('story-episode-$index'),
-                        label: '第 ${index + 1} 集',
+                        label: '제 ${index + 1} 회',
                         value: active
-                            ? (widget.playing ? '正在播放' : '当前剧集')
+                            ? (widget.playing ? '재생 중' : '현재 회차')
                             : null,
                         button: true,
                         selected: active,

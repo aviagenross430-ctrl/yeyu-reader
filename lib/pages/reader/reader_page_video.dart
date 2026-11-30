@@ -66,7 +66,7 @@ extension _ReaderPageVideo on _ReaderPageState {
       });
       final volumes = await parseDirectoryAsync(directory);
       final episodes = [for (final volume in volumes) ...volume];
-      if (episodes.isEmpty) throw const ApiException('暂无可播放的改编剧集');
+      if (episodes.isEmpty) throw const ApiException('재생할 수 있는 각색 드라마가 없습니다');
       Map<String, dynamic>? saved;
       try {
         saved = await PlayerHistory(_readerStore).load(seriesId);
@@ -85,7 +85,7 @@ extension _ReaderPageVideo on _ReaderPageState {
       final resumeIndex = resumeEpisodeIndex(saved, episodes);
       final index = mappedIndex >= 0 ? mappedIndex : resumeIndex ?? 0;
       if (episodes[index].disabled) {
-        throw const ApiException('该剧集暂不可播放');
+        throw const ApiException('이 드라마는 아직 재생할 수 없습니다');
       }
       String? message;
       if (sync) {
@@ -93,12 +93,12 @@ extension _ReaderPageVideo on _ReaderPageState {
           (chapter) => chapter.itemId == match.lastMatchedChapterId,
         );
         message = mappedIndex >= 0
-            ? '已定位在读章节剧情'
+            ? '읽고 있는 챕터의 줄거리로 이동했습니다'
             : resumeIndex == null
-            ? '暂无本章剧情，将从首集播放'
+            ? '이 챕터의 줄거리가 없어 제1회부터 재생합니다'
             : maxIndex >= 0 && _index > maxIndex
-            ? '暂无后续章节剧情，已定位上次在看'
-            : '暂无本章剧情，已定位上次在看';
+            ? '이후 챕터의 줄거리가 없어 마지막으로 보던 곳으로 이동했습니다'
+            : '이 챕터의 줄거리가 없어 마지막으로 보던 곳으로 이동했습니다';
       }
       _captureScrollProgress();
       await _persistProgress();
@@ -139,7 +139,7 @@ extension _ReaderPageVideo on _ReaderPageState {
       );
     } catch (_) {
       if (mounted && !request.isCancelled) {
-        _showMessage('改编剧暂时无法打开，请稍后重试');
+        _showMessage('각색 드라마를 지금은 열 수 없습니다. 잠시 후 다시 시도하세요');
       }
     } finally {
       if (mounted && identical(_videoOpenRequest, request)) {

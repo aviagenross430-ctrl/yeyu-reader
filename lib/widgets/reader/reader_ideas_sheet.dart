@@ -219,7 +219,7 @@ class _ReaderIdeasSheetState extends State<ReaderIdeasSheet> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 56),
                   child: Text(
-                    '$total条评论',
+                    '댓글 $total개',
                     key: const Key('reader-ideas-title'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -236,7 +236,7 @@ class _ReaderIdeasSheetState extends State<ReaderIdeasSheet> {
                     padding: const EdgeInsets.only(left: 4),
                     child: IconButton(
                       key: const Key('reader-ideas-close'),
-                      tooltip: '收起评论',
+                      tooltip: '댓글 접기',
                       onPressed: () => Navigator.pop(context),
                       color: _textColor,
                       iconSize: 26,
@@ -267,10 +267,10 @@ class _ReaderIdeasSheetState extends State<ReaderIdeasSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('评论加载失败', style: TextStyle(color: _mutedColor, fontSize: 13)),
+            Text('댓글을 불러오지 못했습니다', style: TextStyle(color: _mutedColor, fontSize: 13)),
             TextButton(
               onPressed: _load,
-              child: Text('重试', style: TextStyle(color: _textColor)),
+              child: Text('재시도', style: TextStyle(color: _textColor)),
             ),
           ],
         ),
@@ -280,7 +280,7 @@ class _ReaderIdeasSheetState extends State<ReaderIdeasSheet> {
     if (comments.isEmpty) {
       return Center(
         child: Text(
-          _paragraph == null ? '本章还没有段评' : '暂无评论',
+          _paragraph == null ? '이 챕터에는 아직 단락 댓글이 없습니다' : '댓글이 없습니다',
           style: TextStyle(color: _mutedColor, fontSize: 13),
         ),
       );
@@ -333,7 +333,7 @@ class _ReaderIdeasSheetState extends State<ReaderIdeasSheet> {
       return Center(
         child: TextButton(
           onPressed: () => unawaited(_fetchNextPage()),
-          child: Text('加载失败，点击重试', style: TextStyle(color: _textColor)),
+          child: Text('불러오기에 실패했습니다. 눌러서 다시 시도하세요', style: TextStyle(color: _textColor)),
         ),
       );
     }
@@ -428,15 +428,15 @@ class _CommentRowState extends State<_CommentRow> {
     // 不可展开时保留原来的只读计数，不冒充「展开 N 条回复」。
     if (!canOpen) {
       return Text(
-        label > 0 ? '回复 ${formatCount(label)}' : '回复',
+        label > 0 ? '답글 ${formatCount(label)}' : '답글',
         style: metaStyle,
       );
     }
     final text = _loading
-        ? '加载中'
+        ? '불러오는 중'
         : open
-        ? '收起'
-        : '展开 ${formatCount(label)} 条回复';
+        ? '접기'
+        : '답글 ${formatCount(label)}개 펼치기';
     return GestureDetector(
       key: ValueKey('reader_reply_toggle_${comment.id}'),
       behavior: HitTestBehavior.opaque,
@@ -505,7 +505,7 @@ class _CommentRowState extends State<_CommentRow> {
                   children: [
                     Flexible(
                       child: Text(
-                        comment.userName.isEmpty ? '读者' : comment.userName,
+                        comment.userName.isEmpty ? '독자' : comment.userName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -518,7 +518,7 @@ class _CommentRowState extends State<_CommentRow> {
                     if (comment.isAuthor) ...[
                       const SizedBox(width: 5),
                       const Text(
-                        '作者',
+                        '제작자',
                         style: TextStyle(
                           color: HomePalette.accent,
                           fontSize: 11,
@@ -552,7 +552,7 @@ class _CommentRowState extends State<_CommentRow> {
                 if (_failed) ...[
                   const SizedBox(height: 6),
                   Text(
-                    '回复加载失败',
+                    '답글을 불러오지 못했습니다',
                     key: ValueKey('reader_reply_error_${comment.id}'),
                     style: TextStyle(color: mutedColor, fontSize: 12.5),
                   ),
@@ -574,7 +574,7 @@ class _CommentRowState extends State<_CommentRow> {
                     // The backend exposes counts but no reaction writes. Keep
                     // these as read-only indicators, without fake tap handlers.
                     Semantics(
-                      label: '${comment.diggCount}人点赞',
+                      label: '${comment.diggCount}명이 좋아함',
                       excludeSemantics: true,
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -584,7 +584,7 @@ class _CommentRowState extends State<_CommentRow> {
                           Text(
                             comment.diggCount > 0
                                 ? formatCount(comment.diggCount)
-                                : '点赞',
+                                : '좋아요',
                             style: metaStyle,
                           ),
                         ],
@@ -595,7 +595,7 @@ class _CommentRowState extends State<_CommentRow> {
                       LucideIcons.heart_crack,
                       size: 20,
                       color: mutedColor,
-                      semanticLabel: '不喜欢',
+                      semanticLabel: '싫어요',
                     ),
                   ],
                 ),
@@ -642,7 +642,7 @@ class _ReplyList extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(top: 4),
               child: Text(
-                '仅显示部分回复',
+                '일부 답글만 표시됩니다',
                 style: TextStyle(color: mutedColor, fontSize: 11.5),
               ),
             ),
@@ -673,7 +673,7 @@ class _ReplyTile extends StatelessWidget {
           style: TextStyle(color: textColor, fontSize: 13.5, height: 1.4),
           children: [
             TextSpan(
-              text: reply.userName.isEmpty ? '读者' : reply.userName,
+              text: reply.userName.isEmpty ? '독자' : reply.userName,
               style: TextStyle(color: mutedColor, fontWeight: FontWeight.w600),
             ),
             if (time.isNotEmpty)

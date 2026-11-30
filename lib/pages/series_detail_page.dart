@@ -289,10 +289,10 @@ class _SeriesDetailPageState extends State<SeriesDetailPage> {
         ? _detail.episodeCount
         : _episodes.length;
     return switch (_detail.status) {
-      SeriesStatus.finished => count > 0 ? '已完结 共$count集' : '已完结',
-      SeriesStatus.updating => count > 0 ? '更新至$count集' : '更新中',
-      SeriesStatus.updateToday => '今日更新',
-      SeriesStatus.updateStop => '断更',
+      SeriesStatus.finished => count > 0 ? '완결 · 총 $count회' : '완결',
+      SeriesStatus.updating => count > 0 ? '$count회까지 업데이트' : '업데이트 중',
+      SeriesStatus.updateToday => '오늘 업데이트',
+      SeriesStatus.updateStop => '휴재',
       _ => null,
     };
   }
@@ -300,10 +300,10 @@ class _SeriesDetailPageState extends State<SeriesDetailPage> {
   /// 播放钮文案。目录失败不再是「重试加载」——重试在选集区块里；
   /// 这里只是不可播。
   String get _playLabel {
-    if (!_episodesDone || !_historyDone) return '加载中…';
-    if (_episodes.isEmpty) return _episodesFailed ? '暂不可播放' : '暂无剧集';
-    if (_episodes[_currentIndex].disabled) return '暂不可播放';
-    return _hasProgress ? '继续播放 · 第${_currentIndex + 1}集' : '立即播放';
+    if (!_episodesDone || !_historyDone) return '불러오는 중…';
+    if (_episodes.isEmpty) return _episodesFailed ? '지금은 재생할 수 없습니다' : '회차가 없습니다';
+    if (_episodes[_currentIndex].disabled) return '지금은 재생할 수 없습니다';
+    return _hasProgress ? '이어서 재생 · 제 ${_currentIndex + 1} 회' : '바로 재생';
   }
 
   bool get _playable =>
@@ -323,7 +323,7 @@ class _SeriesDetailPageState extends State<SeriesDetailPage> {
   String _statusLine() {
     final parts = <String>[];
     if (_detail.episodeLabel.isNotEmpty) parts.add(_detail.episodeLabel);
-    if (_detail.playCount > 0) parts.add('${_detail.playLabel}次播放');
+    if (_detail.playCount > 0) parts.add('재생 ${_detail.playLabel}회');
     return parts.join(' · ');
   }
 
@@ -333,7 +333,7 @@ class _SeriesDetailPageState extends State<SeriesDetailPage> {
     if (_episodes[target].disabled) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('该剧集暂不可播放')));
+      ).showSnackBar(const SnackBar(content: Text('이 드라마는 아직 재생할 수 없습니다')));
       return;
     }
     if (widget.onPlaySelection != null) {
@@ -351,7 +351,7 @@ class _SeriesDetailPageState extends State<SeriesDetailPage> {
           builder: (_) => PlayerPage(
             bookId: widget.seriesId,
             kind: widget.kind,
-            title: _titleText.isEmpty ? '第${target + 1}集' : _titleText,
+            title: _titleText.isEmpty ? '제 ${target + 1} 회' : _titleText,
             cover: _coverText,
             eps: _episodes,
             startIndex: target,
@@ -546,7 +546,7 @@ class _SeriesDetailPageState extends State<SeriesDetailPage> {
     if (!shelf.isReady) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('本地收藏暂不可用，请稍后重试')));
+      ).showSnackBar(const SnackBar(content: Text('로컬 즐겨찾기를 지금은 사용할 수 없습니다. 잠시 후 다시 시도하세요')));
       return;
     }
     setState(() => _shelfBusy = true);
@@ -566,12 +566,12 @@ class _SeriesDetailPageState extends State<SeriesDetailPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(added ? '已收藏到本机书架' : '已取消收藏')));
+      ).showSnackBar(SnackBar(content: Text(added ? '이 기기의 책장에 즐겨찾기했습니다' : '즐겨찾기를 취소했습니다')));
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('收藏失败，请重试')));
+      ).showSnackBar(const SnackBar(content: Text('즐겨찾기에 실패했습니다. 다시 시도하세요')));
     } finally {
       if (mounted) setState(() => _shelfBusy = false);
     }

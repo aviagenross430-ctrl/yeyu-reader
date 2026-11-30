@@ -405,7 +405,7 @@ class InlineVideoPlayback {
     try {
       final episodes = await _episodesFor(contentId, tab, series);
       if (!_current(generation)) return;
-      if (episodes.isEmpty) throw const ApiException('剧集列表暂时无法加载');
+      if (episodes.isEmpty) throw const ApiException('회차 목록을 지금은 불러올 수 없습니다');
       Map<String, dynamic>? saved;
       try {
         saved = await _history.load(contentId);

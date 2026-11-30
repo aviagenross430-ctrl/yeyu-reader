@@ -53,7 +53,7 @@ String archiveFileCode(
       : id.isEmpty
       ? '$prefix-UNFILED'
       : '$prefix-$id';
-  final marks = [if (cached) '缓存', if (fanqieImported) '番茄导入'];
+  final marks = [if (cached) '캐시', if (fanqieImported) 'Fanqie 가져오기'];
   return marks.isEmpty ? code : '$code · ${marks.join(' · ')}';
 }
 
@@ -160,10 +160,10 @@ class ShelfNovelRow extends StatelessWidget {
     // （ArchiveShelfEntry.coverBadges）同一优先级，缓存标记不再只传不画。
     final coverMark = (badge?.isNotEmpty ?? false)
         ? badge!
-        : (cached ? '缓存' : null);
+        : (cached ? '캐시' : null);
     final metaText = [
       if (meta != null && meta!.isNotEmpty) meta!,
-      if (fanqieImported) '番茄导入',
+      if (fanqieImported) 'Fanqie 가져오기',
     ].join(' · ');
     return Semantics(
       button: true,
@@ -290,7 +290,7 @@ class ShelfBookGridTile extends StatelessWidget {
     // 与列表行同一套角标优先级：「更新」优先，其次「缓存」。
     final coverMark = (badge?.isNotEmpty ?? false)
         ? badge!
-        : (cached ? '缓存' : null);
+        : (cached ? '캐시' : null);
     return SizedBox(
       height: height,
       child: Center(
@@ -333,7 +333,7 @@ class ShelfBookGridTile extends StatelessWidget {
     // the 番茄导入 marker never disappears when the user switches to a grid.
     final metaText = [
       if (meta != null && meta!.isNotEmpty) meta!,
-      if (fanqieImported) '番茄导入',
+      if (fanqieImported) 'Fanqie 가져오기',
     ].join(' · ');
     return SizedBox(
       key: ValueKey('grid-metadata-${item.id}'),
@@ -475,7 +475,7 @@ class ShelfBookGridFailure extends StatelessWidget {
       height: height,
       child: Semantics(
         button: true,
-        label: '重新载入 $title',
+        label: '$title 다시 불러오기',
         child: JellyTapSurface(
           onTap: onRetry,
           child: Card.outlined(
@@ -490,7 +490,7 @@ class ShelfBookGridFailure extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: Center(
               child: AppText(
-                '重试',
+                '재시도',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.labelLarge,

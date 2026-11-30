@@ -41,13 +41,13 @@ class PlatformEpubSink implements EpubSink {
         'mime': 'application/epub+zip',
       });
     } on PlatformException catch (error) {
-      throw ExportWriteException(error.message ?? '写入失败');
+      throw ExportWriteException(error.message ?? '쓰기 실패');
     } on MissingPluginException {
-      throw const ExportWriteException('当前平台不支持导出到 Downloads');
+      throw const ExportWriteException('현재 플랫폼은 Downloads로 내보내기를 지원하지 않습니다');
     }
     final path = result?['path'];
     if (path is! String || path.isEmpty) {
-      throw const ExportWriteException('系统未返回导出路径');
+      throw const ExportWriteException('시스템이 내보내기 경로를 반환하지 않았습니다');
     }
     return ExportTarget(path: path, isPublic: result?['public'] == true);
   }
@@ -133,13 +133,13 @@ class BookEpubExport extends ValueNotifier<EpubExportState> {
       chapters = await directoryLoader(bookId).timeout(timeout);
     } catch (_) {
       if (_alive(job)) {
-        value = const EpubExportState(message: '导出失败：目录获取失败，请检查网络后重试');
+        value = const EpubExportState(message: '내보내기 실패: 폴더를 가져오지 못했습니다. 네트워크를 확인한 후 다시 시도하세요');
       }
       return;
     }
     if (!_alive(job)) return;
     if (chapters.isEmpty) {
-      value = const EpubExportState(message: '导出失败：这本书没有可导出的章节');
+      value = const EpubExportState(message: '내보내기 실패: 이 책에는 내보낼 챕터가 없습니다');
       return;
     }
 
@@ -229,7 +229,7 @@ class BookEpubExport extends ValueNotifier<EpubExportState> {
           completed: body.length,
           total: chapters.length,
           failed: failed,
-          message: '导出失败：EPUB 打包出错',
+          message: '내보내기 실패: EPUB 패키징 오류',
         );
       }
       return;
@@ -248,23 +248,23 @@ class BookEpubExport extends ValueNotifier<EpubExportState> {
           completed: body.length,
           total: chapters.length,
           failed: failed,
-          message: '导出失败：写入 Downloads 失败，请重试',
+          message: '내보내기 실패: Downloads에 쓰지 못했습니다. 다시 시도하세요',
         );
       }
       return;
     }
     if (!_alive(job)) return;
 
-    final where = target.isPublic ? target.path : '${target.path}（应用私有目录）';
-    final missing = failed == 0 ? '' : '，$failed 章取文失败，已留空页';
+    final where = target.isPublic ? target.path : '${target.path} (앱 전용 폴더)';
+    final missing = failed == 0 ? '' : ', $failed 챕터의 본문을 가져오지 못해 빈 페이지로 남겼습니다';
     final size = (package.bytes.length / 1048576).toStringAsFixed(1);
     value = EpubExportState(
       completed: body.length,
       total: chapters.length,
       failed: failed,
       target: target,
-      message: '已导出《${meta.title}》$size MB，${package.chapterCount} 章'
-          '${package.hasCover ? '，含封面' : ''}$missing\n$where',
+      message: '《${meta.title}》 $size MB, ${package.chapterCount} 챕터를 내보냈습니다'
+          '${package.hasCover ? ', 표지 포함' : ''}$missing\n$where',
     );
   }
 
@@ -275,7 +275,7 @@ class BookEpubExport extends ValueNotifier<EpubExportState> {
       completed: state.completed,
       total: state.total,
       failed: state.failed,
-      message: '已取消导出，未写入文件',
+      message: '내보내기가 취소되어 파일을 쓰지 않았습니다',
     );
   }
 

@@ -41,16 +41,16 @@ class ReadingNow {
         (entry['lastChapterTitle'] ?? entry['chapterTitle'])?.toString() ?? '';
     final String detail;
     if (chapter.isNotEmpty) {
-      detail = '${audio ? '听到' : '读到'} $chapter';
+      detail = '${audio ? '듣던 곳' : '읽던 곳'} $chapter';
     } else if (value > 0) {
-      detail = '${audio ? '已听' : '已读'} ${(value * 100).toInt()}%';
+      detail = '${audio ? '들음' : '읽음'} ${(value * 100).toInt()}%';
     } else {
-      detail = audio ? '上次收听' : '上次阅读';
+      detail = audio ? '마지막으로 들음' : '마지막으로 읽음';
     }
     return ReadingNow(
       item: MediaItem(
         id: historyContentId(entry),
-        title: entry['title']?.toString() ?? '未知作品',
+        title: entry['title']?.toString() ?? '알 수 없는 작품',
         cover: entry['cover']?.toString() ?? '',
         author: entry['author']?.toString() ?? '',
         badge: '',
@@ -59,7 +59,7 @@ class ReadingNow {
         seriesId: entry['seriesId']?.toString(),
         episodeId: entry['episodeId']?.toString(),
       ),
-      verb: audio ? '继续收听' : '继续阅读',
+      verb: audio ? '이어서 듣기' : '이어서 읽기',
       detail: detail,
       progress: value,
     );
@@ -196,7 +196,7 @@ class HomeContinueRow extends StatelessWidget {
                   Icons.close,
                   size: 15,
                   color: palette.muted,
-                  semanticLabel: '隐藏继续阅读',
+                  semanticLabel: '이어 읽기 숨기기',
                 ),
               ),
             ),

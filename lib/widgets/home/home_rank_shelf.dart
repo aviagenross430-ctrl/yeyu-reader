@@ -604,7 +604,7 @@ class _HomeRankShelfState extends State<HomeRankShelf> {
                 return Center(
                   child: HomePressable(
                     onTap: () => _open(i),
-                    semanticLabel: '打开 ${book.title}',
+                    semanticLabel: '${book.title} 열기',
                     borderRadius: BorderRadius.circular(homeCoverRadius),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -750,7 +750,7 @@ String _readLabel(MediaItem book) {
   final raw = book.readCount.trim();
   if (raw.isEmpty) return '';
   final text = formatCounter(raw);
-  return text.endsWith('在读') ? text : '$text人在读';
+  return text.endsWith('在读') ? text : '$text명 읽는 중';
 }
 
 /// 整个信息区都是打开入口；预留两行标题，换书时不推动下面的内容。
@@ -767,9 +767,9 @@ class _InfoRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = HomePalette.of(context);
     final status = switch (book.creationStatus) {
-      0 => '完结',
-      1 => '连载中',
-      4 => '停更',
+      0 => '완결',
+      1 => '연재 중',
+      4 => '휴재',
       _ => '',
     };
     final meta = [
@@ -780,7 +780,7 @@ class _InfoRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: HomePressable(
         onTap: onOpen,
-        semanticLabel: '打开 ${book.title}',
+        semanticLabel: '${book.title} 열기',
         borderRadius: BorderRadius.circular(homePanelRadius),
         child: SizedBox(
           height: heightFor(MediaQuery.textScalerOf(context)),
@@ -868,12 +868,12 @@ class _Pager extends StatelessWidget {
             _button(
               key: const Key('home_rank_previous'),
               icon: LucideIcons.chevron_left,
-              label: '上一本',
+              label: '이전 책',
               onTap: index > 0 ? onPrevious : null,
               palette: palette,
             ),
             Semantics(
-              label: '第 ${index + 1} 本，共 $count 本',
+              label: '${index + 1}번째 책, 총 $count권',
               excludeSemantics: true,
               child: HomeCode(
                 '${_pad(index + 1)} / ${_pad(count)}',
@@ -884,7 +884,7 @@ class _Pager extends StatelessWidget {
             _button(
               key: const Key('home_rank_next'),
               icon: LucideIcons.chevron_right,
-              label: '下一本',
+              label: '다음 책',
               onTap: index < count - 1 ? onNext : null,
               palette: palette,
             ),
