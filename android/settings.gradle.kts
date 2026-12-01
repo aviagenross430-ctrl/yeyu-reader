@@ -47,6 +47,9 @@ dependencyResolutionManagement {
         maven { url = uri("https://maven.aliyun.com/repository/public") }
         google()
         mavenCentral()
+        // Flutter engine artifacts (io.flutter:*_release). Needed on CI where
+        // the local /root/flutter-repo does not exist.
+        maven { url = uri("https://storage.googleapis.com/download.flutter.io") }
     }
 }
 
