@@ -200,7 +200,7 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
                 if (UNSUPPORTED_DEVICES.any { name.contains(it) }) {
                     result.error(
                         "unsupported_device",
-                        "$name은(는) 밴드 책 전송을 지원하지 않습니다 (이 기종의 웨어러블 채널은 弦 프로토콜을 지원하지 않음)",
+                        "${name}은(는) 밴드 책 전송을 지원하지 않습니다 (이 기종의 웨어러블 채널은 弦 프로토콜을 지원하지 않음)",
                         null,
                     )
                     return@addOnSuccessListener
