@@ -261,7 +261,7 @@ internal class DirectBluetoothManager(
                     "state" to "gatt_connected",
                     "protocolMatched" to matched,
                     "xiaomiServiceUuid" to xiaomiService?.uuid?.toString(),
-                    "rxCharacteristicUuid" to rx?.uuid?.toString(),
+                    "rxCharacteristicUuid" to rxCharacteristic?.uuid?.toString(),
                     "txCharacteristicUuid" to txCharacteristic?.uuid?.toString(),
                     "probeCharacteristicUuid" to probe?.uuid?.toString(),
                     "notifyCharacteristicUuids" to notifyChars.map { it.uuid.toString() },
