@@ -200,30 +200,59 @@ internal class DirectBluetoothManager(
                     mapOf("uuid" to service.uuid.toString(), "characteristics" to characteristics)
                 }
                 connectedGattServices = services
-                val xiaomiService = g.services.firstOrNull { compact(it.uuid).contains("fe95") }
+                // UUIDs such as 0000005e-0000-1000-8000-00805f9b34fb place
+                // the 16-bit characteristic identifier at the START of the
+                // canonical UUID, not at its end. Compare exact UUIDs instead
+                // of using endsWith("005e"), which never matches this layout.
+                val xiaomiService = g.services.firstOrNull {
+                    it.uuid == UUID.fromString("0000fe95-0000-1000-8000-00805f9b34fb")
+                }
                 val chars = xiaomiService?.characteristics.orEmpty()
-                rxCharacteristic = chars.firstOrNull { compact(it.uuid).endsWith("005e") }
-                txCharacteristic = chars.firstOrNull { compact(it.uuid).endsWith("005f") }
-                val probe = chars.firstOrNull { compact(it.uuid).endsWith("0050") }
-                val rx = rxCharacteristic
-                if (rx != null && (rx.properties and (BluetoothGattCharacteristic.PROPERTY_NOTIFY or BluetoothGattCharacteristic.PROPERTY_INDICATE)) != 0) {
+                fun isUuid(characteristic: BluetoothGattCharacteristic, shortId: String): Boolean =
+                    characteristic.uuid == UUID.fromString("$shortId-0000-1000-8000-00805f9b34fb")
+
+                val char50 = chars.firstOrNull { isUuid(it, "00000050") }
+                val char5e = chars.firstOrNull { isUuid(it, "0000005e") }
+                val char5f = chars.firstOrNull { isUuid(it, "0000005f") }
+                val notifyMask = BluetoothGattCharacteristic.PROPERTY_NOTIFY or BluetoothGattCharacteristic.PROPERTY_INDICATE
+                val writeMask = BluetoothGattCharacteristic.PROPERTY_WRITE or BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE
+
+                // Prefer the conventional Xiaomi FE95 direction (005F notify,
+                // 005E write), but validate against the properties reported by
+                // Android. This avoids declaring a match based on UUID alone.
+                rxCharacteristic = listOfNotNull(char5f, char5e)
+                    .firstOrNull { it.properties and notifyMask != 0 }
+                txCharacteristic = listOfNotNull(char5e, char5f)
+                    .firstOrNull { it.properties and writeMask != 0 }
+                val probe = char50
+
+                // Subscribe every FE95 data characteristic that advertises
+                // notifications/indications. Some firmware exposes both.
+                val notifyChars = listOfNotNull(rxCharacteristic)
+                notifyChars.forEach { characteristic ->
                     try {
-                        g.setCharacteristicNotification(rx, true)
-                        val descriptor = rx.getDescriptor(CCCD_UUID)
+                        g.setCharacteristicNotification(characteristic, true)
+                        val descriptor = characteristic.getDescriptor(CCCD_UUID)
                         if (descriptor != null) {
+                            val value = if (characteristic.properties and BluetoothGattCharacteristic.PROPERTY_INDICATE != 0)
+                                BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
+                            else BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
                             if (Build.VERSION.SDK_INT >= 33) {
-                                val value = if (rx.properties and BluetoothGattCharacteristic.PROPERTY_INDICATE != 0)
-                                    BluetoothGattDescriptor.ENABLE_INDICATION_VALUE else BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
                                 g.writeDescriptor(descriptor, value)
                             } else {
                                 @Suppress("DEPRECATION")
-                                descriptor.value = if (rx.properties and BluetoothGattCharacteristic.PROPERTY_INDICATE != 0)
-                                    BluetoothGattDescriptor.ENABLE_INDICATION_VALUE else BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                                descriptor.value = value
                                 @Suppress("DEPRECATION")
                                 g.writeDescriptor(descriptor)
                             }
                         }
-                    } catch (_: Exception) {}
+                    } catch (error: Exception) {
+                        emit(mapOf(
+                            "type" to "gattNotificationSetupError",
+                            "characteristic" to characteristic.uuid.toString(),
+                            "message" to (error.message ?: "notification setup failed")
+                        ))
+                    }
                 }
                 val matched = xiaomiService != null && rxCharacteristic != null && txCharacteristic != null
                 val payload = mapOf<String, Any?>(
@@ -235,8 +264,16 @@ internal class DirectBluetoothManager(
                     "rxCharacteristicUuid" to rx?.uuid?.toString(),
                     "txCharacteristicUuid" to txCharacteristic?.uuid?.toString(),
                     "probeCharacteristicUuid" to probe?.uuid?.toString(),
+                    "notifyCharacteristicUuids" to notifyChars.map { it.uuid.toString() },
+                    "characteristicSelection" to mapOf(
+                        "0050Properties" to char50?.properties,
+                        "005EProperties" to char5e?.properties,
+                        "005FProperties" to char5f?.properties,
+                        "rxProperties" to rxCharacteristic?.properties,
+                        "txProperties" to txCharacteristic?.properties
+                    ),
                     "services" to services,
-                    "note" to if (matched) "Xiaomi GATT 특성 구조를 확인했습니다. 인증 전 단계입니다." else "GATT 연결은 됐지만 Xiaomi FE95/005E/005F 특성 조합을 찾지 못했습니다.",
+                    "note" to if (matched) "Xiaomi GATT 특성 구조를 확인했습니다. 인증 전 단계입니다." else "FE95 서비스는 확인했지만 알림 수신 또는 쓰기 가능한 데이터 특성을 찾지 못했습니다.",
                 )
                 main.post {
                     main.removeCallbacks(connectionTimeout)
