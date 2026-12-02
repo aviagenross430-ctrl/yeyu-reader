@@ -132,3 +132,7 @@ App 启动约 4s 后静默尝试连接手环（设置可关 `band_auto_connect_e
 
 - 协议实现移植自 moye 弦电子书（AGPL-3.0），本目录及手环端源码依 AGPL-3.0 开源。
 - 手机端其余部分为 GPL-3.0（基于 fqapp 二次开发）。
+
+## 6. Direct Bluetooth 개발 경로 (실험 단계)
+
+현재 기본 전송 경로는 Xiaomi Wearable SDK MessageApi다. Android 앱에는 이를 보존하는 듀얼 모드 설정과 별도 BLE 검색기(`DirectBluetoothManager.kt`)가 추가되었다. Direct Bluetooth 모드는 현재 주변 BLE 검색/진단만 수행하며, GATT/SPP 세션, Xiaomi 인증/암호화, 앱 메시지 전달은 아직 구현되지 않았다. 책 전송을 위해서는 당분간 Xiaomi SDK 모드를 사용해야 한다. 상세 진행 현황은 [DIRECT_CONNECT_STATUS.md](DIRECT_CONNECT_STATUS.md)를 참조한다.

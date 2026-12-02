@@ -1,13 +1,22 @@
 package com.fqapp.fqapp
 
+import android.Manifest
+import android.app.Activity
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import com.xiaomi.xms.wearable.Wearable
 import com.xiaomi.xms.wearable.auth.Permission
 import com.xiaomi.xms.wearable.message.OnMessageReceivedListener
 import com.xiaomi.xms.wearable.node.Node
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import io.flutter.embedding.engine.plugins.FlutterPlugin
+import io.flutter.embedding.engine.plugins.activity.ActivityAware
+import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
+import io.flutter.plugin.common.PluginRegistry
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
@@ -33,19 +42,31 @@ import java.util.concurrent.atomic.AtomicBoolean
  * 因此手环端必须安装用同一 keystore 重签的配套 rpk，详见
  * `tools/band_book/README.md`。
  */
-class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
+class BandBookPlugin : FlutterPlugin, ActivityAware, PluginRegistry.RequestPermissionsResultListener,
+    MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
     companion object {
         /** 不支持弦协议的机型（对齐弦电子书手机端 unsupportedDevices 名单）。 */
         private val UNSUPPORTED_DEVICES = listOf("小米手环8")
     }
 
     private lateinit var context: Context
+    private var activity: Activity? = null
+    private var activityBinding: ActivityPluginBinding? = null
+    private var pendingScanResult: MethodChannel.Result? = null
     private var methods: MethodChannel? = null
     private var events: EventChannel? = null
+    private var directEvents: EventChannel? = null
     private var sink: EventChannel.EventSink? = null
+    private var directSink: EventChannel.EventSink? = null
     private var node: Node? = null
     private var listeningNodeId: String? = null
     private val main = Handler(Looper.getMainLooper())
+    private val directScanRequestCode = 7812
+    private val connectionPrefs by lazy { context.getSharedPreferences("band_book_connection", Context.MODE_PRIVATE) }
+    private val connectionModeKey = "connection_mode"
+    private val directBluetooth by lazy { DirectBluetoothManager(context, main) { event ->
+        main.post { directSink?.success(event) }
+    } }
 
     private val onMessage = OnMessageReceivedListener { _, payload ->
         // SDK 回调线程不保证是主线程，EventSink 必须在主线程使用。
@@ -61,15 +82,62 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
         events = EventChannel(binding.binaryMessenger, "fqapp/band-book/events").also {
             it.setStreamHandler(this)
         }
+        directEvents = EventChannel(binding.binaryMessenger, "fqapp/band-book/direct-events").also { channel ->
+            channel.setStreamHandler(object : EventChannel.StreamHandler {
+                override fun onListen(arguments: Any?, eventSink: EventChannel.EventSink?) { directSink = eventSink }
+                override fun onCancel(arguments: Any?) { directSink = null }
+            })
+        }
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         methods?.setMethodCallHandler(null)
         events?.setStreamHandler(null)
+        directEvents?.setStreamHandler(null)
         methods = null
         events = null
+        directEvents = null
         sink = null
+        directSink = null
         detachListener()
+        directBluetooth.shutdown()
+        activityBinding?.removeRequestPermissionsResultListener(this)
+        activityBinding = null
+        activity = null
+    }
+
+    override fun onAttachedToActivity(binding: ActivityPluginBinding) {
+        activity = binding.activity
+        activityBinding = binding
+        binding.addRequestPermissionsResultListener(this)
+    }
+
+    override fun onDetachedFromActivityForConfigChanges() {
+        activityBinding?.removeRequestPermissionsResultListener(this)
+        activityBinding = null
+        activity = null
+    }
+
+    override fun onReattachedToActivityForConfigChanges(binding: ActivityPluginBinding) {
+        onAttachedToActivity(binding)
+    }
+
+    override fun onDetachedFromActivity() {
+        activityBinding?.removeRequestPermissionsResultListener(this)
+        activityBinding = null
+        activity = null
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray): Boolean {
+        if (requestCode != directScanRequestCode) return false
+        val pending = pendingScanResult ?: return true
+        pendingScanResult = null
+        if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
+            runDirectScan(pending)
+        } else {
+            pending.error("permission_denied", "블루투스 검색 권한이 필요합니다. 근처 기기 권한을 허용해 주세요.", null)
+        }
+        return true
     }
 
     override fun onListen(arguments: Any?, events: EventChannel.EventSink?) {
@@ -85,6 +153,42 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
             // 连接整条 Task 链套总超时守卫：xms-wearable 的 Task 在部分机型上
             // 可能永远不回调（对应「有时会连接超时」实际是干等），超时统一报
             // 「连接超时」而不是让 Dart 侧挂在 await 上。
+            "getConnectionMode" -> result.success(connectionPrefs.getString(connectionModeKey, "xiaomi") ?: "xiaomi")
+            "setConnectionMode" -> {
+                val mode = call.argument<String>("mode")
+                if (mode != "xiaomi" && mode != "direct") {
+                    result.error("bad_args", "지원하지 않는 연결 방식입니다", null)
+                } else {
+                    connectionPrefs.edit().putString(connectionModeKey, mode).apply()
+                    result.success(mode)
+                }
+            }
+            "scanDirectDevices" -> requestDirectScan(result)
+            "stopDirectScan" -> {
+                stopDirectScan()
+                result.success(null)
+            }
+            "connectDirectDevice" -> {
+                val address = call.argument<String>("address")
+                val transport = call.argument<String>("transport") ?: "ble"
+                if (address.isNullOrBlank()) result.error("bad_args", "Bluetooth 주소가 없습니다.", null)
+                else if (!hasDirectConnectPermission()) result.error("permission_denied", "먼저 주변 BLE 기기 검색을 실행해 근처 기기 권한을 허용해 주세요.", null)
+                else when (transport) {
+                    "ble" -> directBluetooth.connectGatt(address, result)
+                    "spp" -> directBluetooth.connectSpp(address, result)
+                    else -> result.error("bad_args", "지원하지 않는 전송 방식입니다.", null)
+                }
+            }
+            "disconnectDirectDevice" -> {
+                directBluetooth.disconnect()
+                result.success(null)
+            }
+            "getDirectStatus" -> result.success(directBluetooth.status())
+            "sendDirectBytes" -> {
+                val data = call.argument<ByteArray>("data")
+                if (data == null) result.error("bad_args", "전송할 바이트 데이터가 없습니다.", null)
+                else directBluetooth.send(data, result)
+            }
             "connect" -> connect(TimeoutResult(result, main, 15_000L))
             "send" -> {
                 val text = call.argument<String>("message")
@@ -158,6 +262,14 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
      * 页面顶到前台；只有首次连接或设备换了才真的 launchWearApp。
      */
     private fun connect(result: MethodChannel.Result) {
+        if ((connectionPrefs.getString(connectionModeKey, "xiaomi") ?: "xiaomi") == "direct") {
+            result.error(
+                "direct_not_ready",
+                "직접 연결 모드는 현재 기기 검색 단계입니다. Redmi Watch 6 인증 및 데이터 통신 구현이 완료되기 전까지 Xiaomi SDK 모드로 연결해 주세요.",
+                null,
+            )
+            return
+        }
         val bound = node
         if (bound != null) {
             Wearable.getNodeApi(context).connectedNodes
@@ -302,6 +414,49 @@ class BandBookPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, EventChan
                     null,
                 )
             }
+    }
+
+    private fun requiredDirectScanPermissions(): Array<String> = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        arrayOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+    } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        arrayOf(Manifest.permission.ACCESS_FINE_LOCATION)
+    } else {
+        arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION)
+    }
+
+    private fun requestDirectScan(result: MethodChannel.Result) {
+        val host = activity
+        if (host == null) {
+            result.error("no_activity", "블루투스 검색을 시작할 수 없습니다. 앱 화면에서 다시 시도해 주세요.", null)
+            return
+        }
+        val missing = requiredDirectScanPermissions().filter {
+            ContextCompat.checkSelfPermission(host, it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (missing.isNotEmpty()) {
+            if (pendingScanResult != null) {
+                result.error("scan_busy", "이미 블루투스 권한 요청이 진행 중입니다.", null)
+                return
+            }
+            pendingScanResult = result
+            ActivityCompat.requestPermissions(host, missing.toTypedArray(), directScanRequestCode)
+            return
+        }
+        runDirectScan(result)
+    }
+
+    private fun runDirectScan(result: MethodChannel.Result) {
+        directBluetooth.scan(result)
+    }
+
+    private fun stopDirectScan() {
+        directBluetooth.stopScan()
+    }
+
+    private fun hasDirectConnectPermission(): Boolean {
+        val host = activity ?: return false
+        val required = requiredDirectScanPermissions()
+        return required.all { ContextCompat.checkSelfPermission(host, it) == PackageManager.PERMISSION_GRANTED }
     }
 
     /** 链路探活：仅供 Dart 侧的空闲看门狗兜底确认。 */

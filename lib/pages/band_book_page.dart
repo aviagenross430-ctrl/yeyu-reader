@@ -7,6 +7,7 @@ import '../services/band_book/band_auto_connect.dart';
 import '../services/band_book/band_book_catalog.dart';
 import '../services/band_book/band_book_remote.dart';
 import '../services/band_book/band_book_transfer.dart';
+import '../services/band_book/band_book_link.dart';
 import '../services/band_book/band_reading_sync.dart';
 import '../services/book_update_service.dart';
 import '../theme/md3.dart';
@@ -46,6 +47,15 @@ class _BandBookPageState extends State<BandBookPage> {
   bool _syncing = false;
   bool _probingAll = false;
   bool _storageLoading = false;
+  BandConnectionMode _connectionMode = BandConnectionMode.xiaomi;
+  bool _directScanning = false;
+  List<BandDirectDevice> _directDevices = const <BandDirectDevice>[];
+  bool _directConnecting = false;
+  String? _directConnectedAddress;
+  String? _directTransport;
+  String? _directDiagnostic;
+  List<dynamic> _directServices = const <dynamic>[];
+  StreamSubscription<Map<String, dynamic>>? _directEventSubscription;
   String? _pushing;
   String? _probing;
   String? _syncHint;
@@ -56,12 +66,29 @@ class _BandBookPageState extends State<BandBookPage> {
     unawaited(_load());
     unawaited(_loadPrefs());
     _transfer.addListener(_onTransferChanged);
+    _directEventSubscription = BandBookLink().directEvents.listen(_onDirectEvent, onError: (_) {});
   }
 
   @override
   void dispose() {
     _transfer.removeListener(_onTransferChanged);
+    _directEventSubscription?.cancel();
     super.dispose();
+  }
+
+  void _onDirectEvent(Map<String, dynamic> event) {
+    if (!mounted) return;
+    final type = event['type']?.toString();
+    if (type == 'disconnected' || type == 'transportError') {
+      setState(() {
+        _directConnectedAddress = null;
+        _directTransport = null;
+        _directServices = const <dynamic>[];
+        _directDiagnostic = type == 'transportError'
+            ? '직접 연결 오류: ${event['message'] ?? '알 수 없는 오류'}'
+            : '워치와의 직접 연결이 종료되었습니다.';
+      });
+    }
   }
 
   void _onTransferChanged() {
@@ -74,6 +101,9 @@ class _BandBookPageState extends State<BandBookPage> {
     setState(() {
       _autoSync = sp.getBool(_autoSyncKey) ?? true;
     });
+    try {
+      _connectionMode = await BandBookLink().getConnectionMode();
+    } catch (_) {}
     _autoConnect = await BandAutoConnect.instance.enabled();
     if (mounted) setState(() {});
   }
@@ -85,8 +115,92 @@ class _BandBookPageState extends State<BandBookPage> {
   }
 
   Future<void> _setAutoConnect(bool value) async {
+    if (value && _connectionMode == BandConnectionMode.direct) {
+      md3ShowSnackBar(context, 'Direct Bluetooth 인증 통합 전까지 자동 연결은 Xiaomi SDK 모드에서만 사용할 수 있습니다');
+      return;
+    }
     setState(() => _autoConnect = value);
     await BandAutoConnect.instance.setEnabled(value);
+  }
+
+  Future<void> _setConnectionMode(BandConnectionMode mode) async {
+    if (_connected || _connecting || _directConnectedAddress != null) {
+      md3ShowSnackBar(context, '연결을 해제한 뒤 연결 방식을 변경해 주세요');
+      return;
+    }
+    try {
+      await BandBookLink().setConnectionMode(mode);
+      if (mode == BandConnectionMode.direct && _autoConnect) {
+        await BandAutoConnect.instance.setEnabled(false);
+      }
+      if (!mounted) return;
+      setState(() {
+        _connectionMode = mode;
+        if (mode == BandConnectionMode.direct) _autoConnect = false;
+      });
+      md3ShowSnackBar(
+        context,
+        mode == BandConnectionMode.xiaomi
+            ? 'Xiaomi SDK 연결을 선택했습니다'
+            : '직접 연결 진단 모드를 선택했습니다. 인증 통합 전까지 전송은 Xiaomi SDK 모드에서만 가능합니다.',
+      );
+    } catch (error) {
+      if (mounted) md3ShowSnackBar(context, '연결 방식 변경 실패: $error');
+    }
+  }
+
+  Future<void> _scanDirectDevices() async {
+    setState(() => _directScanning = true);
+    try {
+      final devices = await BandBookLink().scanDirectDevices();
+      if (!mounted) return;
+      setState(() => _directDevices = devices);
+      md3ShowSnackBar(context, devices.isEmpty ? '주변 BLE 기기를 찾지 못했습니다' : '${devices.length}개 BLE 기기를 찾았습니다');
+    } catch (error) {
+      if (mounted) md3ShowSnackBar(context, 'BLE 검색 실패: $error');
+    } finally {
+      if (mounted) setState(() => _directScanning = false);
+    }
+  }
+
+  Future<void> _connectDirectDevice(BandDirectDevice device, String transport) async {
+    if (_directConnecting) return;
+    setState(() {
+      _directConnecting = true;
+      _directDiagnostic = null;
+    });
+    try {
+      final connection = await BandBookLink().connectDirectDevice(device, transport: transport);
+      if (!mounted) return;
+      setState(() {
+        _directConnectedAddress = connection.address;
+        _directTransport = connection.transport;
+        _directServices = connection.services;
+        _directDiagnostic = connection.note;
+      });
+      md3ShowSnackBar(context, connection.protocolMatched
+          ? 'Xiaomi GATT 특성 구조를 확인했습니다. 인증은 아직 필요합니다.'
+          : '전송 계층 연결 성공. Xiaomi 인증은 아직 완료되지 않았습니다.');
+    } catch (error) {
+      if (mounted) md3ShowSnackBar(context, '직접 연결 실패: $error');
+    } finally {
+      if (mounted) setState(() => _directConnecting = false);
+    }
+  }
+
+  Future<void> _disconnectDirectDevice() async {
+    try {
+      await BandBookLink().disconnectDirectDevice();
+      if (!mounted) return;
+      setState(() {
+        _directConnectedAddress = null;
+        _directTransport = null;
+        _directServices = const <dynamic>[];
+        _directDiagnostic = '직접 연결을 해제했습니다.';
+      });
+    } catch (error) {
+      if (mounted) md3ShowSnackBar(context, '직접 연결 해제 실패: $error');
+    }
   }
 
   Future<void> _load() async {
@@ -437,6 +551,21 @@ class _BandBookPageState extends State<BandBookPage> {
                     onConnect: () => _connect(),
                     onDisconnect: _disconnect,
                     onRefresh: _refreshDevice,
+                  ),
+                  const SizedBox(height: Md3Dimens.gutter),
+                  _ConnectionModeCard(
+                    mode: _connectionMode,
+                    scanning: _directScanning,
+                    devices: _directDevices,
+                    connecting: _directConnecting,
+                    connectedAddress: _directConnectedAddress,
+                    connectedTransport: _directTransport,
+                    diagnostic: _directDiagnostic,
+                    services: _directServices,
+                    onModeChanged: _setConnectionMode,
+                    onScan: _scanDirectDevices,
+                    onConnect: _connectDirectDevice,
+                    onDisconnect: _disconnectDirectDevice,
                   ),
                   const SizedBox(height: Md3Dimens.gutter * 2),
                   _SyncCard(
@@ -1213,6 +1342,169 @@ class _Footnote extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+
+class _ConnectionModeCard extends StatelessWidget {
+  const _ConnectionModeCard({
+    required this.mode,
+    required this.scanning,
+    required this.devices,
+    required this.connecting,
+    required this.connectedAddress,
+    required this.connectedTransport,
+    required this.diagnostic,
+    required this.services,
+    required this.onModeChanged,
+    required this.onScan,
+    required this.onConnect,
+    required this.onDisconnect,
+  });
+
+  final BandConnectionMode mode;
+  final bool scanning;
+  final List<BandDirectDevice> devices;
+  final bool connecting;
+  final String? connectedAddress;
+  final String? connectedTransport;
+  final String? diagnostic;
+  final List<dynamic> services;
+  final ValueChanged<BandConnectionMode> onModeChanged;
+  final VoidCallback onScan;
+  final void Function(BandDirectDevice device, String transport) onConnect;
+  final VoidCallback onDisconnect;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card.outlined(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('연결 방식', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 4),
+            RadioListTile<BandConnectionMode>(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              value: BandConnectionMode.xiaomi,
+              groupValue: mode,
+              onChanged: (value) { if (value != null) onModeChanged(value); },
+              title: const Text('Xiaomi SDK 연결'),
+              subtitle: const Text('Mi Fitness를 통한 기존 연결 · 현재 전송 가능'),
+            ),
+            RadioListTile<BandConnectionMode>(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              value: BandConnectionMode.direct,
+              groupValue: mode,
+              onChanged: (value) { if (value != null) onModeChanged(value); },
+              title: const Text('Direct Bluetooth'),
+              subtitle: const Text('BLE GATT / Classic SPP 직접 연결 · Xiaomi 인증은 별도 단계'),
+            ),
+            if (mode == BandConnectionMode.direct) ...[
+              const SizedBox(height: 4),
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  onPressed: scanning ? null : onScan,
+                  icon: scanning
+                      ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.bluetooth_searching),
+                  label: Text(scanning ? '주변 기기 검색 중 (약 8초)' : '주변 BLE 기기 검색'),
+                ),
+              ),
+              if (devices.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                for (final device in devices.take(8))
+                  Card.outlined(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            leading: Icon(Icons.watch_outlined, color: colors.primary),
+                            title: Text(device.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            subtitle: Text('${device.address} · RSSI ${device.rssi} dBm'),
+                          ),
+                          if (device.serviceUuids.isNotEmpty)
+                            Text('광고 UUID: ${device.serviceUuids.join(', ')}', style: Theme.of(context).textTheme.bodySmall),
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              OutlinedButton.icon(
+                                onPressed: connecting ? null : () => onConnect(device, 'ble'),
+                                icon: const Icon(Icons.bluetooth, size: 16),
+                                label: const Text('BLE GATT 연결'),
+                              ),
+                              OutlinedButton.icon(
+                                onPressed: connecting ? null : () => onConnect(device, 'spp'),
+                                icon: const Icon(Icons.bluetooth_connected, size: 16),
+                                label: const Text('Classic SPP 연결'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+              if (connecting) const LinearProgressIndicator(),
+              if (connectedAddress != null) ...[
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(color: colors.primaryContainer.withValues(alpha: 0.35), borderRadius: BorderRadius.circular(12)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('전송 계층 연결됨 · ${connectedTransport?.toUpperCase() ?? ''}', style: Theme.of(context).textTheme.titleSmall),
+                      Text(connectedAddress!, style: Theme.of(context).textTheme.bodySmall),
+                      if (diagnostic != null) Text(diagnostic!, style: Theme.of(context).textTheme.bodySmall),
+                      if (services.isNotEmpty) ...[
+                        Text('발견한 GATT 서비스: ${services.length}개', style: Theme.of(context).textTheme.bodySmall),
+                        const SizedBox(height: 4),
+                        for (final service in services.take(8))
+                          if (service is Map)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 3),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('${service['uuid']}  ·  ${(service['characteristics'] as List? ?? const []).length} characteristics', style: Theme.of(context).textTheme.labelSmall),
+                                  for (final characteristic in (service['characteristics'] as List? ?? const []).take(6))
+                                    if (characteristic is Map)
+                                      Text('  ${characteristic['uuid']}  [${characteristic['properties']}]', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: colors.onSurfaceVariant)),
+                                ],
+                              ),
+                            ),
+                      ],
+                      Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: onDisconnect, icon: const Icon(Icons.link_off), label: const Text('직접 연결 해제'))),
+                    ],
+                  ),
+                ),
+              ] else if (diagnostic != null) ...[
+                const SizedBox(height: 6),
+                Text(diagnostic!, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant)),
+              ],
+              const SizedBox(height: 4),
+              Text(
+                '현재 단계는 BLE GATT/Classic SPP 전송 계층 연결과 서비스 구조 확인입니다. Xiaomi 인증(AuthKey/로컬 바인딩), 암호화 세션 및 전자책 전송은 아직 연결되지 않았습니다.',
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
 
@@ -9,6 +10,62 @@ class BandDevice {
 
   final String id;
   final String name;
+}
+
+/// 连接路径。Direct 模式提供原生 BLE GATT / Classic SPP 传输诊断，尚未启用 Xiaomi 认证和书籍协议。
+enum BandConnectionMode { xiaomi, direct }
+
+class BandDirectDevice {
+  const BandDirectDevice({
+    required this.name,
+    required this.address,
+    required this.rssi,
+    this.serviceUuids = const <String>[],
+    this.manufacturerData = const <String, String>{},
+  });
+
+  final String name;
+  final String address;
+  final int rssi;
+  final List<String> serviceUuids;
+  final Map<String, String> manufacturerData;
+
+  factory BandDirectDevice.fromMap(Map<dynamic, dynamic> value) => BandDirectDevice(
+    name: value['name']?.toString() ?? '알 수 없는 기기',
+    address: value['address']?.toString() ?? '',
+    rssi: (value['rssi'] as num?)?.toInt() ?? -127,
+    serviceUuids: (value['serviceUuids'] as List<dynamic>?)?.map((e) => e.toString()).toList() ?? const <String>[],
+    manufacturerData: (value['manufacturerData'] as Map<dynamic, dynamic>?)?.map(
+      (key, value) => MapEntry(key.toString(), value.toString()),
+    ) ?? const <String, String>{},
+  );
+}
+
+class BandDirectConnection {
+  const BandDirectConnection({
+    required this.transport,
+    required this.address,
+    required this.protocolMatched,
+    required this.services,
+    this.note = '',
+    this.state = '',
+  });
+
+  final String transport;
+  final String address;
+  final bool protocolMatched;
+  final List<dynamic> services;
+  final String note;
+  final String state;
+
+  factory BandDirectConnection.fromMap(Map<dynamic, dynamic> value) => BandDirectConnection(
+    transport: value['transport']?.toString() ?? '',
+    address: value['address']?.toString() ?? '',
+    protocolMatched: value['protocolMatched'] == true,
+    services: value['services'] as List<dynamic>? ?? const <dynamic>[],
+    note: value['note']?.toString() ?? '',
+    state: value['state']?.toString() ?? '',
+  );
 }
 
 /// 传书链路的可读异常，[message] 直接呈现在页面上。
@@ -37,13 +94,15 @@ enum BandLinkEvent {
 class BandBookLink {
   BandBookLink({MethodChannel? methodChannel, EventChannel? eventChannel})
     : _methods = methodChannel ?? const MethodChannel('fqapp/band-book'),
-      _events = eventChannel ?? const EventChannel('fqapp/band-book/events');
+      _events = eventChannel ?? const EventChannel('fqapp/band-book/events'),
+      _directEvents = const EventChannel('fqapp/band-book/direct-events');
 
   /// 平台侧控制帧的保留 tag，与手环端 `__hs__` / `file` 不冲突。
   static const String linkTag = '__link__';
 
   final MethodChannel _methods;
   final EventChannel _events;
+  final EventChannel _directEvents;
   StreamSubscription<dynamic>? _subscription;
   final StreamController<Map<String, dynamic>> _incoming =
       StreamController<Map<String, dynamic>>.broadcast();
@@ -51,6 +110,8 @@ class BandBookLink {
       StreamController<BandLinkEvent>.broadcast();
 
   Stream<Map<String, dynamic>> get incoming => _incoming.stream;
+
+  Stream<Map<String, dynamic>> get directEvents => _directEvents.receiveBroadcastStream().where((e) => e is Map).map((e) => Map<String, dynamic>.from(e as Map));
 
   /// 平台侧判断的链路异常，用于触发重连。
   Stream<BandLinkEvent> get linkEvents => _linkEvents.stream;
@@ -82,6 +143,64 @@ class BandBookLink {
         );
   }
 
+  Future<BandConnectionMode> getConnectionMode() async {
+    final value = await _methods.invokeMethod<String>('getConnectionMode');
+    return value == 'direct' ? BandConnectionMode.direct : BandConnectionMode.xiaomi;
+  }
+
+  Future<void> setConnectionMode(BandConnectionMode mode) async {
+    await _methods.invokeMethod<String>('setConnectionMode', {
+      'mode': mode == BandConnectionMode.direct ? 'direct' : 'xiaomi',
+    });
+  }
+
+  /// 搜索附近 BLE 设备 8 秒，返回名称、MAC 和 RSSI。
+  Future<List<BandDirectDevice>> scanDirectDevices() async {
+    try {
+      final raw = await _methods.invokeListMethod<dynamic>('scanDirectDevices');
+      return (raw ?? const <dynamic>[])
+          .whereType<Map>()
+          .map(BandDirectDevice.fromMap)
+          .where((device) => device.address.isNotEmpty)
+          .toList(growable: false);
+    } on PlatformException catch (error) {
+      throw BandBookException(error.message ?? '블루투스 검색에 실패했습니다');
+    } on MissingPluginException {
+      throw const BandBookException('현재 플랫폼은 직접 블루투스 검색을 지원하지 않습니다');
+    }
+  }
+
+  /// 연결된 BLE GATT 또는 Classic SPP 전송 계층을 진단한다.
+  /// 이 메서드는 Xiaomi 인증/암호화 세션까지 완료했다는 뜻은 아니다.
+  Future<BandDirectConnection> connectDirectDevice(BandDirectDevice device, {String transport = 'ble'}) async {
+    try {
+      final value = await _methods.invokeMapMethod<String, dynamic>('connectDirectDevice', {
+        'address': device.address,
+        'transport': transport,
+      });
+      if (value == null) throw const BandBookException('직접 연결 결과를 받지 못했습니다');
+      return BandDirectConnection.fromMap(value);
+    } on PlatformException catch (error) {
+      throw BandBookException(error.message ?? '직접 연결에 실패했습니다');
+    } on MissingPluginException {
+      throw const BandBookException('현재 앱 버전은 직접 연결을 지원하지 않습니다');
+    }
+  }
+
+  Future<Map<String, dynamic>> getDirectStatus() async {
+    final value = await _methods.invokeMapMethod<String, dynamic>('getDirectStatus');
+    return value ?? <String, dynamic>{};
+  }
+
+  Future<void> disconnectDirectDevice() async {
+    await _methods.invokeMethod<void>('disconnectDirectDevice');
+  }
+
+  Future<int> sendDirectBytes(List<int> bytes) async {
+    final sent = await _methods.invokeMapMethod<String, dynamic>('sendDirectBytes', {'data': Uint8List.fromList(bytes)});
+    return (sent?['sentBytes'] as num?)?.toInt() ?? (sent?['queuedBytes'] as num?)?.toInt() ?? 0;
+  }
+
   /// 取已连接设备 + 申请 DEVICE_MANAGER + 拉起手环接收页 `/pages/push`。
   ///
   /// 幂等：已绑定且设备仍在连接列表时直接复用，不会把用户手环上的页面
@@ -90,15 +209,15 @@ class BandBookLink {
     try {
       final result = await _methods.invokeMapMethod<String, dynamic>('connect');
       final id = result?['id'] as String? ?? '';
-      final name = result?['name'] as String? ?? '手环';
+      final name = result?['name'] as String? ?? '밴드';
       if (id.isEmpty) {
-        throw const BandBookException('未能读取手环信息，请重试');
+        throw const BandBookException('밴드 정보를 읽지 못했습니다. 다시 시도하세요');
       }
       return BandDevice(id: id, name: name);
     } on PlatformException catch (error) {
-      throw BandBookException(error.message ?? '连接手环失败');
+      throw BandBookException(error.message ?? '밴드 연결에 실패했습니다');
     } on MissingPluginException {
-      throw const BandBookException('当前平台不支持手环传书（仅 Android）');
+      throw const BandBookException('현재 플랫폼은 밴드 책 전송을 지원하지 않습니다 (Android만 지원)');
     }
   }
 
@@ -117,9 +236,9 @@ class BandBookLink {
     try {
       await _methods.invokeMethod<void>('send', {'message': jsonEncode(message)});
     } on PlatformException catch (error) {
-      throw BandBookException(error.message ?? '消息发送失败');
+      throw BandBookException(error.message ?? '메시지 전송에 실패했습니다');
     } on MissingPluginException {
-      throw const BandBookException('当前平台不支持手环传书（仅 Android）');
+      throw const BandBookException('현재 플랫폼은 밴드 책 전송을 지원하지 않습니다 (Android만 지원)');
     }
   }
 
