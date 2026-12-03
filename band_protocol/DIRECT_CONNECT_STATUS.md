@@ -74,3 +74,45 @@ AstroBox-NG 관련 공개 소스는 AGPL-3.0 및 저장소별 추가 저작자 �
 7. 연결 결과와 GATT 서비스/특성 목록, 오류 문구를 기록한다.
 
 주의: 이 진단 빌드에서 원시 바이트 송신 API는 통신 계층 점검용이다. 인증되지 않은 임의 패킷을 보내지 않는다. Xiaomi 세션 인증이 연결되기 전에는 책 전송 기능을 사용하지 않는다.
+
+## Phase 2b/3 갱신: GATT 안정화와 AuthKey 수동 인증 브리지
+
+### 추가된 것
+
+- Kotlin GATT 안정화 (`DirectBluetoothManager`, `GattOperationQueue`, `BleLinkPolicy`)
+  - 연결 순서: 기기 확보(스캔 캐시/주소 필터 스캔) → connect(즉시 실패 시 1회 재시도) → MTU 247 요청 → 서비스 검색 → CCCD → 0050 probe 읽기 → 준비 완료
+  - 모든 읽기/쓰기/CCCD를 큐로 직렬화 (busy 재시도, 쓰기 간 12ms 간격, 타임아웃)
+  - 연결 후 nonzero status로 끊겨도 `disconnected` 이벤트 전달 (기존에는 누락)
+  - 알림은 005E, 쓰기는 005F를 우선 (AstroBox 방향), 속성으로 검증
+  - MTU 한도를 넘는 프레임은 `payload_exceeds_mtu`로 거절 (분할하지 않음)
+- Rust 세션 (`rust/src/band_direct`, frb 표면은 `rust/src/api/band_direct.rs`)
+  - Core의 `create_device`를 AuthKey로 구동하고, `sender`를 Dart를 거쳐 Kotlin 쓰기에 연결
+  - 쓰기 결과를 되돌려 받아 SAR 계층이 쓰기 실패를 실패로 인식
+  - 실패를 `auth_key_mismatch` / `watch_rejected(code)` / `link_reset` / `write_failed` / `transport_closed` / `timeout`으로 분류
+  - AuthKey는 hex 32자로 엄격히 정규화 (Core 파서가 `+`를 받아들이는 점 방어), 로그/Debug에 노출하지 않음
+- Dart (`lib/services/band_direct/`)
+  - `BandDirectBridge`: 수신 `data` 이벤트를 순서대로 `on_packet`에, Rust 송신 프레임을 순서대로 Kotlin에
+  - AuthKey 보관은 Secure Storage (기기별), 성공 시에만 저장
+  - Direct 카드에 AuthKey 입력칸. 비워 두면 기존 전송 계층 진단 경로 그대로
+- `BandBookLink.directEvents`를 공유 스트림으로 변경 (플랫폼 싱크가 하나뿐이라 구독자가 둘이면 서로를 끊음)
+
+### 검증 상태
+
+- Rust: Core 연동 포함 단위/통합 테스트 통과 (단, 시계 쪽 핸드셰이크를 흉내 내는 테스트는 없음)
+- Kotlin: 순수 로직 JUnit + 가짜 GATT 스택 시나리오(`android/tools/ble_fake_harness`) 통과. 실제 `android.jar` 대상 컴파일과 Gradle 빌드는 미실행
+- Dart: 문법만 파서로 검사. analyzer / `flutter test` 미실행 (SDK 부재)
+- frb 코드 생성: 실행해 확인했으나 Dart 포맷 단계는 건너뜀 (`scripts`의 정식 빌드가 다시 생성함)
+- Redmi Watch 6 실기기: 미실행
+
+### 실기기에서 가장 먼저 볼 것
+
+1. `logcat -s YeyuBle`: MTU 값, probe 읽기 결과, status 133 재시도 여부
+2. SAR 버전(기본 2)이 이 모델에 맞는지. 맞지 않으면 인증이 `link_reset`/`timeout`으로 끝날 수 있음
+3. BLE에서 장치 종류를 iOS로 보고하는 Core 기본값(`force_android=false`)이 이 시계에서 통하는지
+4. 알림(005E)·쓰기(005F) 방향과 `characteristicSelection`에 찍히는 속성값
+
+### 아직 하지 않은 것
+
+- 로컬 바인딩 (AuthKey 수동 입력이 먼저, 로컬 바인딩은 `verify_mode == AppLocal`인 기기에서만 가능)
+- 인증 후 RPK `system.interconnect` 연결(`resource.quick_app_list` → `thirdparty.send_message`)과 책 전송 상태 머신 연결
+- 인증 전에 시계가 먼저 보낸 패킷의 보관/재생 (AstroBox와 동일하게 현재는 버려짐)

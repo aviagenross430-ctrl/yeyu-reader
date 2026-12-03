@@ -8,6 +8,10 @@ import '../services/band_book/band_book_catalog.dart';
 import '../services/band_book/band_book_remote.dart';
 import '../services/band_book/band_book_transfer.dart';
 import '../services/band_book/band_book_link.dart';
+import '../services/band_direct/band_direct_adapters.dart';
+import '../services/band_direct/band_direct_authkey.dart';
+import '../services/band_direct/band_direct_bridge.dart';
+import '../services/band_direct/band_direct_key_store.dart';
 import '../services/band_book/band_reading_sync.dart';
 import '../services/book_update_service.dart';
 import '../theme/md3.dart';
@@ -56,6 +60,11 @@ class _BandBookPageState extends State<BandBookPage> {
   String? _directDiagnostic;
   List<dynamic> _directServices = const <dynamic>[];
   StreamSubscription<Map<String, dynamic>>? _directEventSubscription;
+  final TextEditingController _directAuthKey = TextEditingController();
+  bool _directRememberKey = true;
+  bool _directAuthenticated = false;
+  BandDirectBridge? _directBridgeInstance;
+  BandDirectKeyStore? _directKeyStoreInstance;
   String? _pushing;
   String? _probing;
   String? _syncHint;
@@ -73,7 +82,30 @@ class _BandBookPageState extends State<BandBookPage> {
   void dispose() {
     _transfer.removeListener(_onTransferChanged);
     _directEventSubscription?.cancel();
+    final bridge = _directBridgeInstance;
+    if (bridge != null) unawaited(bridge.close());
+    _directAuthKey.dispose();
     super.dispose();
+  }
+
+  /// 처음 쓸 때 만든다. 직접 연결을 쓰지 않는 사용자의 화면에는 아무 영향이 없다.
+  BandDirectBridge get _directBridge => _directBridgeInstance ??= BandDirectBridge(
+        transport: BandBookLinkTransport(),
+        engine: const RustBandDirectEngine(),
+        onLinkLost: _onDirectLinkLost,
+      );
+
+  BandDirectKeyStore get _directKeyStore => _directKeyStoreInstance ??= BandDirectKeyStore();
+
+  void _onDirectLinkLost() {
+    if (!mounted) return;
+    setState(() {
+      _directAuthenticated = false;
+      _directConnectedAddress = null;
+      _directTransport = null;
+      _directServices = const <dynamic>[];
+      _directDiagnostic = '시계와의 연결이 끊어졌습니다. 다시 연결해 주세요.';
+    });
   }
 
   void _onDirectEvent(Map<String, dynamic> event) {
@@ -81,6 +113,7 @@ class _BandBookPageState extends State<BandBookPage> {
     final type = event['type']?.toString();
     if (type == 'disconnected' || type == 'transportError') {
       setState(() {
+        _directAuthenticated = false;
         _directConnectedAddress = null;
         _directTransport = null;
         _directServices = const <dynamic>[];
@@ -163,7 +196,71 @@ class _BandBookPageState extends State<BandBookPage> {
     }
   }
 
+  /// AuthKey가 있으면(입력했거나 이 기기에 저장돼 있으면) 전송 연결 뒤 Xiaomi 인증까지 진행하고,
+  /// 없으면 예전처럼 전송 계층과 서비스 구조만 확인한다.
   Future<void> _connectDirectDevice(BandDirectDevice device, String transport) async {
+    if (_directConnecting) return;
+    final typed = _directAuthKey.text.trim();
+    String? stored;
+    if (typed.isEmpty) {
+      try {
+        stored = await _directKeyStore.read(device.address);
+      } catch (_) {}
+    }
+    final keyInput = typed.isNotEmpty ? typed : (stored ?? '');
+    if (keyInput.isEmpty) {
+      await _connectDirectDiagnostics(device, transport);
+      return;
+    }
+    if (!mounted) return;
+    setState(() {
+      _directConnecting = true;
+      _directAuthenticated = false;
+      _directDiagnostic = null;
+    });
+    try {
+      final result = await _directBridge.authenticate(
+        device: device,
+        transportKind: transport,
+        authKeyInput: keyInput,
+      );
+      if (!mounted) return;
+      if (result.ok) {
+        final normalized = normalizeAuthKey(keyInput);
+        if (typed.isNotEmpty && _directRememberKey && normalized != null) {
+          try {
+            await _directKeyStore.save(device.address, normalized);
+          } catch (_) {
+            if (mounted) md3ShowSnackBar(context, 'AuthKey를 저장하지 못했습니다. 다음에는 다시 입력해야 합니다.');
+          }
+        }
+        if (!mounted) return;
+        setState(() {
+          _directAuthenticated = true;
+          _directConnectedAddress = device.address;
+          _directTransport = transport;
+          _directServices = const <dynamic>[];
+          _directDiagnostic = typed.isEmpty ? '저장된 AuthKey로 인증했습니다.' : result.userMessage;
+        });
+        md3ShowSnackBar(context, result.userMessage);
+      } else {
+        setState(() {
+          _directAuthenticated = false;
+          _directConnectedAddress = null;
+          _directTransport = null;
+          _directServices = const <dynamic>[];
+          _directDiagnostic = result.userMessage;
+        });
+        md3ShowSnackBar(context, result.userMessage);
+      }
+    } catch (error) {
+      if (mounted) md3ShowSnackBar(context, '직접 연결 실패: $error');
+    } finally {
+      if (mounted) setState(() => _directConnecting = false);
+    }
+  }
+
+  Future<void> _connectDirectDiagnostics(BandDirectDevice device, String transport) async {
     if (_directConnecting) return;
     setState(() {
       _directConnecting = true;
@@ -190,9 +287,11 @@ class _BandBookPageState extends State<BandBookPage> {
 
   Future<void> _disconnectDirectDevice() async {
     try {
+      await _directBridge.close();
       await BandBookLink().disconnectDirectDevice();
       if (!mounted) return;
       setState(() {
+        _directAuthenticated = false;
         _directConnectedAddress = null;
         _directTransport = null;
         _directServices = const <dynamic>[];
@@ -562,6 +661,10 @@ class _BandBookPageState extends State<BandBookPage> {
                     connectedTransport: _directTransport,
                     diagnostic: _directDiagnostic,
                     services: _directServices,
+                    authKeyController: _directAuthKey,
+                    rememberKey: _directRememberKey,
+                    authenticated: _directAuthenticated,
+                    onRememberKeyChanged: (value) => setState(() => _directRememberKey = value),
                     onModeChanged: _setConnectionMode,
                     onScan: _scanDirectDevices,
                     onConnect: _connectDirectDevice,
@@ -1357,6 +1460,10 @@ class _ConnectionModeCard extends StatelessWidget {
     required this.connectedTransport,
     required this.diagnostic,
     required this.services,
+    required this.authKeyController,
+    required this.rememberKey,
+    required this.authenticated,
+    required this.onRememberKeyChanged,
     required this.onModeChanged,
     required this.onScan,
     required this.onConnect,
@@ -1371,6 +1478,10 @@ class _ConnectionModeCard extends StatelessWidget {
   final String? connectedTransport;
   final String? diagnostic;
   final List<dynamic> services;
+  final TextEditingController authKeyController;
+  final bool rememberKey;
+  final bool authenticated;
+  final ValueChanged<bool> onRememberKeyChanged;
   final ValueChanged<BandConnectionMode> onModeChanged;
   final VoidCallback onScan;
   final void Function(BandDirectDevice device, String transport) onConnect;
@@ -1404,9 +1515,42 @@ class _ConnectionModeCard extends StatelessWidget {
               groupValue: mode,
               onChanged: (value) { if (value != null) onModeChanged(value); },
               title: const Text('Direct Bluetooth'),
-              subtitle: const Text('BLE GATT / Classic SPP 직접 연결 · Xiaomi 인증은 별도 단계'),
+              subtitle: const Text('BLE GATT / Classic SPP 직접 연결 · AuthKey 수동 입력으로 Xiaomi 인증'),
             ),
             if (mode == BandConnectionMode.direct) ...[
+              const SizedBox(height: 8),
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: authKeyController,
+                builder: (context, value, _) {
+                  final (_, issue) = checkAuthKey(value.text);
+                  final problem = describeAuthKeyIssue(issue, digitCount: authKeyDigitCount(value.text));
+                  return TextField(
+                    controller: authKeyController,
+                    enabled: !connecting && connectedAddress == null,
+                    obscureText: true,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    decoration: InputDecoration(
+                      isDense: true,
+                      border: const OutlineInputBorder(),
+                      labelText: 'AuthKey (16진수 32자리)',
+                      errorText: problem,
+                      helperText: value.text.trim().isEmpty
+                          ? '입력하면 연결 후 Xiaomi 인증까지 진행하고, 비워 두면 전송 계층만 확인합니다. 이 기기에 저장된 키가 있으면 자동으로 사용합니다.'
+                          : (issue == null ? '형식이 올바릅니다' : null),
+                      helperMaxLines: 3,
+                    ),
+                  );
+                },
+              ),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                controlAffinity: ListTileControlAffinity.leading,
+                value: rememberKey,
+                onChanged: connecting ? null : (value) => onRememberKeyChanged(value ?? true),
+                title: const Text('인증에 성공하면 이 기기의 AuthKey를 안전하게 저장'),
+              ),
               const SizedBox(height: 4),
               SizedBox(
                 width: double.infinity,
@@ -1467,7 +1611,7 @@ class _ConnectionModeCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('전송 계층 연결됨 · ${connectedTransport?.toUpperCase() ?? ''}', style: Theme.of(context).textTheme.titleSmall),
+                      Text('${authenticated ? '인증 완료' : '전송 계층 연결됨'} · ${connectedTransport?.toUpperCase() ?? ''}', style: Theme.of(context).textTheme.titleSmall),
                       Text(connectedAddress!, style: Theme.of(context).textTheme.bodySmall),
                       if (diagnostic != null) Text(diagnostic!, style: Theme.of(context).textTheme.bodySmall),
                       if (services.isNotEmpty) ...[
@@ -1498,7 +1642,7 @@ class _ConnectionModeCard extends StatelessWidget {
               ],
               const SizedBox(height: 4),
               Text(
-                '현재 단계는 BLE GATT/Classic SPP 전송 계층 연결과 서비스 구조 확인입니다. Xiaomi 인증(AuthKey/로컬 바인딩), 암호화 세션 및 전자책 전송은 아직 연결되지 않았습니다.',
+                'AuthKey를 입력하면 BLE GATT/Classic SPP 연결 뒤 Xiaomi 인증까지 진행합니다. 인증 이후의 퀵앱 연동과 전자책 전송은 아직 연결되지 않았습니다.',
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
               ),
             ],

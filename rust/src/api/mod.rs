@@ -13,6 +13,8 @@
 //! cancellable once submitted - so cancellation is a "stop the work", not a
 //! transaction.
 
+pub mod band_direct;
+
 use std::collections::HashMap;
 use std::future::Future;
 use std::path::PathBuf;

@@ -49,6 +49,9 @@ class BandDirectConnection {
     required this.services,
     this.note = '',
     this.state = '',
+    this.mtu,
+    this.maxPayload,
+    this.notifyEnabled,
   });
 
   final String transport;
@@ -58,6 +61,13 @@ class BandDirectConnection {
   final String note;
   final String state;
 
+  /// 협상된 ATT MTU와 한 번에 쓸 수 있는 최대 바이트(MTU - 3). BLE에서만 채워진다.
+  final int? mtu;
+  final int? maxPayload;
+
+  /// 알림 구독(CCCD)이 성공했는지. 값이 없으면(SPP 등) null.
+  final bool? notifyEnabled;
+
   factory BandDirectConnection.fromMap(Map<dynamic, dynamic> value) => BandDirectConnection(
     transport: value['transport']?.toString() ?? '',
     address: value['address']?.toString() ?? '',
@@ -65,6 +75,9 @@ class BandDirectConnection {
     services: value['services'] as List<dynamic>? ?? const <dynamic>[],
     note: value['note']?.toString() ?? '',
     state: value['state']?.toString() ?? '',
+    mtu: (value['mtu'] as num?)?.toInt(),
+    maxPayload: (value['maxPayload'] as num?)?.toInt(),
+    notifyEnabled: value['notifyEnabled'] as bool?,
   );
 }
 
@@ -111,7 +124,14 @@ class BandBookLink {
 
   Stream<Map<String, dynamic>> get incoming => _incoming.stream;
 
-  Stream<Map<String, dynamic>> get directEvents => _directEvents.receiveBroadcastStream().where((e) => e is Map).map((e) => Map<String, dynamic>.from(e as Map));
+  /// 직접 블루투스 이벤트. 플랫폼 쪽 싱크는 하나뿐이라(두 번째 listen이 첫 번째를 끊는다)
+  /// 인스턴스마다 새 스트림을 만들면 안 된다. 프로세스 전체에서 하나를 공유한다.
+  Stream<Map<String, dynamic>> get directEvents => _sharedDirectEvents ??= _directEvents
+      .receiveBroadcastStream()
+      .where((e) => e is Map)
+      .map((e) => Map<String, dynamic>.from(e as Map));
+
+  static Stream<Map<String, dynamic>>? _sharedDirectEvents;
 
   /// 平台侧判断的链路异常，用于触发重连。
   Stream<BandLinkEvent> get linkEvents => _linkEvents.stream;
