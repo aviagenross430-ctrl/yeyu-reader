@@ -68,15 +68,24 @@ impl WriteBridge {
 
         let id = self.next_id.fetch_add(1, Ordering::SeqCst);
         let (tx, rx) = oneshot::channel();
-        self.pending.lock().unwrap_or_else(|p| p.into_inner()).insert(id, tx);
+        self.pending
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .insert(id, tx);
 
         // Re-check after registering so a close() racing with us cannot strand the waiter.
         if self.closed.load(Ordering::SeqCst) {
-            self.pending.lock().unwrap_or_else(|p| p.into_inner()).remove(&id);
+            self.pending
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .remove(&id);
             return Err(BridgeSendError::Closed);
         }
         if !(self.emitter)(OutgoingBatch { id, chunks }) {
-            self.pending.lock().unwrap_or_else(|p| p.into_inner()).remove(&id);
+            self.pending
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .remove(&id);
             return Err(BridgeSendError::Closed);
         }
 
@@ -89,8 +98,14 @@ impl WriteBridge {
             // The sender side was dropped: close() failed this waiter.
             Ok(Err(_)) => Err(BridgeSendError::Closed),
             Err(_) => {
-                self.pending.lock().unwrap_or_else(|p| p.into_inner()).remove(&id);
-                let reason = format!("transport did not confirm write {id} in {:?}", self.write_timeout);
+                self.pending
+                    .lock()
+                    .unwrap_or_else(|p| p.into_inner())
+                    .remove(&id);
+                let reason = format!(
+                    "transport did not confirm write {id} in {:?}",
+                    self.write_timeout
+                );
                 self.record_error(&reason);
                 Err(BridgeSendError::Io(reason))
             }
@@ -100,12 +115,20 @@ impl WriteBridge {
     /// Reports the outcome of batch `id`. Returns `false` for an unknown id
     /// (already timed out, or the bridge is closed).
     pub fn complete(&self, id: u32, error: Option<String>) -> bool {
-        let waiter = self.pending.lock().unwrap_or_else(|p| p.into_inner()).remove(&id);
+        let waiter = self
+            .pending
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .remove(&id);
         match waiter {
             Some(tx) => {
                 let _ = tx.send(match error {
                     None => Ok(()),
-                    Some(e) => Err(if e.is_empty() { "transport write failed".to_string() } else { e }),
+                    Some(e) => Err(if e.is_empty() {
+                        "transport write failed".to_string()
+                    } else {
+                        e
+                    }),
                 });
                 true
             }
@@ -117,12 +140,18 @@ impl WriteBridge {
     pub fn close(&self) {
         self.closed.store(true, Ordering::SeqCst);
         // Dropping the senders resolves each waiter with `Closed`.
-        self.pending.lock().unwrap_or_else(|p| p.into_inner()).clear();
+        self.pending
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .clear();
     }
 
     /// The most recent write failure, if any. Used to explain a failed connect.
     pub fn last_error(&self) -> Option<String> {
-        self.last_error.lock().unwrap_or_else(|p| p.into_inner()).clone()
+        self.last_error
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .clone()
     }
 
     fn record_error(&self, reason: &str) {
@@ -139,7 +168,10 @@ mod tests {
         let (tx, rx) = mpsc::channel();
         let tx = Mutex::new(tx);
         let emitter: Emitter = Arc::new(move |b| tx.lock().unwrap().send(b).is_ok());
-        (WriteBridge::new(emitter, Duration::from_millis(timeout_ms)), rx)
+        (
+            WriteBridge::new(emitter, Duration::from_millis(timeout_ms)),
+            rx,
+        )
     }
 
     #[tokio::test]
@@ -147,7 +179,9 @@ mod tests {
         let (bridge, rx) = bridge_with_channel(2_000);
         let b = bridge.clone();
         let task = tokio::spawn(async move { b.send(vec![vec![1, 2, 3], vec![4]]).await });
-        let batch = tokio::task::spawn_blocking(move || rx.recv().unwrap()).await.unwrap();
+        let batch = tokio::task::spawn_blocking(move || rx.recv().unwrap())
+            .await
+            .unwrap();
         assert_eq!(batch.chunks, vec![vec![1, 2, 3], vec![4]]);
         assert!(bridge.complete(batch.id, None));
         assert_eq!(task.await.unwrap(), Ok(()));
@@ -158,10 +192,18 @@ mod tests {
         let (bridge, rx) = bridge_with_channel(2_000);
         let b = bridge.clone();
         let task = tokio::spawn(async move { b.send(vec![vec![9]]).await });
-        let batch = tokio::task::spawn_blocking(move || rx.recv().unwrap()).await.unwrap();
+        let batch = tokio::task::spawn_blocking(move || rx.recv().unwrap())
+            .await
+            .unwrap();
         bridge.complete(batch.id, Some("GATT write failed (status=133)".into()));
-        assert_eq!(task.await.unwrap(), Err(BridgeSendError::Io("GATT write failed (status=133)".into())));
-        assert_eq!(bridge.last_error().as_deref(), Some("GATT write failed (status=133)"));
+        assert_eq!(
+            task.await.unwrap(),
+            Err(BridgeSendError::Io("GATT write failed (status=133)".into()))
+        );
+        assert_eq!(
+            bridge.last_error().as_deref(),
+            Some("GATT write failed (status=133)")
+        );
     }
 
     #[tokio::test]
@@ -169,18 +211,29 @@ mod tests {
         let (bridge, rx) = bridge_with_channel(2_000);
         let b = bridge.clone();
         let task = tokio::spawn(async move { b.send(vec![vec![9]]).await });
-        let batch = tokio::task::spawn_blocking(move || rx.recv().unwrap()).await.unwrap();
+        let batch = tokio::task::spawn_blocking(move || rx.recv().unwrap())
+            .await
+            .unwrap();
         bridge.complete(batch.id, Some(String::new()));
-        assert_eq!(task.await.unwrap(), Err(BridgeSendError::Io("transport write failed".into())));
+        assert_eq!(
+            task.await.unwrap(),
+            Err(BridgeSendError::Io("transport write failed".into()))
+        );
     }
 
     #[tokio::test]
     async fn unconfirmed_write_times_out_and_a_late_confirmation_is_ignored() {
         let (bridge, rx) = bridge_with_channel(60);
         let result = bridge.send(vec![vec![1]]).await;
-        assert!(matches!(result, Err(BridgeSendError::Io(ref m)) if m.contains("did not confirm")), "{result:?}");
+        assert!(
+            matches!(result, Err(BridgeSendError::Io(ref m)) if m.contains("did not confirm")),
+            "{result:?}"
+        );
         let batch = rx.recv().unwrap();
-        assert!(!bridge.complete(batch.id, None), "late confirmation must not be accepted");
+        assert!(
+            !bridge.complete(batch.id, None),
+            "late confirmation must not be accepted"
+        );
     }
 
     #[tokio::test]
@@ -188,17 +241,25 @@ mod tests {
         let (bridge, rx) = bridge_with_channel(5_000);
         let b = bridge.clone();
         let task = tokio::spawn(async move { b.send(vec![vec![1]]).await });
-        let _ = tokio::task::spawn_blocking(move || rx.recv().unwrap()).await.unwrap();
+        let _ = tokio::task::spawn_blocking(move || rx.recv().unwrap())
+            .await
+            .unwrap();
         bridge.close();
         assert_eq!(task.await.unwrap(), Err(BridgeSendError::Closed));
-        assert_eq!(bridge.send(vec![vec![2]]).await, Err(BridgeSendError::Closed));
+        assert_eq!(
+            bridge.send(vec![vec![2]]).await,
+            Err(BridgeSendError::Closed)
+        );
     }
 
     #[tokio::test]
     async fn a_cancelled_stream_means_closed() {
         let emitter: Emitter = Arc::new(|_| false);
         let bridge = WriteBridge::new(emitter, Duration::from_secs(1));
-        assert_eq!(bridge.send(vec![vec![1]]).await, Err(BridgeSendError::Closed));
+        assert_eq!(
+            bridge.send(vec![vec![1]]).await,
+            Err(BridgeSendError::Closed)
+        );
     }
 
     #[tokio::test]
@@ -213,10 +274,20 @@ mod tests {
         let (bridge, rx) = bridge_with_channel(2_000);
         let (b1, b2) = (bridge.clone(), bridge.clone());
         let t1 = tokio::spawn(async move { b1.send(vec![vec![1]]).await });
-        let first = tokio::task::spawn_blocking({ let rx = rx; move || { let a = rx.recv().unwrap(); (a, rx) } }).await.unwrap();
+        let first = tokio::task::spawn_blocking({
+            let rx = rx;
+            move || {
+                let a = rx.recv().unwrap();
+                (a, rx)
+            }
+        })
+        .await
+        .unwrap();
         let (batch_a, rx) = first;
         let t2 = tokio::spawn(async move { b2.send(vec![vec![2]]).await });
-        let batch_b = tokio::task::spawn_blocking(move || rx.recv().unwrap()).await.unwrap();
+        let batch_b = tokio::task::spawn_blocking(move || rx.recv().unwrap())
+            .await
+            .unwrap();
         assert_ne!(batch_a.id, batch_b.id);
         // Complete out of order: only the matching send resolves each time.
         bridge.complete(batch_b.id, Some("boom".into()));

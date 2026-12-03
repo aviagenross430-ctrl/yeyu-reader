@@ -123,7 +123,9 @@ pub fn clear_emitter() {
 /// Reports the transport's answer for outgoing batch `id`.
 pub fn complete_write(id: u32, error: Option<String>) -> bool {
     let active = lock(&ACTIVE).clone();
-    active.map(|a| a.bridge.complete(id, error)).unwrap_or(false)
+    active
+        .map(|a| a.bridge.complete(id, error))
+        .unwrap_or(false)
 }
 
 /// Feeds bytes received from the watch into the core.
@@ -176,9 +178,9 @@ async fn teardown(active: &Arc<Active>) {
 
 /// Runs the Xiaomi handshake over an already-connected transport.
 pub async fn connect(params: ConnectParams) -> Result<(), Failure> {
-    let emitter = lock(&EMITTER).clone().ok_or_else(|| {
-        Failure::new(FailureKind::Other, "outgoing stream is not open")
-    })?;
+    let emitter = lock(&EMITTER)
+        .clone()
+        .ok_or_else(|| Failure::new(FailureKind::Other, "outgoing stream is not open"))?;
 
     ensure_core();
     disconnect().await;
@@ -241,7 +243,10 @@ pub async fn connect(params: ConnectParams) -> Result<(), Failure> {
             &active,
             Failure::new(
                 FailureKind::Timeout,
-                format!("handshake did not finish within {:?}", params.connect_timeout),
+                format!(
+                    "handshake did not finish within {:?}",
+                    params.connect_timeout
+                ),
             ),
         )),
     };
@@ -249,7 +254,10 @@ pub async fn connect(params: ConnectParams) -> Result<(), Failure> {
     match outcome {
         Ok(()) => {
             if active.torn_down.load(Ordering::SeqCst) {
-                return Err(Failure::new(FailureKind::TransportClosed, "disconnected while authenticating"));
+                return Err(Failure::new(
+                    FailureKind::TransportClosed,
+                    "disconnected while authenticating",
+                ));
             }
             set_state(SessionState::Ready);
             log::info!("[BandDirect] authenticated");
@@ -267,7 +275,10 @@ pub async fn connect(params: ConnectParams) -> Result<(), Failure> {
 /// transport refused, or a disconnect that happened underneath the handshake.
 fn explain(active: &Active, failure: Failure) -> Failure {
     if active.torn_down.load(Ordering::SeqCst) {
-        return Failure::new(FailureKind::TransportClosed, "transport closed while authenticating");
+        return Failure::new(
+            FailureKind::TransportClosed,
+            "transport closed while authenticating",
+        );
     }
     match failure.kind {
         FailureKind::AuthKeyMismatch | FailureKind::WatchRejected => failure,
@@ -312,7 +323,13 @@ mod tests {
     /// Emitter that acknowledges every batch immediately with `ack_error` and
     /// forwards the batch to the returned receiver. The session state seen at
     /// the first write is captured too.
-    fn transport(ack_error: Option<&'static str>) -> (Emitter, mpsc::Receiver<Vec<Vec<u8>>>, Arc<Mutex<Option<SessionState>>>) {
+    fn transport(
+        ack_error: Option<&'static str>,
+    ) -> (
+        Emitter,
+        mpsc::Receiver<Vec<Vec<u8>>>,
+        Arc<Mutex<Option<SessionState>>>,
+    ) {
         let (tx, rx) = mpsc::channel();
         let tx = Mutex::new(tx);
         let first_state = Arc::new(Mutex::new(None));
@@ -339,11 +356,23 @@ mod tests {
             matches!(failure.kind, FailureKind::Timeout | FailureKind::LinkReset),
             "unexpected failure: {failure:?}"
         );
-        let first = rx.try_recv().expect("the core must have written its first auth frame");
-        assert!(!first.is_empty() && first.iter().all(|c| !c.is_empty()), "empty frame");
-        assert!(first.iter().all(|c| c.len() <= 244), "chunk larger than the configured MTU payload");
+        let first = rx
+            .try_recv()
+            .expect("the core must have written its first auth frame");
+        assert!(
+            !first.is_empty() && first.iter().all(|c| !c.is_empty()),
+            "empty frame"
+        );
+        assert!(
+            first.iter().all(|c| c.len() <= 244),
+            "chunk larger than the configured MTU payload"
+        );
         assert_eq!(*lock(&first_state), Some(SessionState::Authenticating));
-        assert_eq!(state(), SessionState::Idle, "a failed connect must leave nothing behind");
+        assert_eq!(
+            state(),
+            SessionState::Idle,
+            "a failed connect must leave nothing behind"
+        );
         assert!(lock(&ACTIVE).is_none());
     }
 
@@ -367,10 +396,17 @@ mod tests {
         set_emitter(emitter);
 
         let task = tokio::spawn(connect(params(20_000)));
-        tokio::task::spawn_blocking(move || rx.recv_timeout(Duration::from_secs(5)).expect("first frame"))
-            .await
-            .unwrap();
-        let bridge = lock(&ACTIVE).clone().expect("session is active mid-handshake").bridge.clone();
+        tokio::task::spawn_blocking(move || {
+            rx.recv_timeout(Duration::from_secs(5))
+                .expect("first frame")
+        })
+        .await
+        .unwrap();
+        let bridge = lock(&ACTIVE)
+            .clone()
+            .expect("session is active mid-handshake")
+            .bridge
+            .clone();
         disconnect().await;
         assert_eq!(
             bridge.send(vec![vec![1]]).await,
@@ -391,7 +427,9 @@ mod tests {
     async fn connecting_without_an_open_outgoing_stream_fails_cleanly() {
         let _turn = SERIAL.lock().await;
         clear_emitter();
-        let failure = connect(params(1_000)).await.expect_err("no stream, no session");
+        let failure = connect(params(1_000))
+            .await
+            .expect_err("no stream, no session");
         assert_eq!(failure.kind, FailureKind::Other);
         assert!(failure.message.contains("outgoing stream"), "{failure:?}");
         assert_eq!(state(), SessionState::Idle);
@@ -406,9 +444,12 @@ mod tests {
         let (emitter, rx, _) = transport(None);
         set_emitter(emitter);
         let task = tokio::spawn(connect(params(3_000)));
-        tokio::task::spawn_blocking(move || rx.recv_timeout(Duration::from_secs(5)).expect("first frame"))
-            .await
-            .unwrap();
+        tokio::task::spawn_blocking(move || {
+            rx.recv_timeout(Duration::from_secs(5))
+                .expect("first frame")
+        })
+        .await
+        .unwrap();
         let calls = Arc::new(AtomicUsize::new(0));
         for chunk in [vec![0u8; 3], vec![0xa5; 40], vec![0xff; 600], Vec::new()] {
             on_packet(chunk);
@@ -427,18 +468,28 @@ mod tests {
         set_emitter(emitter);
         let first = tokio::spawn(connect(params(20_000)));
         let rx = tokio::task::spawn_blocking(move || {
-            rx.recv_timeout(Duration::from_secs(5)).expect("first session frame");
+            rx.recv_timeout(Duration::from_secs(5))
+                .expect("first session frame");
             rx
         })
         .await
         .unwrap();
 
         let second = tokio::spawn(connect(params(2_500)));
-        let first_result = tokio::time::timeout(Duration::from_secs(5), first).await.unwrap().unwrap();
-        assert_eq!(first_result.expect_err("replaced").kind, FailureKind::TransportClosed);
-        tokio::task::spawn_blocking(move || rx.recv_timeout(Duration::from_secs(5)).expect("second session frame"))
+        let first_result = tokio::time::timeout(Duration::from_secs(5), first)
             .await
+            .unwrap()
             .unwrap();
+        assert_eq!(
+            first_result.expect_err("replaced").kind,
+            FailureKind::TransportClosed
+        );
+        tokio::task::spawn_blocking(move || {
+            rx.recv_timeout(Duration::from_secs(5))
+                .expect("second session frame")
+        })
+        .await
+        .unwrap();
         assert!(second.await.unwrap().is_err());
         assert_eq!(state(), SessionState::Idle);
     }
@@ -474,14 +525,20 @@ mod tests {
 
         let mut seen: Vec<Vec<Vec<u8>>> = Vec::new();
         let first = tokio::task::spawn_blocking(move || {
-            let first = rx.recv_timeout(Duration::from_secs(5)).expect("the core's own first frame");
+            let first = rx
+                .recv_timeout(Duration::from_secs(5))
+                .expect("the core's own first frame");
             (first, rx)
         })
         .await
         .unwrap();
         seen.push(first.0);
         let rx = first.1;
-        assert_eq!(start_responses(&seen), 0, "premise: no start response before the watch asks");
+        assert_eq!(
+            start_responses(&seen),
+            0,
+            "premise: no start response before the watch asks"
+        );
 
         let request = L1CmdBuilder::new()
             .cmd(CmdCode::CmdL1startReq)
@@ -507,7 +564,10 @@ mod tests {
         })
         .await
         .unwrap();
-        assert!(answered, "the core never answered the watch's start request through the bridge");
+        assert!(
+            answered,
+            "the core never answered the watch's start request through the bridge"
+        );
 
         disconnect().await;
         let _ = task.await;
