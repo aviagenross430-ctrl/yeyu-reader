@@ -1,0 +1,29 @@
+--- /tmp/device.rs.orig	2026-12-02 05:44:11.442039943 +0000
++++ src/rpc/device.rs	2026-12-02 05:44:11.470181151 +0000
+@@ -252,6 +252,7 @@
+ 
+ pub async fn network_speed(args: Addr, _: Option<Progress>) -> anyhow::Result<NetworkSpeed> {
+     use crate::device::vivo::components::erpc::ErpcSystem;
++    #[cfg(feature = "xiaomi-network-stack")]
+     use crate::device::xiaomi::components::network::NetworkSystem;
+ 
+     let addr = args.addr;
+@@ -262,6 +263,7 @@
+                 .map(|device| device.kind())
+                 .unwrap_or(DeviceKind::Xiaomi);
+             match kind {
++                #[cfg(feature = "xiaomi-network-stack")]
+                 DeviceKind::Xiaomi => {
+                     let system = world
+                         .get_mut::<NetworkSystem>(entity)
+@@ -272,6 +274,10 @@
+                         read: speed.read,
+                     })
+                 }
++                #[cfg(not(feature = "xiaomi-network-stack"))]
++                DeviceKind::Xiaomi => Err(anyhow!(
++                    "Xiaomi network stack is disabled in this build"
++                )),
+                 DeviceKind::Vivo => {
+                     let system = world
+                         .get_mut::<ErpcSystem>(entity)
