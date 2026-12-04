@@ -48,11 +48,7 @@ pub struct Failure {
 
 impl Failure {
     pub fn new(kind: FailureKind, message: impl Into<String>) -> Self {
-        Failure {
-            kind,
-            message: truncate(message.into()),
-            code: None,
-        }
+        Failure { kind, message: truncate(message.into()), code: None }
     }
 }
 
@@ -106,17 +102,12 @@ mod tests {
         let f = classify("Device rejected authentication: account error 17");
         assert_eq!(f.kind, FailureKind::WatchRejected);
         assert_eq!(f.code, Some(17));
-        assert_eq!(
-            classify("Device rejected local binding: account error 25 (x)").code,
-            Some(25)
-        );
+        assert_eq!(classify("Device rejected local binding: account error 25 (x)").code, Some(25));
     }
 
     #[test]
     fn link_reset_is_recognised() {
-        let f = classify(
-            "Authentication interrupted by an L1 session reset: retransmit limit exceeded",
-        );
+        let f = classify("Authentication interrupted by an L1 session reset: retransmit limit exceeded");
         assert_eq!(f.kind, FailureKind::LinkReset);
         assert_eq!(f.code, None);
     }

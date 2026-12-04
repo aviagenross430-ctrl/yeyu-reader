@@ -45,27 +45,15 @@ pub struct BandDirectConnectResult {
 
 impl BandDirectConnectResult {
     fn ok() -> Self {
-        Self {
-            kind: "ok".into(),
-            message: String::new(),
-            code: None,
-        }
+        Self { kind: "ok".into(), message: String::new(), code: None }
     }
 
     fn from_failure(f: Failure) -> Self {
-        Self {
-            kind: f.kind.tag().into(),
-            message: f.message,
-            code: f.code,
-        }
+        Self { kind: f.kind.tag().into(), message: f.message, code: f.code }
     }
 
     fn invalid_authkey(tag: &str) -> Self {
-        Self {
-            kind: "invalid_authkey".into(),
-            message: tag.into(),
-            code: None,
-        }
+        Self { kind: "invalid_authkey".into(), message: tag.into(), code: None }
     }
 }
 
@@ -79,11 +67,7 @@ pub fn band_direct_normalize_authkey(input: String) -> Option<String> {
 /// Opens the stream of frames to write. Call once, before connecting.
 pub fn band_direct_outgoing_stream(sink: StreamSink<BandDirectOutgoing>) -> Result<(), String> {
     session::set_emitter(Arc::new(move |batch: OutgoingBatch| {
-        sink.add(BandDirectOutgoing {
-            id: batch.id,
-            chunks: batch.chunks,
-        })
-        .is_ok()
+        sink.add(BandDirectOutgoing { id: batch.id, chunks: batch.chunks }).is_ok()
     }));
     Ok(())
 }

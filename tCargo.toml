@@ -1,0 +1,43 @@
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/canopus.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/canopus/connect.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/canopus/package.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/res_pack.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/res_pack/proto.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/res_pack/session.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/xiaomi/components/auth.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/xiaomi/components/bind.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/xiaomi/components/install.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/xiaomi/components/mass.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/xiaomi/components/mod.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/xiaomi/components/network/native/mod.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/xiaomi/packet/dispatcher.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/xiaomi/packet/v2/layer2.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/xiaomi/resutils.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/device/xiaomi/sar/mod.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/rpc/device.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/rpc/media.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/rpc/mod.rs', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'rust/third_party/astrobox/core/src/rpc/transfer.rs', LF will be replaced by CRLF the next time Git touches it
+ rust/third_party/astrobox/core/src/device.rs       |  35 [32m+++[m[31m-[m
+ .../astrobox/core/src/device/canopus.rs            |  76 [32m++++++[m[31m---[m
+ .../astrobox/core/src/device/canopus/connect.rs    | 184 [32m++++++++++++++++[m[31m-----[m
+ .../astrobox/core/src/device/canopus/package.rs    | 100 [32m++++++++[m[31m---[m
+ .../astrobox/core/src/device/res_pack.rs           |  40 [32m+++[m[31m--[m
+ .../astrobox/core/src/device/res_pack/proto.rs     |  38 [32m+++[m[31m--[m
+ .../astrobox/core/src/device/res_pack/session.rs   |  41 [32m+++[m[31m--[m
+ .../core/src/device/xiaomi/components/auth.rs      | 101 [32m+++++++[m[31m----[m
+ .../core/src/device/xiaomi/components/bind.rs      | 183 [32m++++++++++++++[m[31m------[m
+ .../core/src/device/xiaomi/components/install.rs   |  29 [32m++[m[31m--[m
+ .../core/src/device/xiaomi/components/mass.rs      |  14 [32m+[m[31m-[m
+ .../core/src/device/xiaomi/components/mod.rs       |   2 [32m+[m[31m-[m
+ .../device/xiaomi/components/network/native/mod.rs |  40 [32m++[m[31m---[m
+ .../core/src/device/xiaomi/packet/dispatcher.rs    |   7 [32m+[m[31m-[m
+ .../core/src/device/xiaomi/packet/v2/layer2.rs     |   1 [31m-[m
+ .../astrobox/core/src/device/xiaomi/resutils.rs    |  50 [32m++++[m[31m--[m
+ .../astrobox/core/src/device/xiaomi/sar/mod.rs     |  56 [32m+++++[m[31m--[m
+ rust/third_party/astrobox/core/src/rpc/device.rs   |  52 [32m++++[m[31m--[m
+ rust/third_party/astrobox/core/src/rpc/media.rs    |  22 [32m++[m[31m-[m
+ rust/third_party/astrobox/core/src/rpc/mod.rs      |   6 [32m+[m[31m-[m
+ rust/third_party/astrobox/core/src/rpc/transfer.rs |  26 [32m++[m[31m-[m
+ 21 files changed, 781 insertions(+), 322 deletions(-)
