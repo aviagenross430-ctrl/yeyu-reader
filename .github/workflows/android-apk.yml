@@ -323,6 +323,7 @@ jobs:
         run: bash scripts/run_rust_host_tests.sh --skip-build
 
       - name: Generate the bridge bindings and verify they are reproducible
+        id: bindings
         run: |
           # Content-hash the generated tree instead of using `git diff`: rust/ and
           # lib/src/ can be untracked in a fresh checkout, where git diff compares
@@ -344,6 +345,21 @@ jobs:
           {
             printf 'bindings_sha256=%s\n' "$after"
           } > build/ci-artifacts/bindings-digest.txt
+
+      # When the digest check above fails, the tree it just regenerated is exactly
+      # what has to be committed. Keep it so the fix is a download-and-commit
+      # instead of reproducing the toolchain locally. The paths are relative to
+      # app/, so the archive unpacks straight over the repository root.
+      - name: Keep the regenerated bindings when they differ from the commit
+        if: failure() && steps.bindings.conclusion == 'failure'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: regenerated-bindings-${{ github.run_number }}
+          retention-days: 3
+          if-no-files-found: ignore
+          path: |
+            app/rust/src/frb_generated.rs
+            app/lib/src/rust
 
       - name: Compile the Rust core for Android (ARM64 + ARMv7)
         run: bash scripts/build_rust_backend.sh --skip-codegen
