@@ -276,10 +276,16 @@ jobs:
       - name: Resolve Dart package dependencies
         run: flutter pub get --enforce-lockfile
 
+      # rust/third_party/ holds upstream code vendored as-is (AstroBox core). It is
+      # formatted to upstream's own style (edition 2024), which this edition-2021
+      # check can never agree with; reformatting it would also turn every upstream
+      # update into a conflict. Only the project's own sources are gated.
       - name: Rust formatting
         run: |
           mapfile -t sources < <(
-            git ls-files -- 'rust/**/*.rs' 'rust/*.rs' | grep -v 'frb_generated\.rs$'
+            git ls-files -- 'rust/**/*.rs' 'rust/*.rs' \
+              | grep -v 'frb_generated\.rs$' \
+              | grep -v '^rust/third_party/'
           )
           if [ "${#sources[@]}" -eq 0 ]; then
             echo 'No hand-written Rust sources found; refusing to pass an empty gate.' >&2

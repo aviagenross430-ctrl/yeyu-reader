@@ -94,7 +94,12 @@ mod tests {
 
     #[test]
     fn accepts_plain_hex_and_lowercases() {
-        assert_eq!(AuthKey::parse("00112233445566778899AABBCCDDEEFF").unwrap().expose(), KEY);
+        assert_eq!(
+            AuthKey::parse("00112233445566778899AABBCCDDEEFF")
+                .unwrap()
+                .expose(),
+            KEY
+        );
     }
 
     #[test]
@@ -106,7 +111,11 @@ mod tests {
             "00112233-44556677-8899aabb-ccddeeff",
             "00112233445566778899aabb\nccddeeff",
         ] {
-            assert_eq!(AuthKey::parse(input).unwrap().expose(), KEY, "input: {input:?}");
+            assert_eq!(
+                AuthKey::parse(input).unwrap().expose(),
+                KEY,
+                "input: {input:?}"
+            );
         }
     }
 
@@ -118,25 +127,44 @@ mod tests {
 
     #[test]
     fn rejects_wrong_length_and_reports_how_many_digits_it_saw() {
-        assert_eq!(AuthKey::parse(&KEY[..30]).unwrap_err(), AuthKeyError::BadLength(30));
-        assert_eq!(AuthKey::parse(&format!("{KEY}00")).unwrap_err(), AuthKeyError::BadLength(34));
-        assert_eq!(AuthKey::parse("0x").unwrap_err(), AuthKeyError::BadLength(0));
+        assert_eq!(
+            AuthKey::parse(&KEY[..30]).unwrap_err(),
+            AuthKeyError::BadLength(30)
+        );
+        assert_eq!(
+            AuthKey::parse(&format!("{KEY}00")).unwrap_err(),
+            AuthKeyError::BadLength(34)
+        );
+        assert_eq!(
+            AuthKey::parse("0x").unwrap_err(),
+            AuthKeyError::BadLength(0)
+        );
     }
 
     #[test]
     fn rejects_non_hex_including_the_plus_sign_the_core_parser_would_accept() {
-        assert_eq!(AuthKey::parse("zz112233445566778899aabbccddeeff").unwrap_err(), AuthKeyError::NotHex);
+        assert_eq!(
+            AuthKey::parse("zz112233445566778899aabbccddeeff").unwrap_err(),
+            AuthKeyError::NotHex
+        );
         // 32 characters, each pair parseable by from_str_radix because of '+'.
         let sneaky = "+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1+1";
         assert_eq!(sneaky.len(), 32);
-        assert!(u8::from_str_radix("+1", 16).is_ok(), "premise: the core parser accepts '+'");
+        assert!(
+            u8::from_str_radix("+1", 16).is_ok(),
+            "premise: the core parser accepts '+'"
+        );
         assert_eq!(AuthKey::parse(sneaky).unwrap_err(), AuthKeyError::NotHex);
     }
 
     #[test]
     fn rejects_non_ascii_digits() {
         // Full-width digits are "numeric" to Unicode but are not hex for the core.
-        assert_eq!(AuthKey::parse("００１１２２３３４４５５６６７７８８９９ａａｂｂｃｃｄｄｅｅｆｆ").unwrap_err(), AuthKeyError::NotHex);
+        assert_eq!(
+            AuthKey::parse("００１１２２３３４４５５６６７７８８９９ａａｂｂｃｃｄｄｅｅｆｆ")
+                .unwrap_err(),
+            AuthKeyError::NotHex
+        );
     }
 
     #[test]

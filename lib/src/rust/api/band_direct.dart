@@ -4,18 +4,21 @@
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
 import '../frb_generated.dart';
+
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+// These functions are ignored because they are not marked as `pub`: `from_failure`, `invalid_authkey`, `ok`
 
-            // These functions are ignored because they are not marked as `pub`: `from_failure`, `invalid_authkey`, `ok`
-
-
-            /// Normalises a pasted AuthKey to 32 lowercase hex digits, or `None` if it is
+/// Normalises a pasted AuthKey to 32 lowercase hex digits, or `None` if it is
 /// not a valid 16-byte hex key. Use it to validate input before connecting.
-String?  bandDirectNormalizeAuthkey({required String input }) => RustLib.instance.api.crateApiBandDirectBandDirectNormalizeAuthkey(input: input);
+String? bandDirectNormalizeAuthkey({required String input}) => RustLib
+    .instance
+    .api
+    .crateApiBandDirectBandDirectNormalizeAuthkey(input: input);
 
 /// Opens the stream of frames to write. Call once, before connecting.
-Stream<BandDirectOutgoing>  bandDirectOutgoingStream() => RustLib.instance.api.crateApiBandDirectBandDirectOutgoingStream();
+Stream<BandDirectOutgoing> bandDirectOutgoingStream() =>
+    RustLib.instance.api.crateApiBandDirectBandDirectOutgoingStream();
 
 /// Runs the Xiaomi handshake over the already-attached transport.
 ///
@@ -23,80 +26,94 @@ Stream<BandDirectOutgoing>  bandDirectOutgoingStream() => RustLib.instance.api.c
 /// transport takes (BLE: negotiated MTU - 3); pass it so frames are never
 /// larger than one write. `sar_version` selects the protocol revision (2 for
 /// the v2 cipher).
-Future<BandDirectConnectResult>  bandDirectConnect({required String address , required String name , required String authKey , required String transport , required int sarVersion , int? maxPayload , required bool forceAndroid }) => RustLib.instance.api.crateApiBandDirectBandDirectConnect(address: address, name: name, authKey: authKey, transport: transport, sarVersion: sarVersion, maxPayload: maxPayload, forceAndroid: forceAndroid);
+Future<BandDirectConnectResult> bandDirectConnect({
+  required String address,
+  required String name,
+  required String authKey,
+  required String transport,
+  required int sarVersion,
+  int? maxPayload,
+  required bool forceAndroid,
+}) => RustLib.instance.api.crateApiBandDirectBandDirectConnect(
+  address: address,
+  name: name,
+  authKey: authKey,
+  transport: transport,
+  sarVersion: sarVersion,
+  maxPayload: maxPayload,
+  forceAndroid: forceAndroid,
+);
 
 /// Feeds bytes received from the watch into the session.
 ///
 /// Synchronous on purpose: the core frames packets right here, so calls must
 /// execute in the order Dart makes them. A pool of async tasks would not
 /// guarantee that.
-void  bandDirectOnPacket({required List<int> data }) => RustLib.instance.api.crateApiBandDirectBandDirectOnPacket(data: data);
+void bandDirectOnPacket({required List<int> data}) =>
+    RustLib.instance.api.crateApiBandDirectBandDirectOnPacket(data: data);
 
 /// Reports the transport's answer for an outgoing batch. `error` is `None` when
 /// every chunk was written.
-bool  bandDirectCompleteWrite({required int id , String? error }) => RustLib.instance.api.crateApiBandDirectBandDirectCompleteWrite(id: id, error: error);
+bool bandDirectCompleteWrite({required int id, String? error}) => RustLib
+    .instance
+    .api
+    .crateApiBandDirectBandDirectCompleteWrite(id: id, error: error);
 
 /// Ends the session and stops the outgoing stream's use. Safe to call repeatedly.
-Future<void>  bandDirectDisconnect() => RustLib.instance.api.crateApiBandDirectBandDirectDisconnect();
+Future<void> bandDirectDisconnect() =>
+    RustLib.instance.api.crateApiBandDirectBandDirectDisconnect();
 
 /// `idle`, `authenticating` or `ready`.
-String  bandDirectState() => RustLib.instance.api.crateApiBandDirectBandDirectState();
+String bandDirectState() =>
+    RustLib.instance.api.crateApiBandDirectBandDirectState();
 
-            /// Outcome of [`band_direct_connect`].
+/// Outcome of [`band_direct_connect`].
 ///
 /// `kind` is one of: `ok`, `invalid_authkey`, `auth_key_mismatch`,
 /// `watch_rejected`, `link_reset`, `write_failed`, `transport_closed`,
 /// `timeout`, `other`. `code` is the watch's account error for
 /// `watch_rejected`. `message` is diagnostic text for logs, never for display
 /// as-is, and never contains the AuthKey.
-class BandDirectConnectResult  {
-                final String kind;
-final String message;
-final int? code;
+class BandDirectConnectResult {
+  final String kind;
+  final String message;
+  final int? code;
 
-                const BandDirectConnectResult({required this.kind ,required this.message ,this.code ,});
+  const BandDirectConnectResult({
+    required this.kind,
+    required this.message,
+    this.code,
+  });
 
+  @override
+  int get hashCode => kind.hashCode ^ message.hashCode ^ code.hashCode;
 
-
-
-
-        @override
-        int get hashCode => kind.hashCode^message.hashCode^code.hashCode;
-
-
-
-        @override
-        bool operator ==(Object other) =>
-            identical(this, other) ||
-            other is BandDirectConnectResult &&
-                runtimeType == other.runtimeType
-                && kind == other.kind&& message == other.message&& code == other.code;
-
-            }
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BandDirectConnectResult &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          message == other.message &&
+          code == other.code;
+}
 
 /// Frames the core wants written, in order. Reply with
 /// [`band_direct_complete_write`] using the same `id`.
-class BandDirectOutgoing  {
-                final int id;
-final List<Uint8List> chunks;
+class BandDirectOutgoing {
+  final int id;
+  final List<Uint8List> chunks;
 
-                const BandDirectOutgoing({required this.id ,required this.chunks ,});
+  const BandDirectOutgoing({required this.id, required this.chunks});
 
+  @override
+  int get hashCode => id.hashCode ^ chunks.hashCode;
 
-
-
-
-        @override
-        int get hashCode => id.hashCode^chunks.hashCode;
-
-
-
-        @override
-        bool operator ==(Object other) =>
-            identical(this, other) ||
-            other is BandDirectOutgoing &&
-                runtimeType == other.runtimeType
-                && id == other.id&& chunks == other.chunks;
-
-            }
-            
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BandDirectOutgoing &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          chunks == other.chunks;
+}

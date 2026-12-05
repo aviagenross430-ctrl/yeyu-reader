@@ -98,10 +98,10 @@ AstroBox-NG 관련 공개 소스는 AGPL-3.0 및 저장소별 추가 저작자 �
 
 ### 검증 상태
 
-- Rust: Core 연동 포함 단위/통합 테스트 통과 (단, 시계 쪽 핸드셰이크를 흉내 내는 테스트는 없음)
+- Rust: Core 연동 포함 단위/통합 테스트 통과 (단, 시계 쪽 핸드셰이크를 흉내 내는 테스트는 없음). CI와 같은 방식의 `rustfmt --check --edition 2021`과 `clippy -D warnings`(Rust 1.97) 통과. CI는 1.99.1이라 새 린트가 더 걸릴 수 있음
 - Kotlin: 순수 로직 JUnit + 가짜 GATT 스택 시나리오(`android/tools/ble_fake_harness`) 통과. 실제 `android.jar` 대상 컴파일과 Gradle 빌드는 미실행
-- Dart: 문법만 파서로 검사. analyzer / `flutter test` 미실행 (SDK 부재)
-- frb 코드 생성: 실행해 확인했으나 Dart 포맷 단계는 건너뜀 (`scripts`의 정식 빌드가 다시 생성함)
+- Dart: Flutter 대신 최소 스텁 패키지를 두고 실제 Dart 3.14로 `dart analyze --fatal-infos`(flutter_lints 규칙 근사)와 신규 테스트 27개 실행. 이 과정에서 `StreamSubscription<void>` 타입 오류를 찾아 고침. `band_book_page.dart`(Material 위젯)는 분석하지 못해 문법만 확인
+- frb 코드 생성: 실제 코드 생성기와 실제 `dart format`으로 재생성했고, 기존 생성물과의 차이는 추가분(콘텐츠 해시, 함수 ID 포함)뿐임. `dart fix` 단계는 pub 패키지를 받을 수 없어 실행하지 못함
 - Redmi Watch 6 실기기: 미실행
 
 ### 실기기에서 가장 먼저 볼 것

@@ -69,19 +69,18 @@ abstract class BandDirectEngine {
 
 class BandDirectBridge {
   BandDirectBridge({
-    required BandDirectTransport transport,
-    required BandDirectEngine engine,
+    required this.transport,
+    required this.engine,
     this.onLinkLost,
-  })  : _transport = transport,
-        _engine = engine;
+  });
 
-  final BandDirectTransport _transport;
-  final BandDirectEngine _engine;
+  final BandDirectTransport transport;
+  final BandDirectEngine engine;
 
   /// 인증된(또는 인증 중인) 연결이 밖에서 끊겼을 때 불린다. 사용자가 직접 끊을 때는 불리지 않는다.
   final void Function()? onLinkLost;
 
-  StreamSubscription<DirectOutgoing>? _outgoingSub;
+  StreamSubscription<void>? _outgoingSub;
   StreamSubscription<Map<String, dynamic>>? _eventsSub;
   String? _address;
   bool _authenticated = false;
@@ -102,7 +101,7 @@ class BandDirectBridge {
     int sarVersion = 2,
     bool forceAndroid = false,
   }) async {
-    final key = _engine.normalizeAuthKey(authKeyInput);
+    final key = engine.normalizeAuthKey(authKeyInput);
     if (key == null) return BandDirectAuthResult.failure(kind: 'invalid_authkey');
     if (_busy) return BandDirectAuthResult.failure(kind: 'busy');
 
@@ -114,12 +113,12 @@ class BandDirectBridge {
 
       // 순서가 중요하다: 쓰기 스트림을 먼저 열고, 수신 전달을 켠 다음에야 전송을 붙인다.
       // 알림을 구독하는 순간부터 시계가 먼저 말을 걸 수 있다.
-      _outgoingSub = _engine.openOutgoing().asyncMap(_writeBatch).listen((_) {}, onError: (Object _) {});
-      _eventsSub = _transport.events.listen(_onEvent);
+      _outgoingSub = engine.openOutgoing().asyncMap(_writeBatch).listen((_) {}, onError: (Object _) {});
+      _eventsSub = transport.events.listen(_onEvent);
 
       final BandDirectConnection link;
       try {
-        link = await _transport.connect(device, transportKind);
+        link = await transport.connect(device, transportKind);
       } catch (error) {
         await _teardown();
         return BandDirectAuthResult.failure(kind: 'transport_error', message: _describeError(error));
@@ -137,7 +136,7 @@ class BandDirectBridge {
         }
       }
 
-      final result = await _engine.connect(
+      final result = await engine.connect(
         address: device.address,
         name: device.name,
         authKey: key,
@@ -175,10 +174,10 @@ class BandDirectBridge {
     _address = null;
     if (hadSession) {
       try {
-        await _engine.disconnect();
+        await engine.disconnect();
       } catch (_) {}
       try {
-        await _transport.disconnect();
+        await transport.disconnect();
       } catch (_) {}
     }
     final outgoing = _outgoingSub;
@@ -192,12 +191,12 @@ class BandDirectBridge {
     String? error;
     try {
       for (final chunk in batch.chunks) {
-        await _transport.send(chunk);
+        await transport.send(chunk);
       }
     } catch (e) {
       error = _describeError(e);
     }
-    _engine.completeWrite(batch.id, error);
+    engine.completeWrite(batch.id, error);
   }
 
   // ---- 수신: 전송 -> Rust -------------------------------------------------
@@ -210,7 +209,7 @@ class BandDirectBridge {
         final from = event['address'];
         if (from is String && _address != null && from != _address) return;
         try {
-          _engine.onPacket(base64Decode(raw));
+          engine.onPacket(base64Decode(raw));
         } on FormatException {
           // 깨진 이벤트 하나가 세션을 끊을 이유는 없다.
         }
